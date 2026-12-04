@@ -2,8 +2,9 @@
   position: fixed;
   width: 100%;
   z-index: 2002;
-  background-color: var(--mantine-color-body);
-  border-bottom: 1px solid #717769;
+  background-color: rgb(247 244 237 / 96%);
+  border-bottom: 1px solid var(--color-line);
+  backdrop-filter: blur(8px);
 }
 
 .dropdown {
@@ -55,24 +56,18 @@
     padding: var(--mantine-spacing-md);
   }
 
-  @mixin dark {
-    color: var(--mantine-color-white);
-  }
-
-  @mixin light {
-    color: var(--mantine-color-gray-7);
-  }
+  color: var(--color-charcoal);
 }
 
 .link {
   &:hover {
-    background-color: hsl(86, 6.3%, 80%);
+    background-color: var(--color-champagne);
     text-decoration: none;
   }
 }
 
 .highlightedLink {
-  background-color: #717769;
+  background-color: var(--color-olive);
   color: #ffffff !important;
 
   &:hover {

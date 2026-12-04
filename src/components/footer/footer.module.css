@@ -1,8 +1,8 @@
 .footer {
-  background-color: #717769;
+  background-color: var(--color-olive);
   position: "relative";
 
-  border-top: rem(1) solid var(--mantine-color-gray-2);
+  border-top: var(--separator);
 
   .inner {
     display: flex;
@@ -24,8 +24,8 @@
 }
 
 .highlightedLink {
-  background-color: white;
-  color: #717769 !important;
+  background-color: var(--color-ivory);
+  color: var(--color-olive) !important;
   line-height: 1;
   padding: rem(8) rem(12);
   border-radius: var(--mantine-radius-sm);

@@ -1,0 +1,21 @@
+project_id = "wedding-rsvp"
+
+[api]
+enabled = true
+schemas = ["public", "graphql_public"]
+extra_search_path = ["public", "extensions"]
+max_rows = 1000
+
+[db]
+major_version = 15
+
+[db.seed]
+enabled = false
+
+[storage]
+enabled = true
+file_size_limit = "100MiB"
+
+[local_smtp]
+enabled = true
+port = 55324

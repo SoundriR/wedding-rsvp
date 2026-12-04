@@ -2,6 +2,8 @@ import { createClient } from "@spiel-wedding/database/server";
 import { LoginForm } from "@spiel-wedding/features/LoginForm";
 import { redirect } from "next/navigation";
 
+export const dynamic = "force-dynamic";
+
 const checkLoginStatus = async () => {
   const supabase = createClient();
   const { data } = await supabase.auth.getUser();

@@ -32,12 +32,13 @@ import { getEvents } from "@spiel-wedding/hooks/events";
 import { GROUP_SWR_KEY, getGroups } from "@spiel-wedding/hooks/guests";
 import { Group, RsvpResponse } from "@spiel-wedding/types/Guest";
 import { IconChevronDown, IconChevronUp, IconSearch, IconX } from "@tabler/icons-react";
-import { ChangeEvent, useEffect, useState } from "react";
+import { ChangeEvent, useCallback, useEffect, useState } from "react";
 import useSWR from "swr";
 import AddGroupForm from "../AddGroupForm/AddGroupForm";
 import DownloadGuestList from "./components/DownloadGuestList";
 import RsvpGraph from "./components/RsvpGraph";
 import classes from "./styles.module.css";
+import { TokenStatus } from "./components/RsvpTokenControl";
 
 interface ThProps {
   children: React.ReactNode;
@@ -54,6 +55,24 @@ const GuestListTable = (): JSX.Element => {
   const [selectedGroup, setSelectedGroup] = useState<Group>();
   const [reverseSortDirection, setReverseSortDirection] = useState(false);
   const [eventRsvpFilters, setEventRsvpFilters] = useState<RsvpFilter>();
+  const [tokenStatuses, setTokenStatuses] = useState<Record<string, TokenStatus>>({});
+
+  const refreshTokenStatuses = useCallback(async () => {
+    try {
+      const response = await fetch("/api/admin/rsvp-token", { cache: "no-store" });
+      if (!response.ok) return;
+      const result = await response.json();
+      const statuses = (result.statuses as TokenStatus[]).reduce<Record<string, TokenStatus>>(
+        (map, status) => { map[status.group_id] = status; return map; },
+        {}
+      );
+      setTokenStatuses(statuses);
+    } catch {
+      // Admin token controls remain unavailable if status cannot be loaded.
+    }
+  }, []);
+
+  useEffect(() => { void refreshTokenStatuses(); }, [refreshTokenStatuses]);
 
   useEffect(() => {
     if (eventRsvpFilters) {
@@ -250,7 +269,13 @@ const GuestListTable = (): JSX.Element => {
           </TableTr>
         </Table.Thead>
         <TableTbody>
-          <TableRows groups={filteredGroups} events={events} openModal={openModal} />
+          <TableRows
+            groups={filteredGroups}
+            events={events}
+            openModal={openModal}
+            tokenStatuses={tokenStatuses}
+            refreshTokenStatuses={refreshTokenStatuses}
+          />
         </TableTbody>
       </Table>
       <Modal opened={opened} onClose={close} title="Edit Guest" size="lg">

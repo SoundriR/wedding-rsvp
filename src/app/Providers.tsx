@@ -1,42 +1,39 @@
 "use client";
 
-import { DEFAULT_THEME, MantineProvider, createTheme } from "@mantine/core";
+import { MantineProvider, createTheme } from "@mantine/core";
 import { ModalsProvider } from "@mantine/modals";
 import { Notifications } from "@mantine/notifications";
 import { displayEasterEggs } from "@spiel-wedding/components/easterEggs";
 import { LazyMotion } from "framer-motion";
-import { NextFontWithVariable } from "next/dist/compiled/@next/font";
 import { useEffect } from "react";
 import AdminViewProvider from "../context/AdminView";
 
 export function Providers({
   children,
-  poppins,
 }: {
   children: any;
-  poppins: NextFontWithVariable;
 }) {
   useEffect(() => {
     displayEasterEggs();
   }, []);
 
   const theme = createTheme({
-    fontFamily: poppins.style.fontFamily + "," + DEFAULT_THEME.fontFamily,
+    fontFamily: 'var(--font-interface), "Helvetica Neue", Arial, sans-serif',
     headings: {
-      fontFamily: poppins.style.fontFamily + "," + DEFAULT_THEME.headings.fontFamily,
+      fontFamily: 'var(--font-editorial), "Iowan Old Style", Georgia, serif',
     },
     colors: {
       "sage-green": [
-        "#f6f6ec",
-        "#e6eae4",
-        "#ced0ca",
-        "#b2b7ae",
-        "#9ca196",
-        "#8e9386",
-        "#858c7d",
-        "#72796a",
-        "#656b5c",
-        "#555d4b",
+        "#f4f3ef",
+        "#e5e8e1",
+        "#d2d8ca",
+        "#bdc6b2",
+        "#aab59d",
+        "#535c48",
+        "#4b543f",
+        "#424a39",
+        "#394131",
+        "#30372b",
       ],
     },
     breakpoints: {
@@ -47,6 +44,7 @@ export function Providers({
       xl: "90em",
     },
     primaryColor: "sage-green",
+    defaultRadius: 2,
   });
 
   const loadFeatures = () => import("../util/framerFeature").then((res) => res.default);

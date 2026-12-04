@@ -1,46 +1,18 @@
 import { Alert, Text } from "@mantine/core";
 import { SectionContainer, SectionTitle } from "@spiel-wedding/components/common";
-import RsvpSearchbar from "@spiel-wedding/features/RsvpSearchbar/RsvpSearchbar";
-import { Event } from "@spiel-wedding/types/Guest";
 import { IconInfoCircle } from "@tabler/icons-react";
 
-interface Props {
-  events: Event[];
-  alertMessage: {
-    info: string;
-    color: string;
-    hideSearch: boolean;
-  };
-}
-
-const RSVP = ({ events, alertMessage }: Props): JSX.Element => {
-  return (
-    <SectionContainer>
-      <SectionTitle title="RSVP" id="rsvp" />
-      <Text>
-        Please enter the first and last name of one member of your party below. If
-        you&#39;re responding for you and a guest (or your family), you&#39;ll be able to
-        RSVP for your entire group on the next page.
-      </Text>
-
-      <Text>
-        We love your children, but due to space restrictions, we cannot accommodate guests
-        under the age of 18 on our wedding day. The only children present will be those in
-        the wedding party. Thank you for your understanding.
-      </Text>
-
-      <Text>
-        Please reach out to Sedona or Zach if you have any questions about guest
-        attendance.
-      </Text>
-
-      <Alert variant="light" color={alertMessage.color} icon={<IconInfoCircle />}>
-        {alertMessage.info}
-      </Alert>
-
-      {!alertMessage.hideSearch && <RsvpSearchbar events={events} />}
-    </SectionContainer>
-  );
-};
+const RSVP = (): JSX.Element => (
+  <SectionContainer>
+    <SectionTitle title="RSVP" id="rsvp" />
+    <Text ta="center">
+      Per confermare la partecipazione, apri il link personale ricevuto nell’invito. Ogni
+      link è associato al tuo gruppo e può essere utilizzato per aggiornare le risposte.
+    </Text>
+    <Alert mt="md" variant="light" color="teal" icon={<IconInfoCircle />}>
+      Se non trovi il link o non riesci ad aprirlo, contatta Roberto e Sara per riceverne uno nuovo.
+    </Alert>
+  </SectionContainer>
+);
 
 export default RSVP;

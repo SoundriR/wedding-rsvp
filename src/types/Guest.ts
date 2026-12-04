@@ -57,6 +57,46 @@ export interface EventResponse {
   response_created_at?: string;
 }
 
+export interface TokenRsvpGuest {
+  guest_id: string;
+  firstName: string | null;
+  lastName: string | null;
+  nameUnknown: boolean;
+  relationshipType: RelationshipType | null;
+  event_responses: TokenRsvpResponse[];
+}
+
+export interface TokenRsvpResponse {
+  eventId: string;
+  rsvp: RsvpResponse;
+}
+
+export interface TokenRsvpGroup {
+  guests: TokenRsvpGuest[];
+  events: TokenRsvpEvent[];
+  dietaryRestrictions: string | null;
+}
+
+export interface TokenRsvpEvent {
+  event_id: string;
+  title: string | null;
+  date: string | null;
+  time: string | null;
+  location: string | null;
+  emoji: string | null;
+}
+
+export interface SubmitRsvpPayload {
+  dietaryRestrictions?: string;
+  guests: Array<{
+    guest_id: string;
+    event_responses: Array<{
+      eventId: string;
+      rsvp: RsvpResponse;
+    }>;
+  }>;
+}
+
 export enum RsvpResponse {
   NO_RESPONSE = "No Response",
   ACCEPTED = "Accepted",

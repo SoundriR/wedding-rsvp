@@ -13,10 +13,10 @@ interface Props {
 }
 
 const SignOutButton = ({ user }: Props): JSX.Element => {
-  const supabase = createClient();
   const router = useRouter();
 
   const signOut = async () => {
+    const supabase = createClient();
     const { error } = await supabase.auth.signOut();
 
     if (error) {

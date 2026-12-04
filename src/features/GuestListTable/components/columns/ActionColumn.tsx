@@ -8,13 +8,16 @@ import {
 } from "@spiel-wedding/components/notifications/notifications";
 import { deleteGroup, GROUP_SWR_KEY } from "@spiel-wedding/hooks/guests";
 import { useSWRConfig } from "swr";
+import RsvpTokenControl, { TokenStatus } from "../RsvpTokenControl";
 
 interface Props {
   group: Group;
   onEdit: () => void;
+  tokenStatus?: TokenStatus;
+  refreshTokenStatuses: () => Promise<void>;
 }
 
-const ActionColumn = ({ group, onEdit }: Props): JSX.Element => {
+const ActionColumn = ({ group, onEdit, tokenStatus, refreshTokenStatuses }: Props): JSX.Element => {
   const [opened, { open, close }] = useDisclosure(false);
   const { mutate } = useSWRConfig();
 
@@ -33,6 +36,7 @@ const ActionColumn = ({ group, onEdit }: Props): JSX.Element => {
   return (
     <>
       <MGroup>
+        <RsvpTokenControl groupId={group.group_id} status={tokenStatus} onRefresh={refreshTokenStatuses} />
         <ActionIcon onClick={onEdit}>
           <IconPencil />
         </ActionIcon>

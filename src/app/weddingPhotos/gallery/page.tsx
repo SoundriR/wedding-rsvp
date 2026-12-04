@@ -47,3 +47,4 @@ export default async function GalleryPage({
     </>
   );
 }
+export const dynamic = "force-dynamic";

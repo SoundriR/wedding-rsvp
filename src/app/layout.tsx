@@ -12,34 +12,16 @@ import "@mantine/core/styles.css";
 import "@mantine/notifications/styles.css";
 import { Footer } from "@spiel-wedding/components/footer";
 import { Navbar } from "@spiel-wedding/components/navbar";
-import { Analytics } from "@vercel/analytics/react";
 import { Metadata } from "next";
-import { Playfair_Display, Poppins } from "next/font/google";
 import { Providers } from "./Providers";
+import SiteAnalytics from "./SiteAnalytics";
 import "./globals.css";
 
-const playfair = Playfair_Display({
-  display: "swap",
-  variable: "--font-playfair",
-  subsets: ["latin"],
-});
-
-const poppins = Poppins({
-  weight: "400",
-  display: "swap",
-  variable: "--font-poppins",
-  subsets: ["latin"],
-});
-
 export const metadata: Metadata = {
-  title: "Spielberger Wedding 2024",
-  metadataBase: new URL("https://zachandsedona.com"),
-  description: "We're getting married! Sedona Rannells and Zachary Spielberger 2024.",
-  creator: "Zachary Spielberger",
-  keywords: ["The Spielbergers 2024"],
-  openGraph: {
-    images: ["/opengraph-image.png"],
-  },
+  title: "Roberto & Sara | 2 giugno 2027",
+  description: "Con gioia vi invitiamo al matrimonio di Roberto e Sara, il 2 giugno 2027.",
+  creator: "Roberto & Sara",
+  keywords: ["Roberto e Sara", "Matrimonio", "2 giugno 2027"],
   robots: {
     index: true,
     follow: true,
@@ -57,13 +39,12 @@ export const metadata: Metadata = {
 
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" className={`${poppins.variable} ${playfair.variable}`}>
+    <html lang="it">
       <head>
         <ColorSchemeScript />
-        <meta name="robots" content="all" />
       </head>
       <body>
-        <Providers poppins={poppins}>
+        <Providers>
           <AppShell header={{ height: rem(100) }}>
             <AppShellHeader>
               <Navbar />
@@ -74,7 +55,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
             </AppShellFooter>
           </AppShell>
         </Providers>
-        <Analytics />
+        <SiteAnalytics />
       </body>
     </html>
   );

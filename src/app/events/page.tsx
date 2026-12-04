@@ -24,3 +24,4 @@ export default async function Events() {
     </Container>
   );
 }
+export const dynamic = "force-dynamic";

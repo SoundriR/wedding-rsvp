@@ -6,408 +6,100 @@ export type Json =
   | { [key: string]: Json | undefined }
   | Json[];
 
+type Relationship = {
+  foreignKeyName: string;
+  columns: string[];
+  isOneToOne: boolean;
+  referencedRelation: string;
+  referencedColumns: string[];
+};
+
+type Table<Row, Insert, Update = Partial<Insert>, Relationships extends Relationship[] = []> = {
+  Row: Row;
+  Insert: Insert;
+  Update: Update;
+  Relationships: Relationships;
+};
+
+type GroupRow = {
+  group_id: string; email: string | null; affiliation: string | null;
+  address1: string | null; address2: string | null; city: string | null;
+  state: string | null; postal: string | null; country: string | null;
+  phone: string | null; table: string | null; invited: boolean;
+  inviteSent: boolean; saveTheDateSent: boolean; message: string | null;
+  dietaryRestrictions: string | null; created_at: string; edited_at: string | null;
+};
+type GuestRow = {
+  guest_id: string; groupId: string; title: string | null; firstName: string | null;
+  lastName: string | null; nameUnknown: boolean; relationshipType: string | null;
+  createdAt: string | null;
+};
+type EventRow = {
+  event_id: string; title: string | null; date: string | null; time: string | null;
+  address1: string | null; address2: string | null; city: string | null;
+  state: string | null; postal: string | null; location: string | null;
+  order: number | null; auto_invite: boolean; emoji: string | null;
+  imageUrl: string | null; attire: string | null; created_at: string;
+};
+type EventResponseRow = {
+  response_id: string; eventId: string; guestId: string; rsvp: string; created_at: string;
+};
+type FaqRow = { faq_id: string; question: string; answer: string | null; position: number; element: string | null };
+type GalleryRow = { gallery_id: string; caption: string | null; imagePath: string; isVisible: boolean; created_at: string };
+type GuestbookRow = { id: string; name: string | null; email: string; message: string | null; isVisible: boolean; createdAt: string; editedAt: string | null };
+type UploadedImageRow = {
+  file_id: string; first_name: string; last_name: string; file_name: string;
+  mime_type: string; downloads: number; likes: number; created_at: string | null;
+  image_tag: string | null;
+};
+type GuestImageCommentRow = {
+  comment_id: string; file_id: string; first_name: string; last_name: string;
+  message: string; likes: number; created_at: string;
+};
+type RsvpAccessTokenRow = { token_hash: string; group_id: string; created_at: string; expires_at: string | null; revoked_at: string | null };
+type RsvpRateLimitRow = { key_hash: string; window_started_at: string; request_count: number };
+
+type Insert<Row, Required extends keyof Row = never> =
+  Pick<Row, Required> & Partial<Omit<Row, Required>>;
+
 export type Database = {
   public: {
     Tables: {
-      event: {
-        Row: {
-          address1: string | null;
-          address2: string | null;
-          city: string | null;
-          created_at: string;
-          date: string | null;
-          event_id: string;
-          location: string | null;
-          order: number | null;
-          postal: string | null;
-          state: string | null;
-          time: string | null;
-          title: string | null;
-        };
-        Insert: {
-          address1?: string | null;
-          address2?: string | null;
-          city?: string | null;
-          created_at?: string;
-          date?: string | null;
-          event_id?: string;
-          location?: string | null;
-          order?: number | null;
-          postal?: string | null;
-          state?: string | null;
-          time?: string | null;
-          title?: string | null;
-        };
-        Update: {
-          address1?: string | null;
-          address2?: string | null;
-          city?: string | null;
-          created_at?: string;
-          date?: string | null;
-          event_id?: string;
-          location?: string | null;
-          order?: number | null;
-          postal?: string | null;
-          state?: string | null;
-          time?: string | null;
-          title?: string | null;
-        };
-        Relationships: [];
-      };
-      event_responses: {
-        Row: {
-          created_at: string;
-          eventId: string | null;
-          guestId: string | null;
-          response_id: string;
-          rsvp: string | null;
-        };
-        Insert: {
-          created_at?: string;
-          eventId?: string | null;
-          guestId?: string | null;
-          response_id?: string;
-          rsvp?: string | null;
-        };
-        Update: {
-          created_at?: string;
-          eventId?: string | null;
-          guestId?: string | null;
-          response_id?: string;
-          rsvp?: string | null;
-        };
-        Relationships: [
-          {
-            foreignKeyName: "event_responses_eventId_fkey";
-            columns: ["eventId"];
-            isOneToOne: false;
-            referencedRelation: "event";
-            referencedColumns: ["event_id"];
-          },
-          {
-            foreignKeyName: "event_responses_guestId_fkey";
-            columns: ["guestId"];
-            isOneToOne: false;
-            referencedRelation: "guests";
-            referencedColumns: ["guest_id"];
-          }
-        ];
-      };
-      gallery: {
-        Row: {
-          caption: string | null;
-          created_at: string;
-          gallery_id: string;
-          imagePath: string | null;
-          isVisible: boolean | null;
-        };
-        Insert: {
-          caption?: string | null;
-          created_at?: string;
-          gallery_id?: string;
-          imagePath?: string | null;
-          isVisible?: boolean | null;
-        };
-        Update: {
-          caption?: string | null;
-          created_at?: string;
-          gallery_id?: string;
-          imagePath?: string | null;
-          isVisible?: boolean | null;
-        };
-        Relationships: [];
-      };
-      group: {
-        Row: {
-          address1: string | null;
-          address2: string | null;
-          affiliation: string | null;
-          city: string | null;
-          country: string | null;
-          created_at: string;
-          dietaryRestrictions: string | null;
-          edited_at: string | null;
-          email: string | null;
-          group_id: string;
-          invited: boolean | null;
-          inviteSent: boolean | null;
-          message: string | null;
-          phone: string | null;
-          postal: string | null;
-          saveTheDateSent: boolean | null;
-          state: string | null;
-        };
-        Insert: {
-          address1?: string | null;
-          address2?: string | null;
-          affiliation?: string | null;
-          city?: string | null;
-          country?: string | null;
-          created_at?: string;
-          dietaryRestrictions?: string | null;
-          edited_at?: string | null;
-          email?: string | null;
-          group_id?: string;
-          invited?: boolean | null;
-          inviteSent?: boolean | null;
-          message?: string | null;
-          phone?: string | null;
-          postal?: string | null;
-          saveTheDateSent?: boolean | null;
-          state?: string | null;
-        };
-        Update: {
-          address1?: string | null;
-          address2?: string | null;
-          affiliation?: string | null;
-          city?: string | null;
-          country?: string | null;
-          created_at?: string;
-          dietaryRestrictions?: string | null;
-          edited_at?: string | null;
-          email?: string | null;
-          group_id?: string;
-          invited?: boolean | null;
-          inviteSent?: boolean | null;
-          message?: string | null;
-          phone?: string | null;
-          postal?: string | null;
-          saveTheDateSent?: boolean | null;
-          state?: string | null;
-        };
-        Relationships: [];
-      };
-      guestbook: {
-        Row: {
-          createdAt: string;
-          editedAt: string | null;
-          email: string;
-          id: string;
-          isVisible: boolean | null;
-          message: string | null;
-          name: string | null;
-        };
-        Insert: {
-          createdAt?: string;
-          editedAt?: string | null;
-          email: string;
-          id?: string;
-          isVisible?: boolean | null;
-          message?: string | null;
-          name?: string | null;
-        };
-        Update: {
-          createdAt?: string;
-          editedAt?: string | null;
-          email?: string;
-          id?: string;
-          isVisible?: boolean | null;
-          message?: string | null;
-          name?: string | null;
-        };
-        Relationships: [];
-      };
-      guests: {
-        Row: {
-          createdAt: string | null;
-          firstName: string | null;
-          groupId: string | null;
-          guest_id: string;
-          lastName: string | null;
-          nameUnknown: boolean | null;
-          relationshipType: string | null;
-          rsvp: string | null;
-          title: string | null;
-        };
-        Insert: {
-          createdAt?: string | null;
-          firstName?: string | null;
-          groupId?: string | null;
-          guest_id?: string;
-          lastName?: string | null;
-          nameUnknown?: boolean | null;
-          relationshipType?: string | null;
-          rsvp?: string | null;
-          title?: string | null;
-        };
-        Update: {
-          createdAt?: string | null;
-          firstName?: string | null;
-          groupId?: string | null;
-          guest_id?: string;
-          lastName?: string | null;
-          nameUnknown?: boolean | null;
-          relationshipType?: string | null;
-          rsvp?: string | null;
-          title?: string | null;
-        };
-        Relationships: [
-          {
-            foreignKeyName: "guests_groupId_fkey";
-            columns: ["groupId"];
-            isOneToOne: false;
-            referencedRelation: "group";
-            referencedColumns: ["group_id"];
-          },
-          {
-            foreignKeyName: "guests_groupId_fkey";
-            columns: ["groupId"];
-            isOneToOne: false;
-            referencedRelation: "test_groups";
-            referencedColumns: ["id"];
-          }
-        ];
-      };
-      rsvp_modifications: {
-        Row: {
-          createdAt: string;
-          groupId: string | null;
-          id: string;
-        };
-        Insert: {
-          createdAt?: string;
-          groupId?: string | null;
-          id?: string;
-        };
-        Update: {
-          createdAt?: string;
-          groupId?: string | null;
-          id?: string;
-        };
-        Relationships: [];
-      };
+      group: Table<GroupRow, Insert<GroupRow, never>>;
+      guests: Table<GuestRow, Insert<GuestRow, "groupId">, Partial<Insert<GuestRow, "groupId">>, [
+        { foreignKeyName: "guests_groupId_fkey"; columns: ["groupId"]; isOneToOne: false; referencedRelation: "group"; referencedColumns: ["group_id"] }
+      ]>;
+      event: Table<EventRow, Insert<EventRow, never>>;
+      event_responses: Table<EventResponseRow, Insert<EventResponseRow, "eventId" | "guestId">, Partial<Insert<EventResponseRow, "eventId" | "guestId">>, [
+        { foreignKeyName: "event_responses_eventId_fkey"; columns: ["eventId"]; isOneToOne: false; referencedRelation: "event"; referencedColumns: ["event_id"] },
+        { foreignKeyName: "event_responses_guestId_fkey"; columns: ["guestId"]; isOneToOne: false; referencedRelation: "guests"; referencedColumns: ["guest_id"] }
+      ]>;
+      faq: Table<FaqRow, Insert<FaqRow, "question">>;
+      gallery: Table<GalleryRow, Insert<GalleryRow, "imagePath">>;
+      guestbook: Table<GuestbookRow, Insert<GuestbookRow, "email">>;
+      guest_uploaded_images: Table<UploadedImageRow, Insert<UploadedImageRow, "first_name" | "last_name" | "file_name" | "mime_type">>;
+      guest_image_comments: Table<GuestImageCommentRow, Insert<GuestImageCommentRow, "file_id" | "first_name" | "last_name" | "message">, Partial<Insert<GuestImageCommentRow, "file_id" | "first_name" | "last_name" | "message">>, [
+        { foreignKeyName: "guest_image_comments_file_id_fkey"; columns: ["file_id"]; isOneToOne: false; referencedRelation: "guest_uploaded_images"; referencedColumns: ["file_id"] }
+      ]>;
+      rsvp_access_tokens: Table<RsvpAccessTokenRow, Insert<RsvpAccessTokenRow, "token_hash" | "group_id">>;
+      rsvp_rate_limits: Table<RsvpRateLimitRow, Insert<RsvpRateLimitRow, "key_hash" | "window_started_at" | "request_count">>;
     };
-    Views: {
-      test_groups: {
-        Row: {
-          address1: string | null;
-          address2: string | null;
-          affiliation: string | null;
-          city: string | null;
-          country: string | null;
-          created_at: string | null;
-          dietaryRestrictions: string | null;
-          edited_at: string | null;
-          email: string | null;
-          firstName: string | null;
-          groupId: string | null;
-          id: string | null;
-          invited: boolean | null;
-          inviteSent: boolean | null;
-          lastName: string | null;
-          message: string | null;
-          phone: string | null;
-          postal: string | null;
-          saveTheDateSent: boolean | null;
-          state: string | null;
-        };
-        Relationships: [
-          {
-            foreignKeyName: "guests_groupId_fkey";
-            columns: ["groupId"];
-            isOneToOne: false;
-            referencedRelation: "group";
-            referencedColumns: ["group_id"];
-          },
-          {
-            foreignKeyName: "guests_groupId_fkey";
-            columns: ["groupId"];
-            isOneToOne: false;
-            referencedRelation: "test_groups";
-            referencedColumns: ["id"];
-          }
-        ];
-      };
-    };
+    Views: Record<string, never>;
     Functions: {
-      [_ in never]: never;
+      consume_rsvp_rate_limit: { Args: { p_token: string; p_ip: string; p_action: string }; Returns: boolean };
+      get_rsvp_group: { Args: { p_token: string }; Returns: Json };
+      issue_rsvp_token: { Args: { p_group_id: string; p_expires_at?: string | null }; Returns: string };
+      list_rsvp_token_statuses: { Args: Record<string, never>; Returns: { group_id: string; expires_at: string | null; revoked_at: string | null }[] };
+      submit_group_rsvp: { Args: { p_token: string; p_payload: Json }; Returns: boolean };
     };
-    Enums: {
-      [_ in never]: never;
-    };
-    CompositeTypes: {
-      [_ in never]: never;
-    };
+    Enums: Record<string, never>;
+    CompositeTypes: Record<string, never>;
   };
 };
 
-type PublicSchema = Database[Extract<keyof Database, "public">];
+type PublicSchema = Database["public"];
 
-export type Tables<
-  PublicTableNameOrOptions extends
-    | keyof (PublicSchema["Tables"] & PublicSchema["Views"])
-    | { schema: keyof Database },
-  TableName extends PublicTableNameOrOptions extends { schema: keyof Database }
-    ? keyof (Database[PublicTableNameOrOptions["schema"]]["Tables"] &
-        Database[PublicTableNameOrOptions["schema"]]["Views"])
-    : never = never
-> = PublicTableNameOrOptions extends { schema: keyof Database }
-  ? (Database[PublicTableNameOrOptions["schema"]]["Tables"] &
-      Database[PublicTableNameOrOptions["schema"]]["Views"])[TableName] extends {
-      Row: infer R;
-    }
-    ? R
-    : never
-  : PublicTableNameOrOptions extends keyof (PublicSchema["Tables"] &
-      PublicSchema["Views"])
-  ? (PublicSchema["Tables"] & PublicSchema["Views"])[PublicTableNameOrOptions] extends {
-      Row: infer R;
-    }
-    ? R
-    : never
-  : never;
-
-export type TablesInsert<
-  PublicTableNameOrOptions extends
-    | keyof PublicSchema["Tables"]
-    | { schema: keyof Database },
-  TableName extends PublicTableNameOrOptions extends { schema: keyof Database }
-    ? keyof Database[PublicTableNameOrOptions["schema"]]["Tables"]
-    : never = never
-> = PublicTableNameOrOptions extends { schema: keyof Database }
-  ? Database[PublicTableNameOrOptions["schema"]]["Tables"][TableName] extends {
-      Insert: infer I;
-    }
-    ? I
-    : never
-  : PublicTableNameOrOptions extends keyof PublicSchema["Tables"]
-  ? PublicSchema["Tables"][PublicTableNameOrOptions] extends {
-      Insert: infer I;
-    }
-    ? I
-    : never
-  : never;
-
-export type TablesUpdate<
-  PublicTableNameOrOptions extends
-    | keyof PublicSchema["Tables"]
-    | { schema: keyof Database },
-  TableName extends PublicTableNameOrOptions extends { schema: keyof Database }
-    ? keyof Database[PublicTableNameOrOptions["schema"]]["Tables"]
-    : never = never
-> = PublicTableNameOrOptions extends { schema: keyof Database }
-  ? Database[PublicTableNameOrOptions["schema"]]["Tables"][TableName] extends {
-      Update: infer U;
-    }
-    ? U
-    : never
-  : PublicTableNameOrOptions extends keyof PublicSchema["Tables"]
-  ? PublicSchema["Tables"][PublicTableNameOrOptions] extends {
-      Update: infer U;
-    }
-    ? U
-    : never
-  : never;
-
-export type Enums<
-  PublicEnumNameOrOptions extends
-    | keyof PublicSchema["Enums"]
-    | { schema: keyof Database },
-  EnumName extends PublicEnumNameOrOptions extends { schema: keyof Database }
-    ? keyof Database[PublicEnumNameOrOptions["schema"]]["Enums"]
-    : never = never
-> = PublicEnumNameOrOptions extends { schema: keyof Database }
-  ? Database[PublicEnumNameOrOptions["schema"]]["Enums"][EnumName]
-  : PublicEnumNameOrOptions extends keyof PublicSchema["Enums"]
-  ? PublicSchema["Enums"][PublicEnumNameOrOptions]
-  : never;
+export type Tables<Name extends keyof PublicSchema["Tables"]> = PublicSchema["Tables"][Name]["Row"];
+export type TablesInsert<Name extends keyof PublicSchema["Tables"]> = PublicSchema["Tables"][Name]["Insert"];
+export type TablesUpdate<Name extends keyof PublicSchema["Tables"]> = PublicSchema["Tables"][Name]["Update"];
+export type Functions<Name extends keyof PublicSchema["Functions"]> = PublicSchema["Functions"][Name];

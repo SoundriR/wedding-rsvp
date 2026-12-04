@@ -12,7 +12,7 @@ interface Props {
 }
 
 const AdminViewProvider = ({ children }: Props): JSX.Element => {
-  const supabase = createClient();
+  const [supabase, setSupabase] = useState<ReturnType<typeof createClient>>();
   const [user, setUser] = useState<User>();
   const [isAdminViewEnabled, setIsAdminViewEnabled] = useState(false);
   const [lastViewedPhoto, setLastViewedPhoto] = useState<string>();
@@ -22,6 +22,15 @@ const AdminViewProvider = ({ children }: Props): JSX.Element => {
   };
 
   useEffect(() => {
+    try {
+      setSupabase(createClient());
+    } catch {
+      // Public pages should still render when local Supabase credentials have not been configured.
+    }
+  }, []);
+
+  useEffect(() => {
+    if (!supabase) return;
     const { data } = supabase.auth.onAuthStateChange((event, session) => {
       if (event === "SIGNED_OUT") {
         setUser(undefined);
@@ -33,7 +42,7 @@ const AdminViewProvider = ({ children }: Props): JSX.Element => {
     return () => {
       data.subscription.unsubscribe();
     };
-  }, []);
+  }, [supabase]);
 
   return (
     <AdminViewContext.Provider

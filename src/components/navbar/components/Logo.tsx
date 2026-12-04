@@ -1,13 +1,8 @@
-import Image from "next/image";
-
 const Logo = (): JSX.Element => {
   return (
-    <Image
-      src="/assets/images/The-Spielbergers-Wedding-Logo-Variant.webp"
-      width={100}
-      height={90}
-      alt="The Spielbergers Wedding Logo"
-    />
+    <span aria-label="Roberto e Sara" style={{ color: "#344238", fontFamily: 'Georgia, "Times New Roman", serif', fontSize: "1.35rem", whiteSpace: "nowrap" }}>
+      Roberto <i style={{ color: "#879482" }}>&amp;</i> Sara
+    </span>
   );
 };
 
