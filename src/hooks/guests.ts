@@ -1,5 +1,5 @@
 import { createClient } from "@spiel-wedding/database/client";
-import { Event, Group, Guest } from "@spiel-wedding/types/Guest";
+import { Event, Group, Guest, GuestAffiliation } from "@spiel-wedding/types/Guest";
 import { TablesUpdate } from "@spiel-wedding/types/supabase.types";
 import { addEventResponseMapToGuest, createNewResponse } from "@spiel-wedding/util";
 import { v4 as uuid } from "uuid";
@@ -23,7 +23,24 @@ export const getGroups = async (): Promise<Group[]> => {
   return (
     data?.map((group) => ({
       ...group,
-      guests: addEventResponseMapToGuest(group.guests),
+      // Individually imported guests start in groups without contact details.
+      email: group.email ?? "",
+      affiliation: group.affiliation ?? GuestAffiliation.NONE,
+      address1: group.address1 ?? "",
+      address2: group.address2 ?? "",
+      city: group.city ?? "",
+      state: group.state ?? "",
+      postal: group.postal ?? "",
+      country: group.country ?? "",
+      message: group.message ?? "",
+      dietaryRestrictions: group.dietaryRestrictions ?? "",
+      table: group.table ?? "",
+      guests: addEventResponseMapToGuest(group.guests.map((guest) => ({
+        ...guest,
+        firstName: guest.firstName ?? "",
+        lastName: guest.lastName ?? "",
+        title: guest.title ?? "",
+      }))),
     })) ?? []
   );
 };

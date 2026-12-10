@@ -62,6 +62,12 @@ legacy token. Individual RSVP RPCs resolve identity from the token and accept no
 guest ID from the browser. Link copies are encrypted with AES-256-GCM in the
 private token table using a key derived from the server-only service role key;
 the dashboard returns decrypted links only after checking the admin role.
+Rotating the service role key prevents the dashboard from decrypting copies
+encrypted with the previous key. Already distributed invitations still work
+because validation uses their SHA-256 digests. The dashboard identifies links
+it cannot recover. Regenerating a link replaces and revokes the previous one.
+
+For local administrative sign-in see [Accesso amministrativo in locale](../docs/local-admin-access.md).
 
 Most nullable fields mirror the generated Supabase types and the code's optional
 content. Required constraints are applied where the current insert flow needs a

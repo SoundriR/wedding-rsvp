@@ -1,6 +1,7 @@
 "use client";
 
-import { Alert, Center, Loader, Stack, Text } from "@mantine/core";
+import { Alert, Button, Center, Loader, Stack, Text } from "@mantine/core";
+import Link from "next/link";
 import { TokenRsvpGroup, TokenRsvpIndividual } from "@spiel-wedding/types/Guest";
 import { useEffect, useState } from "react";
 import RsvpForm from "./index";
@@ -46,7 +47,10 @@ const RsvpInvitation = ({ token }: Props) => {
       </Stack>
     );
   }
-  return <RsvpForm token={token} invitation={invitation} individual={invitation.individual} />;
+  return <Stack>
+    <Button component={Link} href={invitation.individual ? `/invite/${encodeURIComponent(token)}` : "/"} prefetch={false} variant="light">Torna alla home</Button>
+    <RsvpForm token={token} invitation={invitation} individual={invitation.individual} />
+  </Stack>;
 };
 
 export default RsvpInvitation;

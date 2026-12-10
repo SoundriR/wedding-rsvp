@@ -2,6 +2,7 @@
 
 import {
   ActionIcon,
+  Box,
   Button,
   Center,
   Chip,
@@ -212,14 +213,14 @@ const GuestListTable = (): JSX.Element => {
           };
 
           return (
-            <div key={`event-${event.event_id}-rsvpFilters`}>
+            <Box key={`event-${event.event_id}-rsvpFilters`} maw="100%" miw={0}>
               <Text ta="center">{event.title}</Text>
               <Chip.Group
                 multiple
                 value={eventRsvpFilters?.[event.event_id] ?? []}
                 onChange={handleChange}
               >
-                <Flex gap="xs" pb="md">
+                <Flex gap="xs" pb="md" wrap="wrap" justify="center">
                   <Chip
                     key={`event-${event.event_id}.accepted`}
                     size="sm"
@@ -242,15 +243,15 @@ const GuestListTable = (): JSX.Element => {
                     🤷 No Response
                   </Chip>
 
-                  {index !== events.length - 1 && <Divider orientation="vertical" />}
+                  {index !== events.length - 1 && <Divider orientation="vertical" visibleFrom="sm" />}
                 </Flex>
               </Chip.Group>
-            </div>
+            </Box>
           );
         })}
       </MGroup>
 
-      <Table miw={700} highlightOnHover stickyHeader stickyHeaderOffset={100}>
+      <Table.ScrollContainer minWidth={700}><Table highlightOnHover>
         <Table.Thead bg="sage-green" c="white">
           <TableTr>
             <Th onSort={updateSortedGroups}>Name</Th>
@@ -277,7 +278,7 @@ const GuestListTable = (): JSX.Element => {
             refreshTokenStatuses={refreshTokenStatuses}
           />
         </TableTbody>
-      </Table>
+      </Table></Table.ScrollContainer>
       <Modal opened={opened} onClose={close} title="Edit Guest" size="lg">
         {selectedGroup && (
           <EditGuest

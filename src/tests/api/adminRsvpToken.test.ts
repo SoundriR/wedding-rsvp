@@ -2,10 +2,11 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { NextRequest } from "next/server";
 
 const supabase = vi.hoisted(() => ({
-  auth: { getUser: vi.fn() },
+  auth: { getUser: vi.fn(), getSession: vi.fn() },
   rpc: vi.fn(),
 }));
 vi.mock("@spiel-wedding/database/server", () => ({ createClient: () => supabase }));
+vi.mock("server-only", () => ({}));
 
 import { GET, POST } from "@spiel-wedding/app/api/admin/rsvp-token/route";
 
@@ -14,6 +15,8 @@ const groupId = "11111111-1111-4111-8111-111111111111";
 describe("admin RSVP token API", () => {
   beforeEach(() => {
     vi.clearAllMocks();
+    const claims = Buffer.from(JSON.stringify({ amr: [{ timestamp: Math.floor(Date.now() / 1000) }] })).toString("base64url");
+    supabase.auth.getSession.mockResolvedValue({ data: { session: { access_token: `header.${claims}.signature` } } });
     supabase.auth.getUser.mockResolvedValue({ data: { user: { app_metadata: { role: "admin" } } }, error: null });
     supabase.rpc.mockResolvedValue({ data: [], error: null });
   });

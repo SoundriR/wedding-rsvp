@@ -1,15 +1,9 @@
-import { createClient } from "@spiel-wedding/database/server";
+import { getAdminClient } from "@spiel-wedding/database/adminSession";
 import { NextRequest, NextResponse } from "next/server";
-
-const requireAdmin = async () => {
-  const supabase = createClient();
-  const { data: { user }, error } = await supabase.auth.getUser();
-  if (error || !user || user.app_metadata?.role !== "admin") return null;
-  return supabase;
-};
+import { getSameOrigin } from "@spiel-wedding/util/requestOrigin";
 
 export async function GET() {
-  const supabase = await requireAdmin();
+  const supabase = await getAdminClient();
   if (!supabase) return NextResponse.json({ error: "Non autorizzato." }, { status: 401 });
   const { data, error } = await supabase.rpc("list_rsvp_token_statuses");
   if (error) return NextResponse.json({ error: "Impossibile leggere lo stato degli inviti." }, { status: 500 });
@@ -17,13 +11,10 @@ export async function GET() {
 }
 
 export async function POST(request: NextRequest) {
-  const origin = request.headers.get("origin");
-  let validOrigin = false;
-  try { validOrigin = !!origin && new URL(origin).origin === request.nextUrl.origin; } catch { validOrigin = false; }
-  if (!validOrigin) {
+  if (!getSameOrigin(request)) {
     return NextResponse.json({ error: "Richiesta non valida." }, { status: 403 });
   }
-  const supabase = await requireAdmin();
+  const supabase = await getAdminClient();
   if (!supabase) return NextResponse.json({ error: "Non autorizzato." }, { status: 401 });
   if (Number(request.headers.get("content-length") ?? 0) > 1024) {
     return NextResponse.json({ error: "Richiesta non valida." }, { status: 413 });

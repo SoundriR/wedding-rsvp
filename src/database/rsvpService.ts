@@ -27,10 +27,12 @@ export const persistGuestRsvpToken = async (guestId: string, token: string) => {
   const cipher = createCipheriv("aes-256-gcm", tokenEncryptionKey(), iv);
   const ciphertext = Buffer.concat([cipher.update(token, "utf8"), cipher.final()]);
   const client = getServiceClient() as any;
-  const { error } = await client.from("rsvp_access_tokens").update({
+  const { data, error } = await client.from("rsvp_access_tokens").update({
     token_ciphertext: ciphertext.toString("base64"), token_iv: iv.toString("base64"), token_tag: cipher.getAuthTag().toString("base64"),
-  }).eq("guest_id", guestId).is("revoked_at", null);
-  if (error) throw new Error("Unable to securely store RSVP token");
+  }).eq("guest_id", guestId)
+    .eq("token_hash", `\\x${createHash("sha256").update(token).digest("hex")}`)
+    .is("revoked_at", null).select("guest_id").maybeSingle();
+  if (error || !data) throw new Error("Unable to securely store RSVP token");
 };
 
 export const getGuestRsvpLinks = async () => {

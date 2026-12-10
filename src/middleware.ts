@@ -29,10 +29,6 @@ export async function middleware(request: NextRequest) {
 
   const { data, error } = await supabase.auth.getUser();
 
-  if ((!data.user || data.user.app_metadata?.role !== "admin") && request.nextUrl.pathname.startsWith("/guestList")) {
-    return NextResponse.rewrite(new URL("/", request.url));
-  }
-
   if (!data.user && request.nextUrl.pathname.startsWith("/events")) {
     return NextResponse.rewrite(new URL("/", request.url));
   }
