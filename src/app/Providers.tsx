@@ -18,9 +18,9 @@ export function Providers({
   }, []);
 
   const theme = createTheme({
-    fontFamily: 'var(--font-interface), "Helvetica Neue", Arial, sans-serif',
+    fontFamily: "var(--font-interface)",
     headings: {
-      fontFamily: 'var(--font-editorial), "Iowan Old Style", Georgia, serif',
+      fontFamily: "var(--font-editorial)",
     },
     colors: {
       "sage-green": [

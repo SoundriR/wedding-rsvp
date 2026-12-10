@@ -16,12 +16,13 @@ import { Metadata } from "next";
 import { Providers } from "./Providers";
 import SiteAnalytics from "./SiteAnalytics";
 import "./globals.css";
+import { weddingContent } from "@spiel-wedding/config/wedding-content";
 
 export const metadata: Metadata = {
-  title: "Roberto & Sara | 2 giugno 2027",
-  description: "Con gioia vi invitiamo al matrimonio di Roberto e Sara, il 2 giugno 2027.",
-  creator: "Roberto & Sara",
-  keywords: ["Roberto e Sara", "Matrimonio", "2 giugno 2027"],
+  title: `${weddingContent.couple.fullName} | ${weddingContent.date.label}`,
+  description: `Con gioia vi invitiamo al matrimonio di ${weddingContent.couple.fullName}, il ${weddingContent.date.label}.`,
+  creator: weddingContent.couple.fullName,
+  keywords: [weddingContent.couple.fullName, "Matrimonio", weddingContent.date.label],
   robots: {
     index: true,
     follow: true,

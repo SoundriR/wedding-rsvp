@@ -4,11 +4,14 @@
   --color-champagne: #e8dfd0;
   --color-sage: #89947d;
   --color-olive: #535c48;
-  --color-taupe: #766b5e;
+  --color-taupe: #a99c8a;
   --color-charcoal: #33332f;
   --color-line: #d9d2c6;
   --font-editorial: "Cormorant Garamond", "Iowan Old Style", Georgia, serif;
   --font-interface: "DM Sans", "Helvetica Neue", Arial, sans-serif;
+  --font-weight-regular: 400;
+  --font-weight-medium: 500;
+  --font-weight-semibold: 600;
   --space-1: .5rem;
   --space-2: 1rem;
   --space-3: 1.5rem;
@@ -44,9 +47,9 @@ button, input, textarea, select { font: inherit; }
 button, a, input, textarea, select { -webkit-tap-highlight-color: transparent; }
 :focus-visible { outline: 2px solid var(--color-olive); outline-offset: 3px; }
 p { letter-spacing: .01em; }
-h1, h2, h3, h4, .mantine-Title-root { color: var(--color-charcoal); font-family: var(--font-editorial); font-weight: 400; }
+h1, h2, h3, h4, .mantine-Title-root { color: var(--color-charcoal); font-family: var(--font-editorial); font-weight: var(--font-weight-regular); }
 .mantine-Text-root { font-family: var(--font-interface); }
-.mantine-Button-root { border-radius: var(--radius-soft); font-weight: 500; letter-spacing: .035em; transition: background-color .18s ease, color .18s ease, border-color .18s ease; }
+.mantine-Button-root { border-radius: var(--radius-soft); font-weight: var(--font-weight-medium); letter-spacing: .035em; transition: background-color .18s ease, color .18s ease, border-color .18s ease; }
 .mantine-Button-root[data-variant="filled"] { background: var(--color-olive); }
 .mantine-Button-root[data-variant="filled"]:hover { background: #414938; }
 .mantine-Button-root[data-variant="outline"] { color: var(--color-olive); border-color: var(--color-sage); }
@@ -54,7 +57,7 @@ h1, h2, h3, h4, .mantine-Title-root { color: var(--color-charcoal); font-family:
   min-height: 2.9rem; color: var(--color-charcoal); background: #fbf9f4; border-color: var(--color-line); border-radius: var(--radius-soft);
 }
 .mantine-Textarea-input { min-height: 6rem; }
-.mantine-InputWrapper-label { margin-bottom: .45rem; color: var(--color-charcoal); font-weight: 500; }
+.mantine-InputWrapper-label { margin-bottom: .45rem; color: var(--color-charcoal); font-weight: var(--font-weight-medium); }
 .mantine-InputWrapper-description, .mantine-InputWrapper-error { line-height: 1.5; }
 .mantine-Card-root { border-color: var(--color-line); border-radius: var(--radius-soft); background: rgb(251 249 244 / 78%); box-shadow: var(--shadow-paper); }
 .mantine-Alert-root { border-radius: var(--radius-soft); }

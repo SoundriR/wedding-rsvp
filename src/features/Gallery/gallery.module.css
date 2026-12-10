@@ -52,7 +52,7 @@
 }
 
 .title {
-  font-family: "Greycliff CF; sans-serif", serif;
+  font-family: var(--font-interface);
   font-weight: 900;
   color: white;
   line-height: 1.2;

@@ -43,7 +43,7 @@ const LoginForm = () => {
       <Container size={420} pos="relative">
         <Title
           style={{
-            fontFamily: `Greycliff CF, sans-serif`,
+            fontFamily: "var(--font-interface)",
             fontWeight: 900,
             textAlign: "center",
           }}

@@ -1,7 +1,7 @@
 const Logo = (): JSX.Element => {
   return (
-    <span aria-label="Roberto e Sara" style={{ color: "#344238", fontFamily: 'Georgia, "Times New Roman", serif', fontSize: "1.35rem", whiteSpace: "nowrap" }}>
-      Roberto <i style={{ color: "#879482" }}>&amp;</i> Sara
+    <span aria-label="Roberto e Sara" style={{ color: "var(--color-charcoal)", fontFamily: "var(--font-editorial)", fontSize: "1.35rem", whiteSpace: "nowrap" }}>
+      Roberto <i style={{ color: "var(--color-sage)" }}>&amp;</i> Sara
     </span>
   );
 };

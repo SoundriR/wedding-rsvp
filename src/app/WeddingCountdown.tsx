@@ -2,8 +2,9 @@
 
 import { useEffect, useState } from "react";
 import classes from "./home.module.css";
+import { weddingContent } from "@spiel-wedding/config/wedding-content";
 
-const WEDDING_DATE = new Date("2027-06-02T00:00:00+02:00").getTime();
+const WEDDING_DATE = new Date(weddingContent.date.iso).getTime();
 type Countdown = { days: number; hours: number; minutes: number };
 
 function calculateCountdown(): Countdown | null {
