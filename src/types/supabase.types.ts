@@ -32,7 +32,7 @@ type GroupRow = {
 type GuestRow = {
   guest_id: string; groupId: string; title: string | null; firstName: string | null;
   lastName: string | null; nameUnknown: boolean; relationshipType: string | null;
-  createdAt: string | null;
+  createdAt: string | null; organization_group: string | null; dietary_restrictions: string | null; is_active: boolean;
 };
 type EventRow = {
   event_id: string; title: string | null; date: string | null; time: string | null;
@@ -56,7 +56,7 @@ type GuestImageCommentRow = {
   comment_id: string; file_id: string; first_name: string; last_name: string;
   message: string; likes: number; created_at: string;
 };
-type RsvpAccessTokenRow = { token_hash: string; group_id: string; created_at: string; expires_at: string | null; revoked_at: string | null };
+type RsvpAccessTokenRow = { token_hash: string; group_id: string; guest_id: string | null; token_ciphertext: string | null; token_iv: string | null; token_tag: string | null; created_at: string; expires_at: string | null; revoked_at: string | null };
 type RsvpRateLimitRow = { key_hash: string; window_started_at: string; request_count: number };
 
 type Insert<Row, Required extends keyof Row = never> =
@@ -89,6 +89,13 @@ export type Database = {
       consume_rsvp_rate_limit: { Args: { p_token: string; p_ip: string; p_action: string }; Returns: boolean };
       get_rsvp_group: { Args: { p_token: string }; Returns: Json };
       issue_rsvp_token: { Args: { p_group_id: string; p_expires_at?: string | null }; Returns: string };
+      issue_guest_rsvp_token: { Args: { p_guest_id: string; p_expires_at?: string | null }; Returns: string };
+      get_rsvp_guest: { Args: { p_token: string }; Returns: Json };
+      submit_guest_rsvp: { Args: { p_token: string; p_payload: Json }; Returns: boolean };
+      list_guest_rsvp_statuses: { Args: Record<string, never>; Returns: Json };
+      admin_import_guests: { Args: { p_rows: Json }; Returns: Json };
+      admin_deactivate_guest: { Args: { p_guest_id: string }; Returns: boolean };
+      admin_update_guest: { Args: { p_guest_id: string; p_first_name: string; p_last_name: string; p_group: string }; Returns: boolean };
       list_rsvp_token_statuses: { Args: Record<string, never>; Returns: { group_id: string; expires_at: string | null; revoked_at: string | null }[] };
       submit_group_rsvp: { Args: { p_token: string; p_payload: Json }; Returns: boolean };
     };

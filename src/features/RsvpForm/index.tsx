@@ -4,13 +4,15 @@ import { Alert, Button, Card, Group, Radio, Stack, Text, Textarea, Title } from 
 import { useForm } from "@mantine/form";
 import { RsvpResponse, SubmitRsvpPayload, TokenRsvpGroup } from "@spiel-wedding/types/Guest";
 import { useState } from "react";
+import { weddingContent } from "@spiel-wedding/config/wedding-content";
 
 interface Props {
   token: string;
   invitation: TokenRsvpGroup;
+  individual?: boolean;
 }
 
-const RsvpForm = ({ token, invitation }: Props): JSX.Element => {
+const RsvpForm = ({ token, invitation, individual = false }: Props): JSX.Element => {
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string>();
   const [saved, setSaved] = useState(false);
@@ -33,10 +35,13 @@ const RsvpForm = ({ token, invitation }: Props): JSX.Element => {
     };
 
     try {
+      const requestPayload = individual
+        ? { dietaryRestrictions: values.dietaryRestrictions ?? "", event_responses: values.guests[0].event_responses.map(({ eventId, rsvp }) => ({ eventId, rsvp })) }
+        : payload;
       const response = await fetch(`/api/rsvp/${encodeURIComponent(token)}`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(payload),
+        body: JSON.stringify(requestPayload),
       });
       const result = await response.json();
       if (!response.ok || result.success !== true) {
@@ -54,10 +59,10 @@ const RsvpForm = ({ token, invitation }: Props): JSX.Element => {
   return (
     <form onSubmit={form.onSubmit(handleSubmit)}>
     <Stack>
-      <Title order={1} ta="center">Conferma la tua partecipazione</Title>
+      <Title order={1} ta="center">{individual ? `${invitation.guests[0].firstName?.trim().toLowerCase().endsWith("a") ? "Cara" : "Caro"} ${invitation.guests[0].firstName}` : "Conferma la tua partecipazione"}</Title>
       <Text ta="center" c="dimmed">{groupName || "Il tuo gruppo"}</Text>
       <Text>Seleziona una risposta per ogni invitato e per ciascun evento a cui è associato.</Text>
-      <Text size="sm" c="dimmed" ta="center">Ti chiediamo di rispondere entro il 30 aprile 2027. Potrai aggiornare le risposte fino a quella data.</Text>
+      <Text size="sm" c="dimmed" ta="center">Ti chiediamo di rispondere entro il {weddingContent.rsvp.deadlineLabel}. Potrai aggiornare le risposte fino a quella data.</Text>
 
       {invitation.events.length === 0 && (
         <Alert color="yellow">Non ci sono eventi RSVP configurati per questo invito. Contatta gli sposi.</Alert>

@@ -1,14 +1,14 @@
 "use client";
 
 import { Alert, Center, Loader, Stack, Text } from "@mantine/core";
-import { TokenRsvpGroup } from "@spiel-wedding/types/Guest";
+import { TokenRsvpGroup, TokenRsvpIndividual } from "@spiel-wedding/types/Guest";
 import { useEffect, useState } from "react";
 import RsvpForm from "./index";
 
 interface Props { token: string }
 
 const RsvpInvitation = ({ token }: Props) => {
-  const [invitation, setInvitation] = useState<TokenRsvpGroup | null>(null);
+  const [invitation, setInvitation] = useState<(TokenRsvpGroup & { individual?: boolean }) | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string>();
 
@@ -18,6 +18,15 @@ const RsvpInvitation = ({ token }: Props) => {
       .then(async (response) => {
         const result = await response.json();
         if (!response.ok) throw new Error(result.error ?? "Invito non valido o non più disponibile.");
+        if ("guest" in result) {
+          const individual = result as TokenRsvpIndividual;
+          return {
+            individual: true,
+            dietaryRestrictions: individual.dietaryRestrictions,
+            events: individual.events,
+            guests: [{ ...individual.guest, relationshipType: null, event_responses: individual.event_responses }],
+          } as TokenRsvpGroup & { individual?: boolean };
+        }
         return result as TokenRsvpGroup;
       })
       .then((result) => { if (active) setInvitation(result); })
@@ -37,7 +46,7 @@ const RsvpInvitation = ({ token }: Props) => {
       </Stack>
     );
   }
-  return <RsvpForm token={token} invitation={invitation} />;
+  return <RsvpForm token={token} invitation={invitation} individual={invitation.individual} />;
 };
 
 export default RsvpInvitation;

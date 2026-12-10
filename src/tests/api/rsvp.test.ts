@@ -4,6 +4,8 @@ import { NextRequest } from "next/server";
 const service = vi.hoisted(() => ({
   consumeRsvpRateLimit: vi.fn(),
   readRsvpGroup: vi.fn(),
+  readRsvpGuest: vi.fn(),
+  submitGuestRsvp: vi.fn(),
   submitRsvp: vi.fn(),
 }));
 
@@ -46,7 +48,9 @@ describe("public RSVP API", () => {
     vi.clearAllMocks();
     service.consumeRsvpRateLimit.mockResolvedValue(true);
     service.readRsvpGroup.mockResolvedValue(invitation);
+    service.readRsvpGuest.mockResolvedValue(null);
     service.submitRsvp.mockResolvedValue(true);
+    service.submitGuestRsvp.mockResolvedValue(true);
   });
 
   it("loads only the token group and associated event data", async () => {
@@ -60,6 +64,34 @@ describe("public RSVP API", () => {
     expect(body.dietaryRestrictions).toBe("Vegetariano");
     expect(JSON.stringify(body)).not.toContain("private@example.test");
     expect(JSON.stringify(body)).not.toContain("Private address");
+  });
+
+  it("loads an individual invitation without returning another guest's data", async () => {
+    service.readRsvpGuest.mockResolvedValue({
+      guest: { guest_id: guestId, firstName: "Giulia", lastName: "Example", nameUnknown: false },
+      events: [{ event_id: eventId, title: "Ceremony", rsvp: "Accepted" }],
+      dietaryRestrictions: "Vegetariana",
+    });
+    const response = await GET(new NextRequest(`https://wedding.test/api/rsvp/${token}`), { params: { token } });
+    const body = await response.json();
+    expect(response.status).toBe(200);
+    expect(body.guest.firstName).toBe("Giulia");
+    expect(body.events).toHaveLength(1);
+    expect(JSON.stringify(body)).not.toContain("Roberto");
+    expect(service.readRsvpGroup).not.toHaveBeenCalled();
+  });
+
+  it("saves an individual RSVP without accepting browser supplied guest IDs", async () => {
+    const request = new NextRequest(`https://wedding.test/api/rsvp/${token}`, {
+      method: "POST", headers: { "content-type": "application/json" },
+      body: JSON.stringify({ event_responses: [{ eventId, rsvp: "Accepted" }], dietaryRestrictions: "Vegetariana", guest_id: secondGuestId }),
+    });
+    const response = await POST(request, { params: { token } });
+    expect(response.status).toBe(200);
+    expect(service.submitGuestRsvp).toHaveBeenCalledWith(token, {
+      event_responses: [{ eventId, rsvp: "Accepted" }], dietaryRestrictions: "Vegetariana",
+    });
+    expect(service.submitRsvp).not.toHaveBeenCalled();
   });
 
   it.each(["invalid", "expired", "revoked"])("returns the same generic response for %s tokens", async (kind) => {

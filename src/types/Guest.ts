@@ -77,6 +77,13 @@ export interface TokenRsvpGroup {
   dietaryRestrictions: string | null;
 }
 
+export interface TokenRsvpIndividual {
+  guest: { guest_id: string; firstName: string | null; lastName: string | null; nameUnknown: boolean };
+  events: TokenRsvpEvent[];
+  event_responses: TokenRsvpResponse[];
+  dietaryRestrictions: string | null;
+}
+
 export interface TokenRsvpEvent {
   event_id: string;
   title: string | null;

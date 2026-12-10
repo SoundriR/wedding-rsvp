@@ -52,7 +52,16 @@ are in buckets `gallery` and `guest_gallery`; table rows refer to object paths.
 | `guestbook` | Publicly visible messages plus moderation and contact fields. New rows default hidden for moderation. |
 | `guest_uploaded_images` | Guest gallery metadata and download/like counters. |
 | `guest_image_comments` | Comments for a guest image; FK cascades with its image. |
-| `rsvp_access_tokens` | Added for secure RSVP access; stores only SHA-256 token digests, tied to one group, with expiry/revocation. |
+| `rsvp_access_tokens` | Stores SHA-256 token digests, optional AES-GCM encrypted token copies for owner link recovery, guest/group scope, expiry and revocation. |
+
+Migration `20261209000100_individual_guest_rsvp.sql` adds the optional
+organizational group label, active flag, per-person dietary note and nullable
+`guest_id` token scope. Legacy group tokens remain readable until a group starts
+using individual links; issuing an individual link revokes that group's shared
+legacy token. Individual RSVP RPCs resolve identity from the token and accept no
+guest ID from the browser. Link copies are encrypted with AES-256-GCM in the
+private token table using a key derived from the server-only service role key;
+the dashboard returns decrypted links only after checking the admin role.
 
 Most nullable fields mirror the generated Supabase types and the code's optional
 content. Required constraints are applied where the current insert flow needs a
@@ -65,10 +74,11 @@ security choice and requires the app to moderate or explicitly publish messages.
   visible guestbook messages, and the guest photo gallery metadata/comments.
 - There is no direct anonymous read or write access to `group`, `guests`,
   `event_responses`, or token records.
-- RSVP uses `get_rsvp_group(token)` and `submit_group_rsvp(token, payload)`.
+- Legacy RSVP uses `get_rsvp_group(token)` and `submit_group_rsvp(token, payload)`.
+  Individual links use `get_rsvp_guest(token)` and `submit_guest_rsvp(token, payload)`.
   These SECURITY DEFINER functions validate the token and scope data to its one
-  group. Tokens are issued with admin-only `issue_rsvp_token(group_id, expiry)`;
-  the raw token is returned once and must be delivered to that invitation group.
+  group. Legacy tokens are issued with `issue_rsvp_token(group_id, expiry)`;
+  individual links use admin-only `issue_guest_rsvp_token(guest_id, expiry)`.
 - Admin table and Storage writes require an authenticated JWT with trusted
   `app_metadata.role = "admin"`. Provision this claim only through Supabase's
   trusted Auth administration, never from the public client.
@@ -109,8 +119,8 @@ message moderation, and guest comment identity rules require product decisions.
 2. Move all admin CRUD out of browser hooks into server actions/route handlers
    that call `auth.getUser()` and verify the admin app metadata claim. Middleware
    and hidden controls are not authorization.
-3. Provision admins and issue one token per group through trusted admin tools;
-   never return token hashes or expose the token table.
+3. Provision admins and issue one token per guest through the authenticated
+   dashboard; never return token hashes or expose token storage publicly.
 4. Move guestbook insertion/moderation and guest photo upload/comment/counter
    changes to validated, rate-limited server endpoints. Validate MIME type,
    byte size, object path, input lengths and ownership before writes.
