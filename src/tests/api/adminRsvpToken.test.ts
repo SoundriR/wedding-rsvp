@@ -36,7 +36,7 @@ describe("admin RSVP token API", () => {
     expect(JSON.stringify(await response.json())).not.toContain("token_hash");
   });
 
-  it("issues a token for the authenticated admin and returns it once", async () => {
+  it("retires shared token issuance", async () => {
     supabase.rpc.mockResolvedValue({ data: "a".repeat(64), error: null });
     const expiresAt = new Date(Date.now() + 24 * 60 * 60 * 1000).toISOString();
     const response = await POST(new NextRequest("https://wedding.test/api/admin/rsvp-token", {
@@ -44,9 +44,8 @@ describe("admin RSVP token API", () => {
       headers: { "content-type": "application/json", origin: "https://wedding.test" },
       body: JSON.stringify({ groupId, expiresAt }),
     }));
-    expect(response.status).toBe(200);
-    expect(await response.json()).toEqual({ token: "a".repeat(64) });
-    expect(supabase.rpc).toHaveBeenCalledWith("issue_rsvp_token", { p_group_id: groupId, p_expires_at: expiresAt });
+    expect(response.status).toBe(410);
+    expect(supabase.rpc).not.toHaveBeenCalled();
   });
 
   it("rejects invalid group identifiers and distant expirations", async () => {

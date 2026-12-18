@@ -38,11 +38,5 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ error: "La scadenza deve essere entro i prossimi 12 mesi." }, { status: 400 });
   }
 
-  const { data: token, error } = await supabase.rpc("issue_rsvp_token", {
-    p_group_id: input.groupId,
-    p_expires_at: expiry.toISOString(),
-  });
-  if (error || !token) return NextResponse.json({ error: "Impossibile generare il link. Verifica il gruppo e i permessi admin." }, { status: 400 });
-  // The token is returned once and intentionally omitted from server logs.
-  return NextResponse.json({ token }, { headers: { "Cache-Control": "no-store" } });
+  return NextResponse.json({error:"Usa un link individuale."},{status:410});
 }

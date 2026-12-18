@@ -31,34 +31,24 @@ select ok(not has_function_privilege('anon', 'public.submit_guest_rsvp(text,json
 select ok(not has_function_privilege('anon', 'public.issue_guest_rsvp_token(uuid,timestamptz)', 'EXECUTE'), 'anon cannot invoke individual token issuance RPC');
 
 set local role service_role;
-select is(jsonb_array_length(public.get_rsvp_group(repeat('a', 64))->'guests'), 2, 'valid token reads exactly its two existing guests');
-select ok(jsonb_array_length(public.get_rsvp_group(repeat('a', 64))->'events') >= 2, 'group read includes configured events');
-select is(public.get_rsvp_group(repeat('z', 64)), null::jsonb, 'unknown token returns no group');
-select is(public.get_rsvp_group(repeat('e', 64)), null::jsonb, 'expired token returns no group');
-select is(public.get_rsvp_group(repeat('r', 64)), null::jsonb, 'revoked token returns no group');
-select is(public.get_rsvp_guest(repeat('g', 64))->'guest'->>'firstName', 'Guest', 'individual token reads only its named guest');
-select is(jsonb_array_length(public.get_rsvp_guest(repeat('g', 64))->'events'), 2, 'individual token reads only that guest event responses');
-select is(public.get_rsvp_guest(repeat('z', 64)), null::jsonb, 'individual token rejects an unknown token');
-select is(public.submit_guest_rsvp(repeat('g', 64), '{"dietaryRestrictions":"Nut allergy","event_responses":[{"eventId":"44444444-4444-4444-8444-444444444444","rsvp":"Declined"}]}'::jsonb), true, 'individual token updates its own RSVP');
-select is((select rsvp from public.event_responses where response_id='66666666-6666-4666-8666-666666666661'), 'Declined', 'individual RSVP is persisted');
-select throws_ok(
-  $$select public.submit_guest_rsvp(repeat('h', 64), '{"event_responses":[{"eventId":"55555555-5555-4555-8555-555555555555","rsvp":"Accepted"}]}'::jsonb)$$,
-  'P0001', 'Event response does not exist', 'individual token cannot update another household member response'
-);
-select is((select rsvp from public.event_responses where response_id='66666666-6666-4666-8666-666666666662'), 'Accepted', 'cross-person attempt leaves the other guest response unchanged');
+select ok(not has_function_privilege('service_role','public.get_rsvp_group(text)','execute'),'shared reads retired');
+select ok(not has_function_privilege('service_role','public.submit_group_rsvp(text,jsonb)','execute'),'shared writes retired');
+select is(public.get_rsvp_guest(repeat('z',64)),null::jsonb,'unknown');
+select is(public.get_rsvp_guest(repeat('e',64)),null::jsonb,'expired');
+select is(public.get_rsvp_guest(repeat('r',64)),null::jsonb,'revoked');
+select is(public.get_rsvp_guest(repeat('g',64))->>'firstName','Guest','individual name');
+select is(jsonb_array_length(public.get_rsvp_guest(repeat('g',64))->'people'),1,'one person');
+select is(public.get_rsvp_guest(repeat('a',64)),null::jsonb,'shared token grants no access');
+select is(public.submit_guest_rsvp(repeat('g',64),'[{"id":"11111111-1111-4111-8111-111111111111","status":"Declined","revision":0}]'),true,'individual write');
+select is(public.get_rsvp_guest(repeat('g',64))#>>'{people,0,status}','Declined','persisted');
+select throws_ok($$select public.submit_guest_rsvp(repeat('h',64),'[{"id":"11111111-1111-4111-8111-111111111111","status":"Accepted","revision":1}]')$$,'P0001','Forbidden','household member denied');
+select is(public.get_rsvp_guest(repeat('g',64))#>>'{people,0,status}','Declined','unchanged');
+select is(public.submit_guest_rsvp(repeat('g',64),'[{"id":"11111111-1111-4111-8111-111111111111","status":"Accepted","revision":1,"note":"Vegetarian"}]'),true,'update');
+select is((select rsvp from public.event_responses where response_id='66666666-6666-4666-8666-666666666661'),'No Response','history unchanged');
+select is((select rsvp from public.event_responses where response_id='66666666-6666-4666-8666-666666666662'),'Accepted','other event unchanged');
+select is(public.get_rsvp_guest(repeat('g',64))#>>'{people,0,note}','Vegetarian','private note');
+select throws_ok($$select public.submit_guest_rsvp(repeat('g',64),'[{"id":"33333333-3333-4333-8333-333333333333","status":"Accepted","revision":0}]')$$,'P0001','Forbidden','foreign guest denied');
 
-select is(
-  public.submit_group_rsvp(repeat('a', 64), '{"dietaryRestrictions":"Vegetarian","guests":[{"guest_id":"11111111-1111-4111-8111-111111111111","event_responses":[{"eventId":"44444444-4444-4444-8444-444444444444","rsvp":"Accepted"},{"eventId":"55555555-5555-4555-8555-555555555555","rsvp":"Declined"}]},{"guest_id":"22222222-2222-4222-8222-222222222222","event_responses":[{"eventId":"44444444-4444-4444-8444-444444444444","rsvp":"Accepted"}]}]}'::jsonb),
-  true,
-  'valid token updates an existing RSVP response'
-);
-select is((select rsvp from public.event_responses where response_id = '66666666-6666-4666-8666-666666666661'), 'Accepted', 'saved response is persisted');
-select is((select rsvp from public.event_responses where response_id = '66666666-6666-4666-8666-666666666662'), 'Declined', 'a response to another event is updated independently');
-select is(public.get_rsvp_group(repeat('a', 64))->'group'->>'dietaryRestrictions', 'Vegetarian', 'group dietary note is stored and returned to its token holder');
-select throws_ok(
-  $$select public.submit_group_rsvp(repeat('a', 64), '{"guests":[{"guest_id":"33333333-3333-4333-8333-333333333333","event_responses":[]}]}'::jsonb)$$,
-  'P0001', 'Guest is outside RSVP group', 'group A token cannot change group B guest'
-);
 select is((select rsvp from public.event_responses where response_id = '66666666-6666-4666-8666-666666666664'), 'Accepted', 'cross-group attempt leaves group B response unchanged');
 
 select ok(public.consume_rsvp_rate_limit(repeat('q', 64), '192.0.2.1', 'submit'), 'first request is allowed');
@@ -76,7 +66,7 @@ select is((select count(*)::integer from public.guests), 0, 'non-admin users can
 select is((select count(*)::integer from public.event_responses), 0, 'non-admin users cannot read RSVP responses');
 select is((select count(*)::integer from public.rsvp_access_tokens), 0, 'non-admin users cannot read token records');
 select throws_ok(
-  $$select public.issue_rsvp_token('aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa', now() + interval '1 day')$$,
+  $$select public.issue_guest_rsvp_token('aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa', now() + interval '1 day')$$,
   'P0001', 'Administrator access required', 'authenticated non-admin cannot issue a token'
 );
 

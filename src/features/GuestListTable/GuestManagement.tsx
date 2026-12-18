@@ -18,6 +18,7 @@ export default function GuestManagement(){
  const [resolve,setResolve]=useState<string|null>(null);
  const [rows,setRows]=useState<ReturnType<typeof preview>>([]);
  const [message,setMessage]=useState("");
+ const [ready,setReady]=useState(false);
  const [busy,setBusy]=useState(false);
  const [query,search]=useState("");
  const [status,filter]=useState<string|null>(null);
@@ -27,7 +28,7 @@ export default function GuestManagement(){
    const res=await fetch(endpoint,{cache:"no-store"});
    if(!res.ok) throw Error("Sessione scaduta. Riapri Admin.");
    const data=await res.json();
-   setPeople(data.guests);
+   setPeople(data.guests);setReady(true);
    setLinks(Object.fromEntries(data.links.map((x:{guest_id:string;token:string})=>[x.guest_id,location.origin+"/invite/"+x.token])));
    if(data.archiveUnavailable) setMessage("Archivio non disponibile. Ricarica prima di generare link.");
  }
@@ -53,14 +54,14 @@ export default function GuestManagement(){
  return <Stack py="xl" style={{overflowWrap:"anywhere"}}>
  <Title order={1}>Gestione invitati</Title>
  <Group><strong>{active.length} invitati</strong>{options.map(o=><span key={o.value}>{o.label} · {active.filter(g=>g.status===o.value).length}</span>)}<span>Da verificare · {active.filter(g=>g.review).length}</span></Group>
- <Paper withBorder p="md" id="anagrafica"><Stack>
+ <Paper withBorder p="md" id="anagrafica" style={{scrollMarginTop:"7rem"}}><Stack>
  <Title order={2}>{editing?"Modifica invitato":"Aggiungi invitato"}</Title>
  <Group grow>{(["firstName","lastName","greeting","group"] as const).map((k,i)=><TextInput key={k} label={columns[i]} required={i<3} value={draft[k]} onChange={e=>setDraft({...draft,[k]:e.currentTarget.value})}/>)}</Group>
  <Checkbox label="Referente gruppo" checked={draft.delegate} onChange={e=>setDraft({...draft,delegate:e.currentTarget.checked})}/>
  {editing?.review&&<><p>{editing.history}</p><Select label="Risolvi storico dopo verifica" data={options} value={resolve} onChange={setResolve}/></>}
  <Group><Button disabled={!valid(draft)||busy} onClick={()=>save(editing?{edit:{...draft,guestId:editing.guest_id,resolve,revision:editing.revision}}:{rows:[draft]})}>{editing?"Salva":"Aggiungi e genera link"}</Button>{editing&&<Button variant="light" onClick={reset}>Annulla</Button>}</Group>
  </Stack></Paper>
- <FileInput key={rows.length?"preview":"input"} label="Anteprima CSV UTF-8" description={columns.join(" · ")} accept=".csv" onChange={async file=>{
+ <FileInput disabled={!ready||busy} label="Anteprima CSV UTF-8" description={columns.join(" · ")} accept=".csv" onChange={async file=>{
   setRows([]);setMessage("");if(!file)return;
   try{setRows(preview(new TextDecoder("utf-8",{fatal:true}).decode(await file.arrayBuffer()),people))}catch(e){setMessage(e instanceof Error?e.message:"CSV non valido")}
  }}/>
@@ -75,7 +76,7 @@ export default function GuestManagement(){
  <Group><strong>{g.greeting||"Ciao"} {g.firstName} {g.lastName}</strong>{!g.greeting&&"Saluto mancante"} · {g.group||"Senza gruppo"} {g.delegate&&"· Referente"} · {g.is_active?labels[g.status]:"Disattivato"} {g.review&&"· Da verificare"}</Group>
  {g.notes&&<span>Esigenze · {g.notes}</span>}
  {url&&<Group><TextInput aria-label={"Link "+g.firstName+" "+g.lastName} style={{flex:"1 1 14rem",minWidth:0}} readOnly value={url} onClick={e=>e.currentTarget.select()}/><Button component="a" href={url} target="_blank" rel="noreferrer">Apri</Button><Button onClick={async()=>{try{await navigator.clipboard.writeText(url);setMessage("Link copiato")}catch{alert("Seleziona il link per copiarlo")}}}>Copia link</Button></Group>}
- <Group><Button variant="light" onClick={()=>{setEditing(g);setDraft(g);setResolve(null);document.getElementById("anagrafica")?.scrollIntoView({block:"center"})}}>Modifica</Button>
+ <Group><Button variant="light" onClick={()=>{setEditing(g);setDraft({firstName:g.firstName,lastName:g.lastName,group:g.group,greeting:g.greeting,delegate:g.delegate});setResolve(null);document.getElementById("anagrafica")?.scrollIntoView({block:"center"})}}>Modifica</Button>
  {g.is_active&&<><Button variant="subtle" disabled={busy} onClick={()=>{if(confirm("Generare un nuovo link? Il precedente sarà revocato."))void save({guestId:g.guest_id})}}>{url?"Rigenera link":"Genera link"}</Button>
  <Button color="red" variant="subtle" disabled={busy} onClick={()=>{if(confirm("Disattivare e revocare il link?"))void save({deactivateGuestId:g.guest_id})}}>Disattiva</Button></>}</Group>
  </Stack></Paper>})}

@@ -33,6 +33,12 @@ begin
  assert get_rsvp_guest(a) is null;
  assert wedding_open('No Response','2027-04-30 21:59:59Z') and not wedding_open('No Response','2027-04-30 22:00Z');
  assert wedding_open('Accepted','2027-05-02 21:59:59Z') and not wedding_open('Declined','2027-05-02 22:00Z');
+ batch:='[{"firstName":"Fittizio","lastName":"Prova4B","greeting":"Caro","group":"Demo Rossi-Bianchi","delegate":true,"hash":"0123","iv":"test","tag":"test","ciphertext":"test"}]';
+ begin perform manage_wedding(batch); assert false; exception when unique_violation then null; end;
+ batch:=jsonb_set(batch,'{0,delegate}','false');
+ perform manage_wedding(batch);
+ begin perform manage_wedding(batch); assert false; exception when raise_exception then null; end;
+ assert (select count(*) from guests where "lastName"='Prova4B')=1;
  assert not has_function_privilege('anon','public.submit_guest_rsvp(text,jsonb)','execute');
  assert not has_function_privilege('service_role','public.submit_group_rsvp(text,jsonb)','execute');
  assert (select count(*) from event_responses where "eventId"=wedding_id())=(select count(*) from guests);

@@ -83,13 +83,13 @@ export const readRsvpGroup = async (token: string) => {
 };
 
 export const readRsvpGuest = async (token: string) => {
-  const { data, error } = await getServiceClient().rpc("get_rsvp_guest" as never, { p_token: token } as never);
+  const { data, error } = await getServiceClient().rpc("get_rsvp_guest", { p_token: token });
   if (error) return null;
   return data as Json;
 };
 
 export const submitGuestRsvp = async (token: string, payload: Json) => {
-  const { data, error } = await getServiceClient().rpc("submit_guest_rsvp" as never, { p_token: token, p_payload: payload } as never);
+  const { data, error } = await getServiceClient().rpc("submit_guest_rsvp", { p_token: token, p_payload: payload });
   if (error) throw new Error("Unable to save individual RSVP");
   return data;
 };
