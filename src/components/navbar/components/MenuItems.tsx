@@ -4,6 +4,7 @@ import { Center, Menu } from "@mantine/core";
 import useAdminView from "@spiel-wedding/hooks/adminView";
 import { IconChevronDown } from "@tabler/icons-react";
 import cx from "clsx";
+import { usePathname } from "next/navigation";
 import { MenuItem, links } from "../../common";
 import classes from "../navbar.module.css";
 import SignOutButton from "./SignOutButton";
@@ -14,6 +15,8 @@ interface Props {
 
 const MenuItems = ({ onClick }: Props): JSX.Element => {
   const { user } = useAdminView();
+  const pathname = usePathname();
+  const isPersonalInvitation = !!pathname && /^\/invite\/[^/]+\/?$/.test(pathname);
 
   const createMenuLinks = (items: MenuItem[]) => {
     return items.map((link) => {
@@ -63,7 +66,11 @@ const MenuItems = ({ onClick }: Props): JSX.Element => {
     });
   };
   const createMenuItems = () => {
-    const menuItems = [...links];
+    const menuItems = links.map((item) => {
+      if (!isPersonalInvitation) return item;
+      if (item.link === "/invite") return { ...item, link: "#rsvp" };
+      return { ...item, link: item.link?.replace(/^\/#/, "#") };
+    });
 
     if (user) {
       const adminMenuItem: MenuItem = {

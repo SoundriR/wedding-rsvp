@@ -6,17 +6,33 @@ import {
   AppShellHeader,
   AppShellMain,
   ColorSchemeScript,
-  rem,
 } from "@mantine/core";
 import "@mantine/core/styles.css";
 import "@mantine/notifications/styles.css";
 import { Footer } from "@spiel-wedding/components/footer";
 import { Navbar } from "@spiel-wedding/components/navbar";
 import { Metadata } from "next";
+import localFont from "next/font/local";
 import { Providers } from "./Providers";
 import SiteAnalytics from "./SiteAnalytics";
 import "./globals.css";
 import { weddingContent } from "@spiel-wedding/config/wedding-content";
+
+const editorial = localFont({
+  src: [
+    { path: "../../public/fonts/CormorantGaramond.woff2", weight: "300 700", style: "normal" },
+    { path: "../../public/fonts/CormorantGaramond-Italic.woff2", weight: "300 700", style: "italic" },
+  ],
+  variable: "--font-cormorant",
+  display: "swap",
+});
+
+const interfaceFont = localFont({
+  src: "../../public/fonts/DMSans.woff2",
+  weight: "100 1000",
+  variable: "--font-dm-sans",
+  display: "swap",
+});
 
 export const metadata: Metadata = {
   title: `${weddingContent.couple.fullName} | ${weddingContent.date.label}`,
@@ -40,13 +56,13 @@ export const metadata: Metadata = {
 
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="it">
+    <html lang="it" className={`${editorial.variable} ${interfaceFont.variable}`}>
       <head>
         <ColorSchemeScript />
       </head>
       <body>
         <Providers>
-          <AppShell header={{ height: rem(100) }}>
+          <AppShell header={{ height: "var(--wedding-header-height)" }}>
             <AppShellHeader>
               <Navbar />
             </AppShellHeader>

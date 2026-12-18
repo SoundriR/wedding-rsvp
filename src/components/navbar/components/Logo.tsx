@@ -1,9 +1,9 @@
+import { weddingContent } from "@spiel-wedding/config/wedding-content";
+import classes from "../navbar.module.css";
+
 const Logo = (): JSX.Element => {
-  return (
-    <span aria-label="Roberto e Sara" style={{ color: "var(--color-charcoal)", fontFamily: "var(--font-editorial)", fontSize: "1.35rem", whiteSpace: "nowrap" }}>
-      Roberto <i style={{ color: "var(--color-sage)" }}>&amp;</i> Sara
-    </span>
-  );
+  const { names } = weddingContent.couple;
+  return <span aria-label={names.join(" e ")}>{names[0]} <i className={classes.ampersand}>&amp;</i> {names[1]}</span>;
 };
 
 export default Logo;

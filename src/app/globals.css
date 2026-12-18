@@ -6,9 +6,11 @@
   --color-olive: #535c48;
   --color-taupe: #a99c8a;
   --color-charcoal: #33332f;
+  --color-body-muted: #615b50;
+  --wedding-header-height: 4.25rem;
   --color-line: #d9d2c6;
-  --font-editorial: "Cormorant Garamond", "Iowan Old Style", Georgia, serif;
-  --font-interface: "DM Sans", "Helvetica Neue", Arial, sans-serif;
+  --font-editorial: var(--font-cormorant), "Iowan Old Style", Georgia, serif;
+  --font-interface: var(--font-dm-sans), "Helvetica Neue", Arial, sans-serif;
   --font-weight-regular: 400;
   --font-weight-medium: 500;
   --font-weight-semibold: 600;
@@ -66,7 +68,7 @@ h1, h2, h3, h4, .mantine-Title-root { color: var(--color-charcoal); font-family:
 .uppy-StatusBar, .uppy-DashboardContent-bar, .uppy-Dashboard-Item-action { z-index: 2 !important; }
 .uppy-Dashboard-Item-previewInnerWrap { z-index: 3; }
 @media (max-width: 48rem) {
-  html { scroll-padding-top: 5rem; }
+
   .mantine-TextInput-input, .mantine-Textarea-input, .mantine-Select-input, .mantine-NumberInput-input { font-size: 16px; }
 }
 @media (prefers-reduced-motion: reduce) {

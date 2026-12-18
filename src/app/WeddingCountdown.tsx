@@ -31,7 +31,7 @@ export default function WeddingCountdown() {
   return (
     <div className={classes.countdown} aria-label="Tempo che manca al matrimonio">
       {([[countdown.days, "giorni"], [countdown.hours, "ore"], [countdown.minutes, "minuti"]] as const).map(([value, unit]) => (
-        <div className={classes.countdownUnit} key={unit}><strong>{value}</strong><span>{unit}</span></div>
+        <div className={classes.countdownUnit} key={unit}><strong>{String(value).padStart(2, "0")}</strong><span>{unit}</span></div>
       ))}
     </div>
   );

@@ -1,77 +1,86 @@
 .root {
-  position: fixed;
-  width: 100%;
-  z-index: 2002;
-  background-color: rgb(247 244 237 / 96%);
-  border-bottom: 1px solid var(--color-line);
-  backdrop-filter: blur(8px);
-}
-
-.dropdown {
-  position: absolute;
-  top: rem(100);
-  left: 0;
-  right: 0;
-  border-top-right-radius: 0;
-  border-top-left-radius: 0;
-  border-top-width: 0;
-  overflow: hidden;
-
-  @media (min-width: $mantine-breakpoint-sm) {
-    display: none;
-  }
+  position: relative;
+  height: var(--wedding-header-height);
+  background: var(--color-ivory);
+  border-bottom: var(--separator);
 }
 
 .header {
   display: flex;
-  justify-content: space-between;
   align-items: center;
+  justify-content: space-between;
   height: 100%;
+  max-width: 82rem;
+  margin-inline: auto;
+  padding-inline: clamp(1.25rem, 5vw, 4rem);
+}
+
+.brand {
+  display: inline-flex;
+  min-height: 44px;
+  align-items: center;
+  color: var(--color-charcoal);
+  font: 500 1.65rem/1 var(--font-editorial);
+  white-space: nowrap;
+}
+
+.ampersand {
+  color: var(--color-olive);
 }
 
 .navbarLinks {
-  @media (max-width: $mantine-breakpoint-sm) {
-    display: none;
-  }
+  display: none;
 }
 
 .burger {
-  @media (min-width: $mantine-breakpoint-sm) {
-    display: none;
-  }
+  min-width: 44px;
+  min-height: 44px;
+  color: var(--color-olive);
+}
+
+.dropdown {
+  position: absolute;
+  inset: 100% 0 auto;
+  padding: .5rem clamp(1.25rem, 5vw, 4rem);
+  border-block: var(--separator);
+  background: var(--color-ivory);
 }
 
 .link,
 .adminLink {
-  display: block;
-  line-height: 1;
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  padding-inline: .75rem;
+  color: var(--color-olive);
+  font-size: .88rem;
+  font-weight: var(--font-weight-medium);
   text-decoration: none;
-  padding: rem(8) rem(12);
-  border-radius: var(--mantine-radius-sm);
-  font-size: var(--mantine-font-size-md);
-  font-weight: 500;
+}
 
-  @media (max-width: $mantine-breakpoint-sm) {
-    border-radius: 0;
-    padding: var(--mantine-spacing-md);
-  }
-
+.link:hover,
+.adminLink:hover {
   color: var(--color-charcoal);
+  background: var(--color-champagne);
 }
 
-.link {
-  &:hover {
-    background-color: var(--color-champagne);
-    text-decoration: none;
-  }
-}
-
+.link[href="/invite"],
+.link[href="#rsvp"],
 .highlightedLink {
-  background-color: var(--color-olive);
-  color: #ffffff !important;
+  border: 1px solid var(--color-sage);
+  border-radius: var(--radius-soft);
+}
 
-  &:hover {
-    opacity: 0.9;
-    text-decoration: none;
+.linkLabel {
+  margin-right: .25rem;
+}
+
+@media (min-width: 48rem) {
+  .navbarLinks {
+    display: flex;
+  }
+
+  .mobileNavigation {
+    display: none;
   }
 }
