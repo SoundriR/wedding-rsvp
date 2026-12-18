@@ -2,18 +2,12 @@
 
 import { Button, Container, Paper, PasswordInput, TextInput, Title } from "@mantine/core";
 import { isEmail, isNotEmpty, useForm } from "@mantine/form";
-import {
-  showCustomFailureNotification,
-  showSuccessNotification,
-} from "@spiel-wedding/components/notifications/notifications";
-import useAdminView from "@spiel-wedding/hooks/adminView";
-import { useRouter } from "next/navigation";
+import { useState } from "react";
 import { login } from "./actions";
 import { LoginFormData } from "./types";
 
 const LoginForm = () => {
-  const { setUser } = useAdminView();
-  const router = useRouter();
+  const [message, setMessage] = useState("");
 
   const form = useForm<LoginFormData>({
     initialValues: {
@@ -21,21 +15,15 @@ const LoginForm = () => {
       password: "",
     },
     validate: {
-      email: isEmail("Please enter a valid email."),
-      password: isNotEmpty("Please enter a password"),
+      email: isEmail("Inserisci un indirizzo email valido."),
+      password: isNotEmpty("Inserisci la password."),
     },
   });
 
   const handleSubmit = async (formData: LoginFormData) => {
-    const user = await login(formData);
-
-    if (user) {
-      showSuccessNotification("Signed in");
-      setUser(user);
-      router.push("/");
-    } else {
-      showCustomFailureNotification("Error signing in");
-    }
+    const result = await login(formData);
+    if (result === "ok") window.location.assign("/guestList");
+    else setMessage(result === "denied" ? "Accesso negato." : "Email o password non valide.");
   };
 
   return (
@@ -48,27 +36,28 @@ const LoginForm = () => {
             textAlign: "center",
           }}
         >
-          Hello 👋, please login below
+          Area amministrativa
         </Title>
 
         <Paper withBorder shadow="md" p={30} mt={30} radius="md">
           <form onSubmit={form.onSubmit(handleSubmit)}>
             <TextInput
               label="Email"
-              placeholder="Your email"
+              autoComplete="username"
               required
               {...form.getInputProps("email")}
             />
             <PasswordInput
               label="Password"
-              placeholder="Your password"
+              autoComplete="current-password"
               required
               mt="md"
               {...form.getInputProps("password")}
             />
 
+            {message && <p role="alert">{message}</p>}
             <Button fullWidth mt="xl" type="submit">
-              Sign in
+              Accedi
             </Button>
           </form>
         </Paper>

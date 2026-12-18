@@ -27,12 +27,7 @@ export async function middleware(request: NextRequest) {
     }
   );
 
-  const { data, error } = await supabase.auth.getUser();
-
-  if (!data.user && request.nextUrl.pathname.startsWith("/events")) {
-    return NextResponse.rewrite(new URL("/", request.url));
-  }
-
+  await supabase.auth.getUser();
   return supabaseResponse;
 }
 

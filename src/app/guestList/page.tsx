@@ -10,11 +10,11 @@ export const dynamic = "force-dynamic";
 async function logout() {
   "use server";
   await createClient().auth.signOut({ scope: "local" });
-  redirect("/");
+  redirect("/admin");
 }
 
 export default async function GuestList() {
-  if (!(await getAdminClient())) redirect("/");
+  if (!(await getAdminClient())) redirect("/admin");
   return (
     <Container fluid px={{ base: "sm", sm: "lg" }} py="lg" style={{ minWidth: 0 }}>
       <form action={logout}><Button type="submit" variant="subtle">Esci</Button></form>

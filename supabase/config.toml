@@ -19,3 +19,5 @@ file_size_limit = "100MiB"
 [local_smtp]
 enabled = true
 port = 55324
+[auth]
+enable_signup = false

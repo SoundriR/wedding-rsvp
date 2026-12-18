@@ -1,3 +1,5 @@
+import { getAdminClient } from "@spiel-wedding/database/adminSession";
+import { redirect } from "next/navigation";
 import { Center, Container } from "@mantine/core";
 import { SectionTitle } from "@spiel-wedding/components/common";
 import { getEvents } from "@spiel-wedding/hooks/events";
@@ -12,6 +14,7 @@ async function getProps() {
 }
 
 export default async function Events() {
+  if (!(await getAdminClient())) redirect("/admin");
   const { events, groups } = await getProps();
 
   return (

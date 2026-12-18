@@ -35,7 +35,7 @@ const AdminViewProvider = ({ children }: Props): JSX.Element => {
       if (event === "SIGNED_OUT") {
         setUser(undefined);
       } else if (session) {
-        setUser(session.user);
+        setUser(session.user.app_metadata?.role === "admin" ? session.user : undefined);
       }
     });
 
