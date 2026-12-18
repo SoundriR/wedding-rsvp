@@ -8,7 +8,7 @@
     "email": "zachspielberger@gmail.com"
   },
   "scripts": {
-    "dev": "next dev",
+    "dev": "node -r ./scripts/private-logs.cjs node_modules/next/dist/bin/next dev -H 127.0.0.1 -p 3000",
     "build": "next build",
     "start": "next start",
     "lint": "next lint",
