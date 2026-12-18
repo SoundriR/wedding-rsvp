@@ -10,7 +10,7 @@ const mocks = vi.hoisted(() => ({
 vi.mock("server-only", () => ({}));
 vi.mock("@spiel-wedding/database/server", () => ({ createClient: () => mocks }));
 vi.mock("@spiel-wedding/database/rsvpService", () => ({
-  getGuestRsvpLinks: mocks.getLinks,
+  newArchive: () => ({hash:"digest",ciphertext:"encrypted"}), getGuestRsvpLinks: mocks.getLinks,
   persistGuestRsvpToken: mocks.persist,
 }));
 
@@ -62,38 +62,20 @@ describe("admin guest management API", () => {
     expect(mocks.rpc).not.toHaveBeenCalled();
   });
 
-  it("creates a single guest and archives their link", async () => {
-    mocks.rpc.mockResolvedValueOnce(success({ guests: [first], created: 1 })).mockResolvedValueOnce(success(firstToken));
-    const response = await post({ rows: [{ firstName: " Marco ", lastName: "Demo" }] });
-    expect(response.status).toBe(200);
-    expect(mocks.rpc).toHaveBeenNthCalledWith(1, "admin_import_guests", { p_rows: [{ firstName: "Marco", lastName: "Demo", group: "" }] });
-    expect(mocks.rpc).toHaveBeenNthCalledWith(2, "issue_guest_rsvp_token", { p_guest_id: first.guest_id, p_expires_at: expect.any(String) });
-    expect(mocks.persist).toHaveBeenCalledWith(first.guest_id, firstToken);
+  const row={firstName:"Marco",lastName:"Demo",group:"A",delegate:true,greeting:"Caro"};
+  it("imports people and encrypted links in one transaction",async()=>{
+    mocks.rpc.mockResolvedValueOnce(success(true));
+    expect((await post({rows:[row,{...row,firstName:"Andrea",delegate:false}]})).status).toBe(200);
+    expect(mocks.rpc).toHaveBeenCalledTimes(1);
+    expect(mocks.rpc.mock.calls[0][1].p_rows[0]).toMatchObject({...row,hash:"digest",ciphertext:"encrypted"});
   });
-
-  it("imports a group with distinct tokens associated with the correct guests", async () => {
-    mocks.rpc.mockResolvedValueOnce(success({ guests: [first, second], created: 2 }))
-      .mockResolvedValueOnce(success(firstToken)).mockResolvedValueOnce(success(secondToken));
-    const response = await post({ rows: [{ ...first, group: "Demo" }, { ...second, group: "Demo" }] });
-    expect(response.status).toBe(200);
-    expect((await response.json()).links).toEqual([
-      { guestId: first.guest_id, name: "Marco Demo", url: `${origin}/invite/${firstToken}` },
-      { guestId: second.guest_id, name: "Giulia Demo", url: `${origin}/invite/${secondToken}` },
-    ]);
-    expect(mocks.persist.mock.calls).toEqual([[first.guest_id, firstToken], [second.guest_id, secondToken]]);
+  it("reports transaction failure without issuing replacement links",async()=>{
+    mocks.rpc.mockResolvedValueOnce(failed);
+    expect((await post({rows:[row]})).status).toBe(409);
+    expect(mocks.persist).not.toHaveBeenCalled();
   });
-
-  it.each(["issue", "archive"])("reports a partial import when link %s fails and continues", async (failure) => {
-    mocks.rpc.mockResolvedValueOnce(success({ guests: [first, second], created: 2 }))
-      .mockResolvedValueOnce(failure === "issue" ? failed : success(firstToken)).mockResolvedValueOnce(success(secondToken));
-    if (failure === "archive") mocks.persist.mockRejectedValueOnce(new Error("storage error"));
-    const response = await post({ rows: [first, second] });
-    expect(response.status).toBe(207);
-    expect(await response.json()).toMatchObject({
-      result: { created: 2 },
-      missingLinks: [{ guestId: first.guest_id, name: "Marco Demo" }],
-      links: [{ guestId: second.guest_id }],
-    });
+  it.each([{...row,group:""},{...row,greeting:""}])("rejects incomplete csv",async invalid=>{
+    expect((await post({rows:[invalid]})).status).toBe(400);
   });
 
   it("recovers a missing link by issuing a new one and reports storage failures", async () => {
@@ -122,10 +104,10 @@ describe("admin guest management API", () => {
 
   it("edits and deactivates the selected guest", async () => {
     mocks.rpc.mockResolvedValue(success(true));
-    expect((await post({ edit: { guestId: first.guest_id, firstName: "Marco", lastName: "Demo", group: "Demo" } })).status).toBe(200);
+    expect((await post({ edit: { ...row, guestId: first.guest_id, firstName: "Marco", lastName: "Demo", group: "Demo" } })).status).toBe(200);
     expect((await post({ deactivateGuestId: first.guest_id })).status).toBe(200);
     expect(mocks.rpc.mock.calls).toEqual([
-      ["admin_update_guest", { p_guest_id: first.guest_id, p_first_name: "Marco", p_last_name: "Demo", p_group: "Demo" }],
+      ["manage_wedding", { p_rows: [expect.objectContaining({guestId:first.guest_id})] }],
       ["admin_deactivate_guest", { p_guest_id: first.guest_id }],
     ]);
   });

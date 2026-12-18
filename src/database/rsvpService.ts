@@ -22,6 +22,14 @@ const tokenEncryptionKey = () => {
   return createHash("sha256").update(`wedding-rsvp-token-encryption:${serviceRoleKey}`).digest();
 };
 
+export function newArchive() {
+  const token = randomBytes(32).toString("hex");
+  const iv = randomBytes(12);
+  const cipher = createCipheriv("aes-256-gcm", tokenEncryptionKey(), iv);
+  const ciphertext = Buffer.concat([cipher.update(token,"utf8"),cipher.final()]);
+  return { hash:createHash("sha256").update(token).digest("hex"), ciphertext:ciphertext.toString("base64"), iv:iv.toString("base64"), tag:cipher.getAuthTag().toString("base64") };
+}
+
 export const persistGuestRsvpToken = async (guestId: string, token: string) => {
   const iv = randomBytes(12);
   const cipher = createCipheriv("aes-256-gcm", tokenEncryptionKey(), iv);

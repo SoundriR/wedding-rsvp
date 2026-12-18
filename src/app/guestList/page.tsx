@@ -2,7 +2,6 @@ import { Button, Container } from "@mantine/core";
 import { redirect } from "next/navigation";
 import { getAdminClient } from "@spiel-wedding/database/adminSession";
 import { createClient } from "@spiel-wedding/database/server";
-import GuestListTable from "@spiel-wedding/features/GuestListTable/GuestListTable";
 import GuestManagement from "@spiel-wedding/features/GuestListTable/GuestManagement";
 
 export const dynamic = "force-dynamic";
@@ -18,7 +17,6 @@ export default async function GuestList() {
   return (
     <Container fluid px={{ base: "sm", sm: "lg" }} py="lg" style={{ minWidth: 0 }}>
       <form action={logout}><Button type="submit" variant="subtle">Esci</Button></form>
-      <GuestListTable />
       <GuestManagement />
     </Container>
   );

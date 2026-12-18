@@ -30,6 +30,7 @@ type GroupRow = {
   dietaryRestrictions: string | null; created_at: string; edited_at: string | null;
 };
 type GuestRow = {
+  greeting: string | null; delegate: boolean;
   guest_id: string; groupId: string; title: string | null; firstName: string | null;
   lastName: string | null; nameUnknown: boolean; relationshipType: string | null;
   createdAt: string | null; organization_group: string | null; dietary_restrictions: string | null; is_active: boolean;
@@ -42,6 +43,7 @@ type EventRow = {
   imageUrl: string | null; attire: string | null; created_at: string;
 };
 type EventResponseRow = {
+  revision: number; review: boolean; delegated_note: string | null;
   response_id: string; eventId: string; guestId: string; rsvp: string; created_at: string;
 };
 type FaqRow = { faq_id: string; question: string; answer: string | null; position: number; element: string | null };
@@ -86,6 +88,7 @@ export type Database = {
     };
     Views: Record<string, never>;
     Functions: {
+      manage_wedding: {Args:{p_rows:Json}; Returns:boolean};
       consume_rsvp_rate_limit: { Args: { p_token: string; p_ip: string; p_action: string }; Returns: boolean };
       get_rsvp_group: { Args: { p_token: string }; Returns: Json };
       issue_rsvp_token: { Args: { p_group_id: string; p_expires_at?: string | null }; Returns: string };

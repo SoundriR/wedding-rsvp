@@ -1,3 +1,5 @@
+import { valid, Entry } from "@spiel-wedding/util/weddingGuests";
+import { newArchive } from "@spiel-wedding/database/rsvpService";
 import { getAdminClient } from "@spiel-wedding/database/adminSession";
 import { getGuestRsvpLinks, persistGuestRsvpToken } from "@spiel-wedding/database/rsvpService";
 import { NextRequest, NextResponse } from "next/server";
@@ -53,36 +55,17 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ success: true });
   }
 
-  if (body.edit && typeof body.edit === "object") {
-    const input = body.edit as Record<string, unknown>;
-    if (typeof input.guestId !== "string" || !UUID_PATTERN.test(input.guestId) || typeof input.firstName !== "string" || typeof input.lastName !== "string" || typeof input.group !== "string") return NextResponse.json({ error: "Dati invitato non validi." }, { status: 400 });
-    const { data, error } = await supabase.rpc("admin_update_guest" as never, { p_guest_id: input.guestId, p_first_name: input.firstName, p_last_name: input.lastName, p_group: input.group } as never);
-    if (error || !data) return NextResponse.json({ error: "Modifica invitato non riuscita." }, { status: 400 });
-    return NextResponse.json({ success: true });
-  }
-
-  if (!Array.isArray(body.rows) || body.rows.length < 1 || body.rows.length > 1000) return NextResponse.json({ error: "La lista deve contenere da 1 a 1000 righe." }, { status: 400 });
-  const rows = body.rows as Array<Record<string, unknown>>;
-  if (rows.some((row) => !row || typeof row.firstName !== "string" || typeof row.lastName !== "string" || row.firstName.trim().length > 100 || row.lastName.trim().length > 100 || (row.group !== undefined && typeof row.group !== "string"))) {
-    return NextResponse.json({ error: "Ogni riga richiede nome e cognome validi." }, { status: 400 });
-  }
-  const normalized = rows.map((row) => ({ firstName: (row.firstName as string).trim(), lastName: (row.lastName as string).trim(), group: typeof row.group === "string" ? row.group.trim() : "" }));
-  if (normalized.some((row) => !row.firstName || !row.lastName)) return NextResponse.json({ error: "Nome e cognome sono obbligatori." }, { status: 400 });
-  const { data, error } = await supabase.rpc("admin_import_guests" as never, { p_rows: normalized } as never);
-  if (error) return NextResponse.json({ error: "Importazione non riuscita." }, { status: 400 });
-  const result = data as { guests?: Array<{ guest_id: string; firstName: string; lastName: string }> } | null;
-  const links: Array<{ guestId: string; name: string; url: string }> = [];
-  const missingLinks: Array<{ guestId: string; name: string }> = [];
-  for (const guest of result?.guests ?? []) {
-    const identity = { guestId: guest.guest_id, name: `${guest.firstName} ${guest.lastName}` };
-    try {
-      links.push({ ...identity, url: await issueLink(supabase, guest.guest_id, origin) });
-    } catch {
-      missingLinks.push(identity);
-    }
-  }
-  return NextResponse.json({ result: data, links, missingLinks }, {
-    status: missingLinks.length ? 207 : 200,
-    headers: privateHeaders,
+  const rows = body.edit ? [body.edit] : body.rows;
+  if (!Array.isArray(rows) || !rows.length || rows.length>1000 || !rows.every(valid))
+    return NextResponse.json({error:"Controlla i campi obbligatori e il referente."},{status:400});
+  const payload = rows.map((row: Entry & {guestId?:string;resolve?:string;revision?:number})=>{
+    const {firstName,lastName,greeting,group,delegate}=row;
+    const entry={firstName:firstName.trim(),lastName:lastName.trim(),greeting:greeting.trim(),group:group.trim(),delegate};
+    return body.edit ? {...entry,guestId:row.guestId,resolve:row.resolve,revision:row.revision} : {...entry,...newArchive()};
   });
+  if(body.edit && !UUID_PATTERN.test((body.edit as {guestId:string}).guestId))
+    return NextResponse.json({error:"ID non valido"},{status:400});
+  const {data,error}=await supabase.rpc("manage_wedding",{p_rows:payload});
+  if(error || !data) return NextResponse.json({error:"Nessuna modifica. Controlla omonimi e referenti, poi ricarica."},{status:409});
+  return NextResponse.json({success:true},{headers:privateHeaders});
 }
