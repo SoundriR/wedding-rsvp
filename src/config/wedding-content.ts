@@ -5,14 +5,14 @@ export const weddingContent = {
   },
   date: {
     label: "2 giugno 2027",
-    iso: "2027-06-02T00:00:00+02:00",
+    iso: "2027-06-02T16:00:00+02:00",
     day: "02",
     month: "06",
     shortYear: "27",
   },
   rsvp: {
     deadlineLabel: "30 aprile 2027",
-    deadlineIso: "2027-05-01T00:00:00+02:00",
+    editLabel: "2 maggio 2027",
   },
   home: {
     hero: {
@@ -26,36 +26,17 @@ export const weddingContent = {
       description: "Siamo felici di festeggiare questo momento con le persone a cui vogliamo bene. Qui troverai tutte le informazioni per accompagnarci in questa giornata.",
     },
     agenda: [
-      {
-        number: "01",
-        title: "Cerimonia",
-        description: "Ci ritroveremo per celebrare il nostro sì.",
-        detail: "Orario e luogo in aggiornamento",
-      },
-      {
-        number: "02",
-        title: "Festa",
-        description: "Brindisi, buon cibo e una giornata da vivere insieme.",
-        detail: "I dettagli seguiranno con l’invito",
-      },
-      {
-        number: "03",
-        title: "Come arrivare",
-        description: "Stiamo preparando tutte le indicazioni per raggiungere la location.",
-        detail: "Location in aggiornamento",
-      },
+      ["16:00–17:00","Cerimonia","Parco",73,66],
+      ["17:00–20:00","Aperitivo e buffet","Grande quercia",36,44],
+      ["20:00–21:30","Cena e intrattenimento","Sala principale",80,27],
+      ["21:30–22:00","Taglio della torta","Pozzo",75,44],
+      ["22:00–00:00","DJ set","Seconda sala",34,23],
     ],
-    rsvp: {
-      eyebrow: "CI SARAI?",
-      title: "La tua presenza è il regalo più bello",
-      introduction: "Conferma la partecipazione entro il",
-      action: "Scopri la giornata",
-      hint: "Il tuo invito personale si apre dal link ricevuto.",
-    },
-    faqs: [
-      ["Entro quando devo confermare?", "Ti chiediamo di rispondere entro il 30 aprile 2027, usando il link personale ricevuto con l’invito."],
-      ["Posso aggiornare la mia risposta?", "Sì. Puoi riaprire il tuo link personale e modificare la risposta fino alla scadenza."],
-      ["Non trovo il mio link: cosa faccio?", "Scrivi direttamente a Roberto o Sara: ti invieremo di nuovo il tuo invito personale."],
+    rsvp:{title:"La tua presenza è il regalo più bello"},
+    faqs:[
+      ["Dove si svolge la giornata?","La cerimonia e i festeggiamenti si terranno alla Tenuta La Quassa, a Ispra."],
+      ["Posso modificare la risposta?","Sì, riapri il tuo link entro il 2 maggio 2027. La prima risposta va inviata entro il 30 aprile."],
+      ["Come segnalo le esigenze alimentari?","Seleziona la presenza e scrivi le tue esigenze prima di confermare."],
     ],
     footer: {
       signoff: "Con affetto,",

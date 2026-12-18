@@ -4,6 +4,7 @@ import { Center, Menu } from "@mantine/core";
 import useAdminView from "@spiel-wedding/hooks/adminView";
 import { IconChevronDown } from "@tabler/icons-react";
 import cx from "clsx";
+import { useState,useEffect } from "react";
 import { usePathname } from "next/navigation";
 import { MenuItem, links } from "../../common";
 import classes from "../navbar.module.css";
@@ -16,7 +17,16 @@ interface Props {
 const MenuItems = ({ onClick }: Props): JSX.Element => {
   const { user } = useAdminView();
   const pathname = usePathname();
-  const isPersonalInvitation = !!pathname && /^\/invite\/[^/]+\/?$/.test(pathname);
+  const [hasForm,setForm]=useState(false);
+  useEffect(()=>{
+    const update=()=>setForm(!!document.getElementById("rsvp"));
+    update();
+    if (!pathname?.startsWith("/invite/")) return;
+    const observer=new MutationObserver(update);
+    observer.observe(document.body,{childList:true,subtree:true});
+    return ()=>observer.disconnect();
+  },[pathname]);
+  const personal = pathname?.startsWith("/invite/");
 
   const createMenuLinks = (items: MenuItem[]) => {
     return items.map((link) => {
@@ -66,18 +76,14 @@ const MenuItems = ({ onClick }: Props): JSX.Element => {
     });
   };
   const createMenuItems = () => {
-    const menuItems = links.map((item) => {
-      if (!isPersonalInvitation) return item;
-      if (item.link === "/invite") return { ...item, link: "#rsvp" };
-      return { ...item, link: item.link?.replace(/^\/#/, "#") };
-    });
+    const menuItems:MenuItem[] = links.map(item=>personal?{...item,link:item.link?.slice(1)}:item);
+    if(hasForm) menuItems.push({label:"RSVP",link:"#rsvp"});
 
     if (user) {
       const adminMenuItem: MenuItem = {
         label: "Admin",
         links: [
-          { label: "Events", link: "/events" },
-          { label: "Guest List", link: "/guestList" },
+          { label: "Invitati", link: "/guestList" },
         ],
       };
 

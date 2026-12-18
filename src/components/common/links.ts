@@ -6,7 +6,7 @@ export interface MenuItem {
 }
 
 export const links: MenuItem[] = [
+  { label: "La tenuta", link: "/#tenuta" },
   { label: "La giornata", link: "/#giornata" },
   { label: "FAQ", link: "/#faq" },
-  { label: "Il tuo invito", link: "/invite" },
 ];
