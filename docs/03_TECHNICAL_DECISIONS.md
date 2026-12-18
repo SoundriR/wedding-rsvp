@@ -1,4 +1,8 @@
 # Technical decisions and constraints
+## 18 December 2026 · Approved scope and current status
+
+Approved architecture decisions are recorded in the table below. Phase 4A completed. Decisions 016–020 target phase 4B and maps.
+
 ## Decision register
 
 This document separates established decisions from matters that remain open.
@@ -17,6 +21,19 @@ This document separates established decisions from matters that remain open.
 | ADR-008 | Use local Supabase CLI + Docker for development | Reproducible local database/backend workflow. |
 | ADR-009 | Use local font assets/integration for Cormorant Garamond and DM Sans | Avoid relying on a blocked external Google Fonts request in the development environment. |
 | ADR-010 | Keep scope proportionate to a private wedding website | Avoid SaaS-level infrastructure, abstraction and security overhead. |
+| ADR-011 | Use Supabase Auth at `/admin` | Knowing a URL grants no admin rights. Avoid permanent admin links. |
+| ADR-012 | Fix port 3000 and automate Windows startup | Preserve bookmarks and prevent duplicate servers. |
+| ADR-013 | Share the homepage across public and personal routes | Preserve guest context during all section navigation. |
+| ADR-014 | Generate one reusable URL per person | Group membership alone never grants access to other responses. |
+| ADR-015 | Test phones on private LAN before online preview | Confirm actual mobile layout before adjusting spacing. |
+
+## Addendum · 18 December 2026
+
+- ADR-016. One wedding response per named guest. No additional companions. Preserve legacy event data.
+- ADR-017. Optional explicit delegate per group, independent personal links. Check current scope on every request.
+- ADR-018. Five-column CSV with explicit greeting and delegate flag. No name-based guessing.
+- ADR-019. One-page personalized invitation. Remove manual code entry. Public home excludes RSVP. First response by 30 April, edits through 2 May 2027.
+- ADR-020. Countdown to 16:00 Europe/Rome. Keep approved watercolor and separate geographic overview.
 
 ## 2. Visual decisions
 
@@ -50,13 +67,8 @@ The following are not confirmed by the available project record:
 - Production Supabase plan/project.
 - Domain name and DNS configuration.
 - Transactional email provider or whether invitations will be sent manually.
-- Final venue, event schedule and public-facing copy.
-- Final guest-list import format and bulk-import workflow.
 - Exact admin capabilities beyond viewing invitees, links and RSVP progress.
-- Exact companion model and limits.
-- Whether RSVP edits are allowed after submission and cutoff enforcement.
 - Backup/export and retention policy.
-- Whether a custom admin role model is needed beyond the existing authentication approach.
 
 Resolve each only when needed, after inspecting the current implementation and constraints.
 

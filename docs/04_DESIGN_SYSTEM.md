@@ -1,7 +1,13 @@
 # Design system
+## 18 December 2026 · Approved scope and current status
+
+Review the portrait phone layout first at 360×800, 390×844, 393×852 and 430×932. Check tablet and desktop afterwards. Record viewport and zoom before changing whitespace or illustration placement. Confirm on physical phones, including browser bars and keyboard.
+
+On a valid invitation show “Caro Marco,” or the corresponding greeting immediately without scrolling. Keep flowers clear of long names. Logo, menu, footer and back-to-top stay in the invitation. “Scopri la giornata” goes to the programme. Only the personal invitation includes the inline RSVP section and menu anchor. Test reload and back navigation.
+
 ## Editorial Wedding — Elegant & Natural
 
-**Product:** Roberto & Sara — digital wedding invitation  
+**Product:** Roberto & Sara — digital wedding invitation
 **Visual priority:** premium editorial experience, natural warmth and mobile usability.
 
 ## 1. Art direction
@@ -76,7 +82,7 @@ Use the spacing, radius, shadow and breakpoint tokens already present in the rep
 - Strong typographic hero and clear couple/date identity.
 - Navigation should remain simple and understandable.
 - Information sections should feel like a coherent editorial page.
-- RSVP call-to-action must be visually clear without overpowering the design.
+- Keep RSVP controls out of the public page and hero.
 
 ### Personalized invitation
 - Personalized greeting should be prominent and natural.
@@ -114,3 +120,19 @@ Before accepting a visual change:
 ## 8. Design-system implementation source
 
 The CSS Modules and global styles in the repository are the implementation source of truth. This document records intended direction and known palette/typography choices. When tokens change in code, update this document to match.
+
+## 4B–4C · Sequenza mobile
+
+1. Saluto corsivo “Caro Marco,” prima di “CON GIOIA TI INVITIAMO AL NOSTRO MATRIMONIO”. Versione pubblica senza saluto e con VI. Roberto & Sara, 2 giugno 2027, “Scopri la giornata ↓”. Conservare i fiori.
+2. “Il nostro giorno speciale”, testo attuale, nessuna data numerica ripetuta. “Al nostro sì mancano…” fino al 2 giugno 2027 ore 16:00 italiane.
+3. Tenuta La Quassa, Via Cadorna 327, 21027 Ispra (VA). Mappa geografica illustrata separata da quella interna, indicazioni verso Google Maps.
+4. “La giornata” con acquerello originale assets/tenuta-la-quassa.png. Nessun ritaglio. Indicatori accessibili sincronizzati con elenco e dettaglio. Illustrazione indicativa, posizioni da verificare.
+5. Se invitato, “La tua presenza è il regalo più bello” su fondo oliva, modulo inline. FAQ e footer sulla stessa pagina.
+
+| Orario | Momento | Luogo |
+|---|---|---|
+| 16:00–17:00 | Cerimonia | Parco |
+| 17:00–20:00 | Aperitivo e buffet | Grande quercia |
+| 20:00–21:30 | Cena e intrattenimento | Sala principale |
+| 21:30–22:00 | Taglio della torta | Pozzo |
+| 22:00–00:00 | DJ set | Seconda sala |

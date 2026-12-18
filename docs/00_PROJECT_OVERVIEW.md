@@ -1,10 +1,14 @@
 # Roberto & Sara — Wedding Website
+## 18 December 2026 · Approved scope and current status
+
+4A completed locally at 3c0481d. Roberto confirmed admin access and physical phone viewing. Phase 4B is approved for implementation. See 05 for evidence and pending tests. One event, individual links, optional explicit group delegate, named invitees only. Wedding at Tenuta La Quassa, Ispra, 2 June 2027 at 16:00 Europe/Rome.
+
 ## Project overview and source-of-truth index
 
-**Document status:** baseline reference  
-**Last consolidated:** 9 December 2026  
-**Wedding date:** 2 June 2027  
-**RSVP deadline:** 30 April 2027
+**Document status:** updated reference
+**Last consolidated:** 18 December 2026
+**Wedding date:** 2 June 2027
+**First response:** 30 April 2027 inclusive. **Edits:** 2 May 2027 inclusive.
 
 ## 1. Purpose
 
@@ -46,7 +50,7 @@ Do not propose a framework/database migration or add dependencies unless reposit
 - Generate an individual unique token and personalized link for each invitee.
 - Resolve the token to the corresponding invitee record.
 - Display a personalized greeting (for example, “Caro [Nome]”).
-- Collect individual RSVP answers, companion information and dietary requirements.
+- Collect individual RSVP answers and dietary requirements.
 - Allow the administrator to inspect invitees, their links and RSVP status.
 
 ### Administration
@@ -54,11 +58,11 @@ Do not propose a framework/database migration or add dependencies unless reposit
 - Show each invitee's personalized URL.
 - Support the operational workflow of preparing and distributing invitations.
 
-## 5. Confirmed project context
+## 5. Historical context through 9 December
 
 - Repository working directory previously used: `C:\Users\robys\OneDrive\Documents\Projects\wedding-rsvp`
 - Git branch last reported: `codex/working`
-- Last reported commit: `79e0577`
+- Earlier checkpoint commit: `79e0577`
 - The branch was reported clean and aligned with GitHub at that checkpoint; it was not the production `main` branch and the site was not yet hosted.
 - Local Supabase project: `wedding-rsvp`
 - Local services previously used: API `127.0.0.1:54321`, PostgreSQL `127.0.0.1:54322`, Studio `127.0.0.1:54323`, Mailpit `127.0.0.1:55324`.
@@ -68,7 +72,7 @@ Do not propose a framework/database migration or add dependencies unless reposit
 - `.env.local` is gitignored.
 - Canonical invite route: `/invite/[token]`.
 - `/rsvp/[token]` redirects to the canonical invite route.
-- `/invite` is the fallback route.
+- `/invite` previously accepted codes and now targets a redirect to /.
 - No public guest-name search is intended.
 - Central wedding content configuration: `src/config/wedding-content.ts`.
 - Local fixture scripts exist.
@@ -85,7 +89,6 @@ These are historical checkpoints, not a guarantee of current repository state. R
 | `03_TECHNICAL_DECISIONS.md` | Confirmed decisions, rationale and open decisions |
 | `04_DESIGN_SYSTEM.md` | Visual direction, palette, typography and UX rules |
 | `05_ROADMAP_AND_STATUS.md` | Delivery phases, known status and next steps |
-| `06_CODEX_WORKFLOW.md` | Rules for repository analysis and implementation with Codex |
 
 ## 7. How to use this knowledge base
 
