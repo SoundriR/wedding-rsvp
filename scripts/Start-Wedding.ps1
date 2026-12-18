@@ -29,7 +29,7 @@ try {
     $owned = @(Get-WeddingProcesses)
     $listeners = @(Get-NetTCPConnection -LocalPort 3000 -State Listen -ErrorAction SilentlyContinue)
     foreach ($socket in $listeners) {
-        if ($socket.OwningProcess -notin $owned.ProcessId) { throw "Porta 3000 occupata dal PID $($socket.OwningProcess). Nessun processo estraneo arrestato." }
+        if (($Mode -eq 'Mobile' -or $socket.LocalAddress -in '127.0.0.1','0.0.0.0','::') -and $socket.OwningProcess -notin $owned.ProcessId) { throw "Porta 3000 occupata dal PID $($socket.OwningProcess). Nessun processo estraneo arrestato." }
     }
     $lan = @($owned | Where-Object { $_.CommandLine.Contains($mobile) })
     if ($Mode -eq 'Home') { foreach ($p in $lan) { Stop-WeddingProcess $p } }

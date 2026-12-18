@@ -9,10 +9,11 @@ const network = ip.split(".").map((part,i) => Number(part) & (mask >>> (24 - i*8
 subnet.addSubnet(network, +bits);
 const authority = ip + ":3000";
 const api = /^\/api\/rsvp\/[a-f0-9]{64}$/i;
-const guest = /^\/(?:invite(?:\/[a-f0-9]{64}(?:\/rsvp)?)?|rsvp\/[a-f0-9]{64}|assets\/images\/(?:left|right)-flower\.webp|favicon\.ico|_next\/static\/[A-Za-z0-9_./%()[\]-]+)?$/i;
+const guest = /^\/(?:invite(?:\/[a-f0-9]{64}(?:\/rsvp)?)?|rsvp\/[a-f0-9]{64}|_next\/image|assets\/images\/(?:left|right)-flower\.webp|favicon\.ico|_next\/static\/[A-Za-z0-9_./%()[\]-]+)?$/i;
 http.createServer((req,res) => {
   const path = req.url.split("?")[0];
   const origin = req.headers.origin;
+  if(path==="/_next/image" && new URL(req.url,"http://local").searchParams.get("url")!=="/assets/tenuta-la-quassa.png"){res.writeHead(403).end();return}
   const read = ["GET","HEAD"].includes(req.method);
   if (!subnet.check(req.socket.remoteAddress) || req.headers.host !== authority ||
       (origin && origin !== "http://" + authority) ||
