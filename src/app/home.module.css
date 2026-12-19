@@ -208,6 +208,13 @@
   border-inline-start: var(--separator);
 }
 
+@container (max-width: 15rem) {
+  .countdown {grid-template-columns:1fr;gap:1rem;padding-block:1rem}
+  .countdownUnit + .countdownUnit {border:0}
+}
+
+.intro {container-type:inline-size}
+
 .countdownUnit strong {
   font: 500 clamp(2.25rem, 8vw, 3.5rem)/.85 var(--font-editorial);
   font-variant-numeric: tabular-nums lining-nums;
@@ -407,20 +414,82 @@
 .heroContent {min-width:0}
 .hero {grid-template-columns:minmax(0,1fr)}
 .location {text-align:center;padding:var(--section-spacing) var(--page-gutter)}
+.ispra {display:block;width:100%;max-width:480px;height:auto;margin:1rem auto 0}
 .location a {margin-top:1rem}
 .details h2 {text-align:center;margin-bottom:2rem}
-.schedule {max-width:68rem;margin:auto;text-align:center;display:grid;align-items:center;gap:2rem}
-.watercolor {position:relative}
+.schedule {max-width:68rem;margin:auto;text-align:center;display:grid;align-items:center}
+.watercolor,.artwork {position:relative}
 .watercolor img {display:block;width:100%;height:auto}
-.pin {position:absolute;transform:translate(-50%,-50%);width:44px;height:44px;color:var(--color-olive);background:var(--color-ivory);border:1px solid currentColor;border-radius:50%;cursor:pointer;font:600 1rem var(--font-interface)}
-.pin[aria-pressed=true],.schedule ol button[aria-pressed=true] span {background:var(--color-olive);color:var(--color-ivory);outline:2px solid var(--color-ivory)}
-.schedule button:focus-visible {outline:3px solid var(--color-charcoal);outline-offset:3px}
+.pin {
+  position:absolute;
+  transform:translate(-50%,-50%);
+  display:grid;
+  place-items:center;
+  width:44px;
+  height:44px;
+  background:transparent;
+  padding:0;
+  border:none;
+  border-radius:50%;
+  cursor:pointer;
+  touch-action:manipulation;
+  -webkit-tap-highlight-color:transparent;
+}
+.pin span {
+  display:grid;
+  place-items:center;
+  width:28px;
+  height:28px;
+  font:600 16px/1 var(--font-interface);
+  border:1px solid var(--color-olive);
+  border-radius:50%;
+  color:var(--color-charcoal);
+  background:color-mix(in srgb,var(--color-ivory) 82%,transparent);
+}
+.pin[aria-pressed=true] span,.schedule ol button[aria-pressed=true] span {
+  background:var(--color-olive);
+  color:var(--color-ivory);
+  box-shadow:0 0 0 2px var(--color-ivory),0 0 0 3px var(--color-olive);
+}
+.schedule ol button[aria-pressed=true] strong {font-weight:700;text-decoration:underline;text-underline-offset:.15em}
+.schedule button:focus-visible {outline:3px solid var(--color-charcoal);outline-offset:2px;box-shadow:0 0 0 2px var(--color-ivory)}
+.hint,.mapLabel,.toggle {font:500 .9rem/1.35 var(--font-interface);color:var(--color-olive)}
+.toggle {
+  background:none;
+  border:0;
+  text-decoration:underline;
+  text-underline-offset:.3em;
+  cursor:pointer;
+  min-height:44px;
+}
+.schedule {grid-template-columns:minmax(0,1fr);overflow-wrap:anywhere;gap:1rem}
+.mapLabel {
+  width:max-content;
+  max-width:min(100%,15rem);
+  margin:auto;
+  padding:.25rem .3rem;
+  background:color-mix(in srgb,var(--color-ivory) 97%,transparent);
+  border:1px solid var(--color-taupe);
+  border-radius:var(--radius-soft);
+  font-size:.8rem;line-height:1.22;
+}
+.mapLabel time {font-weight:600}
+.schedule .mapLabel strong {font-size:1.25rem;margin:0;color:var(--color-charcoal)}
 .schedule ol {padding:0;margin:0;list-style:none}
 .schedule ol button {display:flex;align-items:center;gap:1rem;text-align:left;width:100%;cursor:pointer;border:none;background:none;border-top:var(--separator);padding:1rem 0;color:var(--color-olive);font:500 .84rem var(--font-interface)}
 .schedule ol span {border:1px solid;border-radius:50%;padding:.55rem;width:2.4rem;flex:none;text-align:center}
-.schedule strong,.caption {display:block;font:600 clamp(1.45rem,3vw,2rem)/1.1 var(--font-editorial);margin:.35rem 0}
-.caption {margin:1rem 0}
-.answers {max-width:36rem;margin:2rem auto 0}
+.schedule strong {display:block;font:600 clamp(1.45rem,3vw,2rem)/1.1 var(--font-editorial);margin:.35rem 0}
+@media(max-width:899px){
+  .toggle[aria-expanded=false] + ol {display:none}
+}
+@media(min-width:900px){
+  .details {padding-block-start:3rem}
+  .details h2 {margin-top:0}
+  .schedule {grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:2rem}
+  .hint,.toggle,.mapLabel {display:none}
+  .pin span {width:32px;height:32px}
+}
+.answers {max-width:36rem;margin:auto;overflow-wrap:anywhere}
 .answers fieldset {margin:1.75rem 0;border:1px solid #ffffff65;padding:1rem;min-width:0;overflow-wrap:anywhere}
 .answers legend {font:500 1.65rem var(--font-editorial);padding:0 .6rem;max-width:100%}
 .answers label {display:inline-block;padding:.8rem;cursor:pointer}
@@ -428,5 +497,18 @@
 .answers button:not(.button) {color:inherit;background:none;border:0;text-decoration:underline;cursor:pointer;min-height:44px}
 .answers input[type=radio] {accent-color:var(--color-olive);width:1.1rem;height:1.1rem;vertical-align:middle}
 .answers button:disabled {opacity:.65}
-@media(min-width:761px){.schedule{grid-template-columns:1.3fr 1fr}}
 @media(max-width:390px){.details{padding-inline:.6rem}}
+.summary button {display:block;margin:.4rem auto 0}
+.answers :focus-visible {outline-color:var(--color-ivory)}
+.answers button {font:600 .94rem var(--font-interface);text-underline-offset:.25em}
+.answers p {line-height:1.55}
+.answers .signature {font:italic 500 2.2rem/1.2 var(--font-editorial);margin:1rem auto 2rem}
+.summary {padding:0;list-style:none;margin:1.5rem auto;border-bottom:1px solid #ffffff65}
+.summary li {padding:1rem .25rem;border-top:1px solid #ffffff65}
+.summary li div {display:flex;align-items:baseline;justify-content:space-between;gap:.5rem;flex-wrap:wrap;text-align:left}
+.summary li span {font:500 1.45rem/1.15 var(--font-editorial)}
+.summary p {white-space:pre-wrap}
+.answers fieldset label:has(textarea) {width:100%;padding-inline:0}
+.answers textarea {font-size:1rem}
+.answers legend {overflow-wrap:anywhere}
+.mapLabel,.pin span,.schedule ol button span {transition-property:none}

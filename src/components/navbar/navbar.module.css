@@ -21,7 +21,9 @@
   align-items: center;
   color: var(--color-charcoal);
   font: 500 1.65rem/1 var(--font-editorial);
-  white-space: nowrap;
+  min-width: 0;
+  white-space: normal;
+  overflow-wrap: anywhere;
 }
 
 .ampersand {

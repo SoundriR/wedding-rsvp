@@ -63,7 +63,7 @@ const RsvpForm = ({ token, invitation, individual = false }: Props): JSX.Element
       <Title order={1} ta="center">{individual ? guestGreeting(invitation.guests[0].nameUnknown ? null : invitation.guests[0].firstName) : "Conferma la tua partecipazione"}</Title>
       {!individual && <Text ta="center" c="dimmed">{groupName || "Il tuo gruppo"}</Text>}
       <Text>{individual ? "Seleziona una risposta per ciascun evento." : "Seleziona una risposta per ogni invitato e per ciascun evento a cui è associato."}</Text>
-      <Text size="sm" c="dimmed" ta="center">Ti chiediamo di rispondere entro il {weddingContent.rsvp.deadlineLabel}. Potrai aggiornare le risposte fino a quella data.</Text>
+      <Text size="sm" c="dimmed" ta="center">Ti chiediamo gentilmente di rispondere entro il {weddingContent.rsvp.deadlineLabel}.</Text>
 
       {invitation.events.length === 0 && (
         <Alert color="yellow">Non ci sono eventi RSVP configurati per questo invito. Contatta gli sposi.</Alert>

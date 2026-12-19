@@ -13,3 +13,13 @@ Branch codex/working, senza push. 0f0f5c7 grafica, 35c5b08 admin, d1ceddf deskto
 - Prima della distribuzione risolvere i 6 casi storici e controllare le scadenze dei link preesistenti. Due vecchi token di gruppo non garantiscono identità individuale e non autorizzano più il modulo.
 - Fase 5 · Emulazione desktop e mobile a zoom 100%, 360, 390, 393, 430 e 1440 px. Ripetere su telefoni fisici con tastiera, barre del browser e rete domestica. Confrontare prima l'URL IPv4 dal PC con il loopback, poi verificare profilo privato, regole TCP 3000 e isolamento Wi-Fi. Annotare dispositivo, browser, URL senza token ed eventuale errore. Verificare anche la consegna di link, senza usare dati reali.
 - Fase 6 · Preview HTTPS, hosting, dominio e pubblicazione restano da pianificare separatamente.
+
+## 4C.1 · Programma e risposte
+
+- Proposta A. Sotto 900 px il dettaglio resta vicino al punto o sotto l’acquerello se manca spazio. Il programma completo è espandibile. Da 900 px compare a fianco. Le posizioni sono ancora indicative.
+- L’invito mostra il ringraziamento dopo invio e rilettura, il riepilogo alla riapertura e le azioni consentite per ogni persona. Le scadenze restano applicate dal server. Test di interfaccia con dati sintetici in `src/tests/Attendance.test.tsx`.
+
+## 4C.2 · Cartina e scadenza
+
+- Cartina schematica di Ispra fornita dagli sposi. Punto 4 del programma spostato da (75%, 44%) a (63%, 44%) per liberare il pozzo a 360 px.
+- L’invito comunica il 30 aprile 2027 solo quando resta una prima risposta possibile. Permessi individuali e orari Europe/Rome invariati.

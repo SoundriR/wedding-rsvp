@@ -12,7 +12,6 @@ export const weddingContent = {
   },
   rsvp: {
     deadlineLabel: "30 aprile 2027",
-    editLabel: "2 maggio 2027",
   },
   home: {
     hero: {
@@ -29,13 +28,13 @@ export const weddingContent = {
       ["16:00–17:00","Cerimonia","Parco",73,66],
       ["17:00–20:00","Aperitivo e buffet","Grande quercia",36,44],
       ["20:00–21:30","Cena e intrattenimento","Sala principale",80,27],
-      ["21:30–22:00","Taglio della torta","Pozzo",75,44],
+      ["21:30–22:00","Taglio della torta","Pozzo",63,44],
       ["22:00–00:00","DJ set","Seconda sala",34,23],
     ],
     rsvp:{title:"La tua presenza è il regalo più bello"},
     faqs:[
       ["Dove si svolge la giornata?","La cerimonia e i festeggiamenti si terranno alla Tenuta La Quassa, a Ispra."],
-      ["Posso modificare la risposta?","Sì, riapri il tuo link entro il 2 maggio 2027. La prima risposta va inviata entro il 30 aprile."],
+      ["Posso modificare la risposta?","Riapri il tuo link e seleziona «Modifica risposta» se disponibile. Per qualsiasi necessità, contattaci."],
       ["Come segnalo le esigenze alimentari?","Seleziona la presenza e scrivi le tue esigenze prima di confermare."],
     ],
     footer: {

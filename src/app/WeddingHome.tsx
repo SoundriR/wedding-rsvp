@@ -39,8 +39,7 @@ export default function WeddingHome({ invalid, invitation }: Props) {
 
       <Programme/>
       {invitation&&<section className={classes.rsvp} id="rsvp">
-        <h2>{home.rsvp.title}</h2>
-        <Attendance initial={invitation.people}/>
+        <Attendance initial={invitation.people} firstName={invitation.firstName}/>
       </section>}
 
       <section className={classes.faq} id="faq" aria-labelledby="faq-title">
