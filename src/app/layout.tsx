@@ -34,17 +34,20 @@ const interfaceFont = localFont({
   display: "swap",
 });
 
+const preview = process.env.VERCEL_ENV === "preview";
+
 export const metadata: Metadata = {
+  metadataBase: preview && process.env.VERCEL_URL ? new URL("https://" + process.env.VERCEL_URL) : undefined,
   title: `${weddingContent.couple.fullName} | ${weddingContent.date.label}`,
   description: `Con gioia vi invitiamo al matrimonio di ${weddingContent.couple.fullName}, il ${weddingContent.date.label}.`,
   creator: weddingContent.couple.fullName,
   keywords: [weddingContent.couple.fullName, "Matrimonio", weddingContent.date.label],
   robots: {
-    index: true,
-    follow: true,
+    index: !preview,
+    follow: !preview,
     nocache: true,
     googleBot: {
-      index: true,
+      index: !preview,
       follow: false,
       noimageindex: true,
       "max-video-preview": -1,
@@ -72,7 +75,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
             </AppShellFooter>
           </AppShell>
         </Providers>
-        <SiteAnalytics />
+        {!preview && <SiteAnalytics />}
       </body>
     </html>
   );

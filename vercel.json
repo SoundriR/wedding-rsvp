@@ -1,0 +1,12 @@
+{
+  "headers": [
+    {
+      "source": "/(invite|rsvp|api/rsvp|guestList|api/admin)(/.*)?",
+      "headers": [
+        { "key": "Referrer-Policy", "value": "no-referrer" },
+        { "key": "X-Robots-Tag", "value": "noindex, nofollow, noarchive" },
+        { "key": "Cache-Control", "value": "private, no-store" }
+      ]
+    }
+  ]
+}

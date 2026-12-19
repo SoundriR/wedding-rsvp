@@ -1,0 +1,12 @@
+.env*
+.next
+coverage
+test-results
+images
+supabase
+docs
+scripts
+*.csv
+*.log
+*.tsbuildinfo
+src/app/opengraph-image.png
