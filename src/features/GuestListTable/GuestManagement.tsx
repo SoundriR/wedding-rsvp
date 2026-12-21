@@ -1,84 +1,881 @@
 "use client";
 
-import {Button,Checkbox,Group,Paper,Select,Stack,TextInput,Title,FileInput} from "@mantine/core";
-import {useEffect,useState} from "react";
+import {
+  Button,
+  Checkbox,
+  Group,
+  Drawer,
+  Portal,
+  NativeSelect,
+  Select,
+  Stack,
+  TextInput,
+  FileInput,
+} from "@mantine/core";
+import { useEffect, useState } from "react";
+import { useMediaQuery } from "@mantine/hooks";
+import styles from "./dashboard.module.css";
+import { copyInvite } from "./copyInvite";
 import Papa from "papaparse";
-import {columns,Entry,Guest,preview,valid} from "@spiel-wedding/util/weddingGuests";
+import { columns, Entry, Guest, preview, valid } from "@spiel-wedding/util/weddingGuests";
 
-const empty:Entry={firstName:"",lastName:"",greeting:"",group:"",delegate:false};
-const labels:Record<string,string>={"No Response":"In attesa",Accepted:"Presente",Declined:"Assente"};
-const options=Object.entries(labels).map(([value,label])=>({value,label}));
-const endpoint="/api/admin/guests";
+const empty: Entry = {
+  firstName: "",
+  lastName: "",
+  greeting: "",
+  group: "",
+  delegate: false,
+};
+const labels: Record<string, string> = {
+  "No Response": "In attesa",
+  Accepted: "Presente",
+  Declined: "Assente",
+};
+const options = Object.entries(labels).map(([value, label]) => ({ value, label }));
+const endpoint = "/api/admin/guests";
 
-export default function GuestManagement(){
- const [people,setPeople]=useState<Guest[]>([]);
- const [links,setLinks]=useState<Record<string,string>>({});
- const [draft,setDraft]=useState(empty);
- const [editing,setEditing]=useState<Guest>();
- const [resolve,setResolve]=useState<string|null>(null);
- const [rows,setRows]=useState<ReturnType<typeof preview>>([]);
- const [message,setMessage]=useState("");
- const [ready,setReady]=useState(false);
- const [busy,setBusy]=useState(false);
- const [query,search]=useState("");
- const [status,filter]=useState<string|null>(null);
- const [family,choose]=useState<string|null>(null);
- const [delegates,only]=useState(false);
- async function load(){
-   const res=await fetch(endpoint,{cache:"no-store"});
-   if(!res.ok) throw Error("Sessione scaduta. Riapri Admin.");
-   const data=await res.json();
-   setPeople(data.guests);setReady(true);
-   setLinks(Object.fromEntries(data.links.map((x:{guest_id:string;token:string})=>[x.guest_id,location.origin+"/invite/"+x.token])));
-   if(data.archiveUnavailable) setMessage("Archivio non disponibile. Ricarica prima di generare link.");
- }
- useEffect(()=>{void load().catch(e=>setMessage(e.message))},[]);
- function reset(){setEditing(undefined);setDraft(empty);setResolve(null)}
- async function save(body:unknown){
-  setBusy(true);
-  try{
-   const res=await fetch(endpoint,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)});
-   const data=await res.json();
-   if(!res.ok) throw Error(data.error);
-   reset();setRows([]);setMessage("Salvataggio completato.");await load();
-  }catch(e){setMessage(e instanceof Error?e.message:"Ricarica la pagina.")}
-  finally{setBusy(false)}
- }
- const active=people.filter(p=>p.is_active);
- const visible=people.filter(p=>(p.firstName+" "+p.lastName+" "+p.group).toLowerCase().includes(query.toLowerCase())&&(!family||p.group===family)&&(!status||status===p.status)&&(!delegates||p.delegate));
- function download(){
-  const data=visible.map(p=>[p.firstName,p.lastName,p.greeting,p.group,p.delegate?"Sì":"No",p.is_active?labels[p.status]:"Disattivato",p.notes,p.is_active?links[p.guest_id]??"":""]);
-  const csv=Papa.unparse({fields:[...columns,"Stato","Esigenze","Link"],data},{delimiter:";",escapeFormulae:true});
-  const a=document.createElement("a");a.href=URL.createObjectURL(new Blob(["\uFEFF",csv],{type:"text/csv;charset=utf-8"}));a.download="invitati.csv";a.click();URL.revokeObjectURL(a.href);
- }
- return <Stack py="xl" style={{overflowWrap:"anywhere"}}>
- <Title order={1}>Gestione invitati</Title>
- <Group><strong>{active.length} invitati</strong>{options.map(o=><span key={o.value}>{o.label} · {active.filter(g=>g.status===o.value).length}</span>)}<span>Da verificare · {active.filter(g=>g.review).length}</span></Group>
- <Paper withBorder p="md" id="anagrafica" style={{scrollMarginTop:"7rem"}}><Stack>
- <Title order={2}>{editing?"Modifica invitato":"Aggiungi invitato"}</Title>
- <Group grow>{(["firstName","lastName","greeting","group"] as const).map((k,i)=><TextInput key={k} label={columns[i]} required={i<3} value={draft[k]} onChange={e=>setDraft({...draft,[k]:e.currentTarget.value})}/>)}</Group>
- <Checkbox label="Referente gruppo" checked={draft.delegate} onChange={e=>setDraft({...draft,delegate:e.currentTarget.checked})}/>
- {editing?.review&&<><p>{editing.history}</p><Select label="Risolvi storico dopo verifica" data={options} value={resolve} onChange={setResolve}/></>}
- <Group><Button disabled={!valid(draft)||busy} onClick={()=>save(editing?{edit:{...draft,guestId:editing.guest_id,resolve,revision:editing.revision}}:{rows:[draft]})}>{editing?"Salva":"Aggiungi e genera link"}</Button>{editing&&<Button variant="light" onClick={reset}>Annulla</Button>}</Group>
- </Stack></Paper>
- <FileInput disabled={!ready||busy} label="Anteprima CSV UTF-8" description={columns.join(" · ")} accept=".csv" onChange={async file=>{
-  setRows([]);setMessage("");if(!file)return;
-  try{setRows(preview(new TextDecoder("utf-8",{fatal:true}).decode(await file.arrayBuffer()),people))}catch(e){setMessage(e instanceof Error?e.message:"CSV non valido")}
- }}/>
- {rows.length>0&&<><div style={{maxHeight:280,overflow:"auto"}}>{rows.map(({row,error,line})=><p key={line}>{line} · {row.greeting} {row.firstName} {row.lastName} · {row.group} · Referente {row.delegate?"Sì":"No"} <strong>{error}</strong></p>)}</div>
- <Button disabled={busy||rows.some(r=>r.error)} onClick={()=>save({rows:rows.map(r=>r.row)})}>Conferma importazione ({rows.length})</Button></>}
- <div role="status">{message}</div>
- <Group grow><TextInput label="Cerca" value={query} onChange={e=>search(e.currentTarget.value)}/><Select clearable label="Gruppo" data={Array.from(new Set(people.map(g=>g.group).filter(Boolean)))} value={family} onChange={choose}/><Select clearable label="Stato" data={options} value={status} onChange={filter}/></Group>
- <Group><Checkbox label="Solo referenti" checked={delegates} onChange={e=>only(e.currentTarget.checked)}/><Button variant="light" onClick={download}>Esporta selezione CSV</Button></Group>
- {visible.map(g=>{
- const url=g.is_active&&links[g.guest_id];
- return <Paper key={g.guest_id} withBorder p="md"><Stack gap="xs">
- <Group><strong>{g.greeting||"Ciao"} {g.firstName} {g.lastName}</strong>{!g.greeting&&"Saluto mancante"} · {g.group||"Senza gruppo"} {g.delegate&&"· Referente"} · {g.is_active?labels[g.status]:"Disattivato"} {g.review&&"· Da verificare"}</Group>
- {g.notes&&<span>Esigenze · {g.notes}</span>}
- {url&&<Group><TextInput aria-label={"Link "+g.firstName+" "+g.lastName} style={{flex:"1 1 14rem",minWidth:0}} readOnly value={url} onClick={e=>e.currentTarget.select()}/><Button component="a" href={url} target="_blank" rel="noreferrer">Apri</Button><Button onClick={async()=>{try{await navigator.clipboard.writeText(url);setMessage("Link copiato")}catch{alert("Seleziona il link per copiarlo")}}}>Copia link</Button></Group>}
- <Group><Button variant="light" onClick={()=>{setEditing(g);setDraft({firstName:g.firstName,lastName:g.lastName,group:g.group,greeting:g.greeting,delegate:g.delegate});setResolve(null);document.getElementById("anagrafica")?.scrollIntoView({block:"center"})}}>Modifica</Button>
- {g.is_active&&<><Button variant="subtle" disabled={busy} onClick={()=>{if(confirm("Generare un nuovo link? Il precedente sarà revocato."))void save({guestId:g.guest_id})}}>{url?"Rigenera link":"Genera link"}</Button>
- <Button color="red" variant="subtle" disabled={busy} onClick={()=>{if(confirm("Disattivare e revocare il link?"))void save({deactivateGuestId:g.guest_id})}}>Disattiva</Button></>}</Group>
- </Stack></Paper>})}
- </Stack>
+export default function GuestManagement({
+  logout,
+  publicOrigin,
+}: {
+  logout: () => Promise<void>;
+  publicOrigin?: string;
+}) {
+  const [people, setPeople] = useState<Guest[]>([]);
+  const [links, setLinks] = useState<Record<string, string>>({});
+  const [draft, setDraft] = useState(empty);
+  const [editing, setEditing] = useState<Guest>();
+  const [resolve, setResolve] = useState<string | null>(null);
+  const [rows, setRows] = useState<ReturnType<typeof preview>>([]);
+  const [message, setMessage] = useState("");
+  const [ready, setReady] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [panel, show] = useState<
+    | "Menu"
+    | "Filtri"
+    | "Importa CSV"
+    | "Dettaglio"
+    | "Aggiungi invitato"
+    | "Modifica invitato"
+    | "Copia manuale"
+    | null
+  >(null);
+  const mobile = useMediaQuery("(max-width: 48em)");
+  const [archiveError, setArchiveError] = useState(false);
+  const [query, search] = useState("");
+  const [status, filter] = useState<string | null>(null);
+  const [family, choose] = useState<string | null>(null);
+  const [delegates, only] = useState(false);
+  const [inactive, setInactive] = useState(false);
+  const [notes, setNotes] = useState(false);
+  const [review, setReview] = useState(false);
+  const [availability, setAvailability] = useState("");
+  const [csvOpen, setCsvOpen] = useState(false);
+  const [previous, setPrevious] = useState<(() => void) | null>(null);
+  const compact =
+    mobile && (panel === "Menu" || panel === "Copia manuale" || panel === "Filtri");
+  const groups = Array.from(new Set(people.map((g) => g.group).filter(Boolean)));
+  const [groupSearch, setGroupSearch] = useState("");
+  const cleanGroup = groupSearch.trim().replace(/\s+/g, " ");
+  const matches = groups.filter(
+    (g) => g.trim().replace(/\s+/g, " ").toLowerCase() === cleanGroup.toLowerCase(),
+  );
+  const dietary = notes && status === "Accepted" && !inactive;
+  function clear() {
+    setPrevious(null);
+    search("");
+    filter(null);
+    choose(null);
+    only(false);
+    setInactive(false);
+    setNotes(false);
+    setReview(false);
+    setAvailability("");
+  }
+  function close() {
+    if (busy) return;
+    setCsvOpen(false);
+    setGroupSearch("");
+    show(null);
+    reset();
+    setRows([]);
+    if (ready) setMessage("");
+  }
+  async function load() {
+    const res = await fetch(endpoint, { cache: "no-store" });
+    if (!res.ok) throw Error("Sessione scaduta. Riapri Admin.");
+    const data = await res.json();
+    setPeople(data.guests);
+    setReady(true);
+    const origin = publicOrigin || process.env.CANONICAL_ORIGIN;
+    const unavailable =
+      process.env.NODE_ENV === "production" &&
+      (!origin ||
+        !/^https:\/\/(?:[a-z0-9-]+\.)+[a-z]{2,}$/.test(origin) ||
+        /\.(localhost|local|internal)$/.test(origin));
+    setLinks(
+      unavailable
+        ? {}
+        : Object.fromEntries(
+            data.links.map((x: { guest_id: string; token: string }) => [
+              x.guest_id,
+              (origin || window.location.origin) + "/invite/" + x.token,
+            ]),
+          ),
+    );
+    setArchiveError(unavailable || !!data.archiveUnavailable);
+    return data.guests as Guest[];
+  }
+  useEffect(() => {
+    void load().catch(() =>
+      setMessage("Elenco non disponibile. Ricarica o riapri Admin."),
+    );
+  }, [publicOrigin]);
+  useEffect(() => {
+    if (message !== "Link copiato" && message !== "Salvataggio completato.") return;
+    const timer = setTimeout(() => setMessage(""), 2400);
+    return () => clearTimeout(timer);
+  }, [message]);
+  function reset() {
+    setEditing(undefined);
+    setDraft(empty);
+    setResolve(null);
+  }
+  async function save(body: unknown) {
+    if (busy) return;
+    setBusy(true);
+    setMessage("");
+    try {
+      const res = await fetch(endpoint, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(body),
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        setMessage(data.error || "Errore di salvataggio.");
+        return;
+      }
+      try {
+        const refreshed = await load();
+        const current = refreshed.find((g) => g.guest_id === editing?.guest_id);
+        if (current?.is_active) {
+          setEditing(current);
+          setResolve(null);
+          setGroupSearch("");
+          show("Dettaglio");
+        } else close();
+        setMessage("Salvataggio completato.");
+      } catch {
+        close();
+        setReady(false);
+        setMessage("Dati salvati. Ricarica per aggiornare l’elenco.");
+      }
+    } catch {
+      setMessage("Controlla i dati e ricarica prima di riprovare.");
+    } finally {
+      setBusy(false);
+    }
+  }
+  const active = people.filter((p) => p.is_active);
+  const reviews = active.filter((g) => g.review).length;
+  const linkFor = (g: Guest) => (g.is_active ? links[g.guest_id] : undefined);
+  const visible = people.filter(
+    (p) =>
+      p.is_active !== inactive &&
+      [p.firstName, p.lastName, p.group]
+        .join(" ")
+        .toLowerCase()
+        .includes(query.trim().toLowerCase()) &&
+      (!family || p.group === family) &&
+      (!status || status === p.status) &&
+      (!delegates || p.delegate) &&
+      (!notes || p.notes.trim()) &&
+      (!review || p.review) &&
+      (!availability || Boolean(linkFor(p)) === (availability === "yes")),
+  );
+  const filtered = !!(
+    inactive ||
+    query ||
+    family ||
+    status ||
+    delegates ||
+    notes ||
+    review ||
+    availability
+  );
+  const name = (p: Guest) => p.firstName + " " + p.lastName;
+  const answer = (p: Guest) => (p.is_active ? labels[p.status] : "Disattivato");
+  const url = editing && linkFor(editing);
+  function details(g: Guest) {
+    setMessage("");
+    setEditing(g);
+    show("Dettaglio");
+  }
+  async function copy(g: Guest) {
+    const link = linkFor(g);
+    if (!link) return;
+    const result = copyInvite(link);
+    setMessage("");
+    const reason = await result;
+    if (!reason) {
+      setMessage("Link copiato");
+      return;
+    }
+    setEditing(g);
+    setMessage(reason);
+    show("Copia manuale");
+  }
+  function edit(g: Guest) {
+    const { firstName, lastName, group, greeting, delegate } = g;
+    setDraft({ firstName, lastName, group, greeting, delegate });
+    setGroupSearch(group);
+    setMessage("");
+    show("Modifica invitato");
+  }
+  function download() {
+    const data = visible.map((p) => [
+      p.firstName,
+      p.lastName,
+      p.greeting,
+      p.group,
+      p.delegate ? "Sì" : "No",
+      answer(p),
+      p.notes,
+      "",
+    ]);
+    const csv = Papa.unparse(
+      { fields: [...columns, "Stato", "Esigenze", "Link"], data },
+      { delimiter: ";", escapeFormulae: true },
+    );
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(
+      new Blob(["\uFEFF", csv], { type: "text/csv;charset=utf-8" }),
+    );
+    a.download = "invitati.csv";
+    a.click();
+    URL.revokeObjectURL(a.href);
+  }
+
+  const feedback = (
+    <div
+      role="status"
+      aria-live="polite"
+      className={message ? (ready && !panel ? styles.toast : styles.feedback) : undefined}
+    >
+      {message}
+    </div>
+  );
+  return (
+    <div className={styles.page}>
+      <Portal target="#guest-menu">
+        <button
+          className={styles.menu}
+          onClick={() => {
+            if (ready) setMessage("");
+            show("Menu");
+          }}
+        >
+          Menu ☰
+        </button>
+      </Portal>
+      <div className={styles.line}>
+        <h1>Invitati</h1>
+        <Button
+          disabled={!ready || busy}
+          onClick={() => {
+            setMessage("");
+            show("Aggiungi invitato");
+          }}
+        >
+          + Aggiungi
+        </Button>
+      </div>
+      {!panel && feedback}
+      {ready &&
+        process.env.NODE_ENV === "development" &&
+        !process.env.CANONICAL_ORIGIN && (
+          <small>Link locali di prova, validi solo sulla rete di sviluppo.</small>
+        )}
+      {archiveError && (
+        <p role="alert">
+          Archivio link non disponibile. Ricarica prima di generare link.
+        </p>
+      )}
+      {!ready ? (
+        !message && (
+          <p role="status" aria-live="polite">
+            Caricamento…
+          </p>
+        )
+      ) : (
+        <>
+          <div className={styles.counts}>
+            {["Accepted", "No Response", "Declined"].map((key, i) => (
+              <button
+                key={key}
+                aria-pressed={status === key}
+                onClick={() => {
+                  setInactive(false);
+                  filter(status === key ? null : key);
+                }}
+              >
+                <b>{active.filter((g) => g.status === key).length}</b>
+                {["Presenti", "In attesa", "Assenti"][i]}
+              </button>
+            ))}
+          </div>
+          {reviews > 0 && (
+            <button
+              className={styles.review}
+              aria-pressed={review}
+              onClick={() => {
+                setInactive(false);
+                setReview(!review);
+              }}
+            >
+              {reviews} da verificare {review ? "×" : "›"}
+            </button>
+          )}
+          <div className={styles.search}>
+            <TextInput
+              flex={1}
+              type="search"
+              rightSection={
+                query ? (
+                  <button
+                    aria-label="Cancella ricerca"
+                    className={styles.erase}
+                    onClick={() => search("")}
+                  >
+                    ×
+                  </button>
+                ) : null
+              }
+              rightSectionWidth={44}
+              aria-label="Cerca nome o gruppo"
+              placeholder="Cerca nome o gruppo"
+              value={query}
+              onChange={(e) => search(e.currentTarget.value)}
+            />
+            <Button
+              variant="outline"
+              onClick={() => {
+                setMessage("");
+                show("Filtri");
+              }}
+            >
+              Filtri
+            </Button>
+          </div>
+          {(filtered || previous) && (
+            <button className={styles.back} onClick={previous ?? clear}>
+              ←{" "}
+              {previous
+                ? "Torna all’elenco"
+                : dietary || review
+                  ? "Tutti gli invitati"
+                  : "Azzera filtri"}
+            </button>
+          )}
+          {(review || dietary) && (
+            <h2>{review ? "Da verificare" : "Esigenze alimentari"}</h2>
+          )}
+          <div className={styles.caption} aria-live="polite">
+            {filtered &&
+              visible.length + (visible.length === 1 ? " risultato · " : " risultati · ")}
+            {active.length} invitati attivi
+          </div>
+          {!visible.length && (
+            <p>{filtered ? "Nessun risultato." : "Nessun invitato attivo."}</p>
+          )}
+          {visible.map((g) => (
+            <div key={g.guest_id} className={styles.row}>
+              <button className={styles.person} onClick={() => details(g)}>
+                <strong>{name(g)}</strong>
+                <span>
+                  <span
+                    className={
+                      g.is_active && g.status === "Accepted" ? styles.accepted : undefined
+                    }
+                  >
+                    {answer(g)}
+                  </span>
+                  {g.group && " · " + g.group}
+                  {g.review && <span className={styles.warning}> · Da verificare</span>}
+                </span>
+
+                {dietary && <span className={styles.food}>{g.notes}</span>}
+              </button>
+              {!dietary && (
+                <Button
+                  variant="outline"
+                  onClick={() => (linkFor(g) ? copy(g) : details(g))}
+                >
+                  {linkFor(g) ? "Copia link" : "Verifica"}
+                </Button>
+              )}
+            </div>
+          ))}
+        </>
+      )}
+      <Drawer
+        opened={!!panel}
+        onClose={close}
+        title={panel}
+        closeButtonProps={{ "aria-label": "Chiudi", disabled: busy }}
+        position={compact ? "bottom" : "right"}
+        size={mobile ? (compact ? "auto" : "100%") : "30rem"}
+        classNames={{
+          content: compact ? styles.compact : styles.sheet,
+          header: styles.header,
+          title: styles.title,
+        }}
+      >
+        <Stack>
+          {panel && feedback}
+          {panel === "Menu" && (
+            <>
+              <Button
+                variant="outline"
+                disabled={!ready}
+                onClick={() => {
+                  const y = window.scrollY;
+                  clear();
+                  setPrevious(
+                    () =>
+                      previous ??
+                      (() => {
+                        search(query);
+                        choose(family);
+                        filter(status);
+                        only(delegates);
+                        setNotes(notes);
+                        setInactive(inactive);
+                        setReview(review);
+                        setAvailability(availability);
+                        setPrevious(null);
+                        requestAnimationFrame(() =>
+                          window.scrollTo({ top: y, behavior: "instant" }),
+                        );
+                      }),
+                  );
+                  filter("Accepted");
+                  setNotes(true);
+                  close();
+                  window.scrollTo(0, 0);
+                }}
+              >
+                Esigenze alimentari
+              </Button>
+              <small>Presenti con note alimentari</small>
+              <Button
+                variant="outline"
+                aria-expanded={csvOpen}
+                onClick={() => setCsvOpen(!csvOpen)}
+              >
+                Gestione CSV
+              </Button>
+              {csvOpen && (
+                <>
+                  <Button
+                    variant="outline"
+                    disabled={!ready}
+                    onClick={() => show("Importa CSV")}
+                  >
+                    Importa CSV
+                  </Button>
+                  <Button
+                    variant="outline"
+                    disabled={!ready || !visible.length}
+                    onClick={download}
+                  >
+                    Esporta selezione CSV ({visible.length})
+                  </Button>
+                </>
+              )}
+              <Button component="a" variant="outline" href="/">
+                Torna al sito
+              </Button>
+              <form action={logout}>
+                <Button fullWidth type="submit">
+                  Esci
+                </Button>
+              </form>
+            </>
+          )}
+          {panel === "Filtri" && (
+            <>
+              <NativeSelect
+                label="Stato invitato"
+                description="I disattivati sono esclusi dai conteggi e non possono rispondere."
+                data={["Attivi", "Disattivati"]}
+                value={inactive ? "Disattivati" : "Attivi"}
+                onChange={(e) => {
+                  const off = e.target.value === "Disattivati";
+                  setInactive(off);
+                  if (off) {
+                    filter(null);
+                    setAvailability("");
+                  }
+                }}
+              />
+              <NativeSelect
+                label="Risposta RSVP"
+                disabled={inactive}
+                data={[{ value: "", label: "Tutti" }, ...options]}
+                value={status || ""}
+                onChange={(e) => filter(e.target.value || null)}
+              />
+              <NativeSelect
+                label="Gruppo"
+                data={[{ value: "", label: "Tutti" }, ...groups]}
+                value={family || ""}
+                onChange={(e) => choose(e.target.value || null)}
+              />
+              <NativeSelect
+                label="Link personale"
+                disabled={inactive || archiveError}
+                data={[
+                  { value: "", label: "Tutti" },
+                  { value: "yes", label: "Disponibile" },
+                  { value: "no", label: "Non disponibile" },
+                ]}
+                value={availability}
+                onChange={(e) => setAvailability(e.target.value)}
+              />
+              <Checkbox
+                label="Solo referenti"
+                checked={delegates}
+                onChange={(e) => only(e.currentTarget.checked)}
+              />
+              <Checkbox
+                label="Note alimentari"
+                checked={notes}
+                onChange={(e) => setNotes(e.currentTarget.checked)}
+              />
+              <Checkbox
+                label="Da verificare"
+                checked={review}
+                onChange={(e) => setReview(e.currentTarget.checked)}
+              />
+              <Button variant="outline" onClick={clear}>
+                Azzera filtri
+              </Button>
+              <Button onClick={close}>Mostra risultati ({visible.length})</Button>
+            </>
+          )}
+          {panel === "Copia manuale" && url && (
+            <>
+              {typeof navigator.share === "function" && (
+                <Button
+                  onClick={() =>
+                    navigator.share({ url }).catch((error) => {
+                      if (error.name !== "AbortError")
+                        setMessage("Condivisione non disponibile.");
+                    })
+                  }
+                >
+                  Condividi
+                </Button>
+              )}
+              <TextInput
+                label="Seleziona e copia il link"
+                readOnly
+                value={url}
+                data-autofocus
+                onFocus={(e) => e.currentTarget.select()}
+                onClick={(e) => e.currentTarget.select()}
+              />
+            </>
+          )}
+          {panel === "Dettaglio" && editing && (
+            <>
+              <h2>{name(editing)}</h2>
+              <strong>{answer(editing)}</strong>
+              {(editing.review || !editing.greeting || (editing.is_active && !url)) && (
+                <Stack gap="xs" className={styles.invite}>
+                  <strong>Cosa verificare</strong>
+                  {editing.review && (
+                    <div>
+                      Risposta storica da controllare. In Modifica dati scegli la risposta
+                      dopo la verifica.
+                      {editing.history && (
+                        <details>
+                          <summary>Storico non strutturato</summary>
+                          {editing.history}
+                        </details>
+                      )}
+                    </div>
+                  )}
+                  {!editing.greeting && (
+                    <div>Saluto mancante. Inseriscilo in Modifica dati.</div>
+                  )}
+                  {editing.is_active && !url && (
+                    <div>
+                      {archiveError
+                        ? "Archivio non raggiungibile. Ricarica la pagina."
+                        : "Link non disponibile. Generarne uno nuovo revoca eventuali link precedenti."}
+                    </div>
+                  )}
+                </Stack>
+              )}
+              <div className={styles.caption}>Invito personale</div>
+              <div className={styles.invite}>
+                <em>
+                  {editing.greeting
+                    ? editing.greeting + " " + editing.firstName + ","
+                    : "Saluto mancante"}
+                </em>
+                {url ? (
+                  <Group grow>
+                    <Button onClick={() => copy(editing)}>Copia link</Button>
+                    <Button
+                      component="a"
+                      variant="outline"
+                      href={url}
+                      target="_blank"
+                      rel="noreferrer"
+                    >
+                      Apri invito
+                    </Button>
+                  </Group>
+                ) : (
+                  editing.is_active && (
+                    <Button
+                      disabled={busy || archiveError}
+                      onClick={() => {
+                        if (
+                          confirm(
+                            "Generare il link per " +
+                              name(editing) +
+                              "? Eventuali link precedenti saranno revocati.",
+                          )
+                        )
+                          void save({ guestId: editing.guest_id });
+                      }}
+                    >
+                      {archiveError ? "Archivio non disponibile" : "Genera link"}
+                    </Button>
+                  )
+                )}
+              </div>
+              <div className={styles.caption}>Partecipazione</div>
+              {editing.group && (
+                <div className={styles.line}>
+                  Gruppo <strong>{editing.group}</strong>
+                </div>
+              )}
+              <div className={styles.line}>
+                Referente del gruppo <strong>{editing.delegate ? "Sì" : "No"}</strong>
+              </div>
+              {editing.notes && (
+                <>
+                  <div className={styles.caption}>Esigenze alimentari</div>
+                  <div className={styles.note}>{editing.notes}</div>
+                </>
+              )}
+              <Button variant="outline" disabled={busy} onClick={() => edit(editing)}>
+                Modifica dati
+              </Button>
+              {editing.is_active && (
+                <details>
+                  <summary>Altre azioni</summary>
+                  <Stack>
+                    {url && (
+                      <Button
+                        variant="outline"
+                        disabled={busy}
+                        onClick={() => {
+                          if (
+                            confirm(
+                              "Rigenerare il link di " +
+                                name(editing) +
+                                "? Il precedente sarà revocato.",
+                            )
+                          )
+                            void save({ guestId: editing.guest_id });
+                        }}
+                      >
+                        Rigenera link
+                      </Button>
+                    )}
+                    <Button
+                      color="red"
+                      variant="light"
+                      disabled={busy}
+                      onClick={() => {
+                        if (
+                          confirm(
+                            "Disattivare " +
+                              name(editing) +
+                              "? Il link sarà revocato e saranno esclusi accesso, risposte e deleghe. Non è prevista riattivazione dalla dashboard.",
+                          )
+                        )
+                          void save({ deactivateGuestId: editing.guest_id });
+                      }}
+                    >
+                      Disattiva
+                    </Button>
+                  </Stack>
+                </details>
+              )}
+            </>
+          )}
+          {(panel === "Modifica invitato" || panel === "Aggiungi invitato") && (
+            <>
+              <Stack>
+                {(["firstName", "lastName", "greeting"] as const).map((k, i) => (
+                  <TextInput
+                    key={k}
+                    label={columns[i]}
+                    required={i < 3}
+                    value={draft[k]}
+                    onChange={(e) => setDraft({ ...draft, [k]: e.currentTarget.value })}
+                  />
+                ))}
+              </Stack>
+              <Select
+                label="Gruppo"
+                searchable
+                clearable
+                placeholder="Nessun gruppo"
+                searchValue={groupSearch}
+                onSearchChange={setGroupSearch}
+                value={draft.group || null}
+                comboboxProps={{
+                  withinPortal: false,
+                  middlewares: { flip: true, shift: true },
+                }}
+                maxDropdownHeight={175}
+                data={Array.from(
+                  new Set([...groups, ...(draft.group ? [draft.group] : [])]),
+                )
+                  .map((value) => ({ value, label: value }))
+                  .concat(
+                    cleanGroup && !matches.length && cleanGroup !== draft.group
+                      ? [
+                          {
+                            value: cleanGroup,
+                            label: " + Crea gruppo «" + cleanGroup + "»",
+                          },
+                        ]
+                      : [],
+                  )}
+                filter={({ options, search }) =>
+                  options.filter(
+                    (o) =>
+                      "value" in o &&
+                      (matches.includes(o.value) ||
+                        o.value.toLowerCase().includes(search.trim().toLowerCase())),
+                  )
+                }
+                onChange={(value) => {
+                  const group = value || "";
+                  setGroupSearch(group);
+                  setDraft({
+                    ...draft,
+                    group,
+                    delegate: !!group && group === draft.group && draft.delegate,
+                  });
+                }}
+              />
+              <Checkbox
+                label="Referente del gruppo"
+                disabled={!draft.group}
+                description="Può rispondere anche per gli altri invitati attivi del gruppo. Se cambi gruppo devi confermare di nuovo il ruolo."
+                checked={draft.delegate}
+                onChange={(e) =>
+                  setDraft({ ...draft, delegate: e.currentTarget.checked })
+                }
+              />
+              {editing?.review && (
+                <>
+                  <p>Storico non strutturato · {editing.history}</p>
+                  <Select
+                    label="Risolvi storico dopo verifica"
+                    data={options}
+                    value={resolve}
+                    onChange={setResolve}
+                  />
+                </>
+              )}
+              <Group>
+                <Button
+                  disabled={!valid(draft) || busy}
+                  onClick={() =>
+                    save(
+                      editing
+                        ? {
+                            edit: {
+                              ...draft,
+                              guestId: editing.guest_id,
+                              resolve,
+                              revision: editing.revision,
+                            },
+                          }
+                        : { rows: [draft] },
+                    )
+                  }
+                >
+                  {editing ? "Salva" : "Aggiungi e genera link"}
+                </Button>
+                {editing && (
+                  <Button variant="light" onClick={close}>
+                    Annulla
+                  </Button>
+                )}
+              </Group>
+            </>
+          )}
+          {panel === "Importa CSV" && (
+            <>
+              <FileInput
+                disabled={!ready || busy}
+                label="Anteprima CSV UTF-8"
+                description={columns.join(" · ")}
+                accept=".csv"
+                onChange={async (file) => {
+                  setRows([]);
+                  setMessage("");
+                  if (!file) return;
+                  try {
+                    setRows(
+                      preview(
+                        new TextDecoder("utf-8", { fatal: true }).decode(
+                          await file.arrayBuffer(),
+                        ),
+                        people,
+                      ),
+                    );
+                  } catch (e) {
+                    setMessage(e instanceof Error ? e.message : "CSV non valido");
+                  }
+                }}
+              />
+              {rows.length > 0 && (
+                <>
+                  <div style={{ maxHeight: 280, overflow: "auto" }}>
+                    {rows.map(({ row, error, line }) => (
+                      <p key={line}>
+                        {line} · {row.greeting} {row.firstName} {row.lastName} ·{" "}
+                        {row.group} · Referente {row.delegate ? "Sì" : "No"}{" "}
+                        <strong>{error}</strong>
+                      </p>
+                    ))}
+                  </div>
+                  <Button
+                    disabled={busy || rows.some((r) => r.error)}
+                    onClick={() => save({ rows: rows.map((r) => r.row) })}
+                  >
+                    Conferma importazione ({rows.length})
+                  </Button>
+                </>
+              )}
+            </>
+          )}
+        </Stack>
+      </Drawer>
+    </div>
+  );
 }

@@ -1,0 +1,257 @@
+.page,
+.sheet,
+.header {
+  background: var(--color-ivory);
+  color: var(--color-charcoal);
+  overflow-wrap: anywhere;
+}
+.page {
+  max-width: 54rem;
+  margin: auto;
+  padding: 20px clamp(16px, 5vw, 24px) 48px;
+}
+.page button,
+.sheet button,
+.sheet a,
+.menu,
+.sheet select,
+.sheet summary,
+.sheet :global(.mantine-Checkbox-body) {
+  min-height: 44px;
+  cursor: pointer;
+}
+.page button,
+.sheet button,
+.sheet a,
+.page input,
+.sheet input,
+.sheet select {
+  border-radius: 10px;
+  letter-spacing: normal;
+}
+.page h1,
+.page h2,
+.sheet h2,
+.title {
+  font: 500 2.45rem/1.1 var(--font-editorial);
+  margin: 0;
+}
+.sheet .title,
+.page h2 {
+  font-size: 1.75rem;
+}
+.line,
+.search,
+.row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+.line {
+  flex-wrap: wrap;
+}
+.menu,
+.review,
+.back,
+.person,
+.counts button {
+  background: none;
+  border: 0;
+  color: var(--color-olive);
+  padding: 0;
+  text-align: left;
+}
+.menu {
+  padding: 0 6px;
+  white-space: nowrap;
+  font-size: 0.95rem;
+}
+.counts {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  margin: 16px 0 4px;
+  background: color-mix(in srgb, var(--color-sage) 12%, transparent);
+  border-radius: 12px;
+}
+.counts button {
+  text-align: center;
+  min-height: 84px;
+  font-size: 0.875rem;
+  position: relative;
+}
+.counts button + button:before {
+  content: "";
+  position: absolute;
+  inset: 20% auto 20% 0;
+  border-left: var(--separator);
+}
+.counts b {
+  display: block;
+  font: 600 2rem/1.1 var(--font-editorial);
+}
+.counts button[aria-pressed="true"] {
+  background: var(--color-olive);
+  color: white;
+}
+.review,
+.warning {
+  color: #924409;
+}
+.review[aria-pressed="true"] {
+  text-decoration: underline;
+}
+.search {
+  padding: 8px 0;
+  background: var(--color-ivory);
+  position: sticky;
+  top: var(--wedding-header-height);
+  z-index: 2;
+}
+.search > *:first-child,
+.person {
+  min-width: 0;
+}
+.caption {
+  font-size: 0.72rem;
+  text-transform: uppercase;
+  letter-spacing: 0.13em;
+  font-weight: 700;
+  color: var(--color-body-muted);
+  padding: 12px 0 8px;
+}
+.row {
+  border-top: 1px solid var(--color-champagne);
+  min-height: 82px;
+  padding: 10px 0;
+}
+.row button {
+  scroll-margin-top: 9rem;
+}
+.row > button:last-child:not(:only-child) {
+  width: 7.3rem;
+  flex: none;
+  padding-inline: 5px;
+  border-color: var(--color-line);
+}
+.person {
+  flex: 1;
+  color: inherit;
+  overflow-wrap: anywhere;
+}
+.person > span {
+  display: block;
+  color: var(--color-body-muted);
+  font-size: 0.875rem;
+  margin-top: 3px;
+}
+.accepted {
+  font-weight: 700;
+  color: var(--color-olive);
+}
+.invite,
+.note {
+  background: #fffdf9;
+  border: 1px solid var(--color-champagne);
+  border-radius: 12px;
+  padding: 14px;
+}
+.note {
+  white-space: pre-wrap;
+}
+.invite em {
+  display: block;
+  font: italic 500 1.65rem var(--font-editorial);
+  margin-bottom: 14px;
+}
+.invite button,
+.invite a {
+  padding-inline: 4px;
+}
+.sheet summary {
+  text-align: center;
+  color: var(--color-olive);
+}
+.sheet :global(.mantine-Checkbox-body) {
+  align-items: center;
+}
+.sheet :global(.mantine-Checkbox-label) {
+  padding-block: 12px;
+}
+.toast {
+  position: fixed;
+  bottom: 2rem;
+  left: 50%;
+  transform: translateX(-50%);
+  pointer-events: none;
+  z-index: 101;
+}
+.toast,
+.feedback {
+  background: var(--color-olive);
+  color: white;
+  padding: 8px 14px;
+  border-radius: 8px;
+}
+.erase {
+  width: 44px;
+  background: none;
+  border: none;
+  color: var(--color-olive);
+}
+.search input::-webkit-search-cancel-button {
+  display: none;
+}
+@media (max-width: 360px) {
+  .row > button:last-child:not(:only-child) {
+    width: 6rem;
+  }
+  .search button {
+    padding-inline: 10px;
+  }
+  .search input {
+    padding-inline: 6px;
+  }
+  .page h1 {
+    font-size: 2rem;
+  }
+}
+@media (max-height: 500px) {
+  .search {
+    position: static;
+  }
+}
+
+.compact {
+  composes: sheet;
+  height: auto;
+  align-self: flex-end;
+  max-height: 90dvh;
+  overflow-y: auto;
+  padding-bottom: env(safe-area-inset-bottom);
+}
+.person .food {
+  white-space: pre-wrap;
+  font-size: 1rem;
+  color: var(--color-charcoal);
+}
+.page input::placeholder,
+.sheet input::placeholder {
+  color: var(--color-body-muted);
+  opacity: 1;
+}
+.sheet :global(.mantine-Select-option),
+.sheet :global(.mantine-Select-input),
+.sheet :global(.mantine-ActionIcon-root) {
+  min-height: 44px;
+}
+.sheet :global(.mantine-ActionIcon-root) {
+  min-width: 44px;
+}
+@media (max-width: 48em) {
+  .sheet input,
+  .sheet select {
+    font-size: 16px;
+    min-height: 44px;
+  }
+}

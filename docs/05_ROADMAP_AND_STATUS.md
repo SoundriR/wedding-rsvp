@@ -1,25 +1,52 @@
-# Roadmap · 18 dicembre 2026
+# Roberto e Sara · 21 dicembre 2026
 
-## 4A completata secondo report locale
+## Fase 9.2 · Dashboard su telefono
 
-Branch codex/working, senza push. 0f0f5c7 grafica, 35c5b08 admin, d1ceddf desktop, 15eaed4 LAN, 3c0481d documentazione. Roberto ha confermato accesso alla dashboard e visualizzazione da smartphone. Build e tipi superati, 9 avvisi lint, 32/32 API e autenticazione, 34/45 complessivi con 11 fallimenti preesistenti. Quattro link demo persistenti. Isolamento in lettura verificato prima della delega. Scrittura end-to-end da verificare. Preservare modifiche locali ai documenti.
+La copia usa il link autorizzato dell’invitato nel gesto di clic. Su HTTP locale non sicuro senza Clipboard API prova la copia sincrona. In caso di diniego o errore offre selezione manuale e condivisione se supportata. In produzione configurare APP_ORIGIN con un dominio pubblico HTTPS. Non usare link di sviluppo per inviti reali.
 
-## 4B · Collaudo locale
+Il flag review segnala ambiguità dello storico, comprese note di gruppo storiche o risposte discordanti o incomplete. La RPC espone solo una risposta aggregata e uno storico testuale. Nessuna deduzione automatica per evento. L’assenza di un URL recuperabile non dimostra che non esista un token. La generazione richiede conferma. I gruppi sono valori di organization_group e la delega va confermata nuovamente dopo lo spostamento.
 
-- Migrazioni 20261218000100 e 20261218000200. Simulazione su 17 schede, una risposta concorde, 10 pendenti e 6 da verificare. Nessuna riga storica eliminata. I conteggi usano wedding_id() e i soli attivi.
-- Import CSV atomico, identità individuale, saluto esplicito, delega e controllo revisioni. Verificato reimport con un nome lungo sintetico. Al termine dei test 18 schede, 16 attive. Marco in attesa, Giulia assente dopo modifica autonoma. Il vecchio modulo ha ricevuto un conflitto.
-- Home e modulo condivisi, scadenze Europe/Rome applicate dal database. Verificati 35 controlli pgTAP e lo scenario transazionale wedding4b.sql. I test Vitest passano da 34/45 a 42/52, con 39/39 controlli API, login e CSV e 10 errori storici. Il vecchio test che attende tre eventi ora passa per il nuovo record, non dimostra l'esclusione dello storico. Lint con 9 avvisi.
-- 4C · Inseriti indicazioni, acquerello e cinque punti sincronizzati. Confermare le posizioni con la tenuta. Illustrazione geografica del Lago Maggiore in attesa di una base verificabile.
-- Prima della distribuzione risolvere i 6 casi storici e controllare le scadenze dei link preesistenti. Due vecchi token di gruppo non garantiscono identità individuale e non autorizzano più il modulo.
-- Fase 5 · Emulazione desktop e mobile a zoom 100%, 360, 390, 393, 430 e 1440 px. Ripetere su telefoni fisici con tastiera, barre del browser e rete domestica. Confrontare prima l'URL IPv4 dal PC con il loopback, poi verificare profilo privato, regole TCP 3000 e isolamento Wi-Fi. Annotare dispositivo, browser, URL senza token ed eventuale errore. Verificare anche la consegna di link, senza usare dati reali.
-- Fase 6 · Preview HTTPS, hosting, dominio e pubblicazione restano da pianificare separatamente.
+La disattivazione imposta guests.is_active a false e revoca i token personali e quelli legacy del nucleo. wedding_scope esclude sia attore sia destinatario inattivi. Nessuna riattivazione dalla dashboard. Gli inattivi sono esportabili selezionandoli, sempre senza URL. La navigazione pubblica non espone strumenti amministrativi. Usare /admin.
 
-## 4C.1 · Programma e risposte
+Verifiche locali su Chrome con home e login reali, dashboard isolata con dati sintetici a 320, 390 e 1280 px. Mappa SVG visibile dopo scorrimento. Copia e incolla, menu CSV, vista alimentare, gruppi e annullamento provati con simulazione. Da verificare Safari fisico, sessione amministrativa reale, invito valido e HTTPS pubblico.
 
-- Proposta A. Sotto 900 px il dettaglio resta vicino al punto o sotto l’acquerello se manca spazio. Il programma completo è espandibile. Da 900 px compare a fianco. Le posizioni sono ancora indicative.
-- L’invito mostra il ringraziamento dopo invio e rilettura, il riepilogo alla riapertura e le azioni consentite per ogni persona. Le scadenze restano applicate dal server. Test di interfaccia con dati sintetici in `src/tests/Attendance.test.tsx`.
+## Fase 9 · Invitati mobile-first
 
-## 4C.2 · Cartina e scadenza
+Implementata in locale su /guestList con accesso da /admin. Riferimenti nel pacchetto FASE_9_CODEX.md e Invitati-mobile.pdf.
 
-- Cartina schematica di Ispra fornita dagli sposi. Punto 4 del programma spostato da (75%, 44%) a (63%, 44%) per liberare il pozzo a 360 px.
-- L’invito comunica il 30 aprile 2027 solo quando resta una prima risposta possibile. Permessi individuali e orari Europe/Rome invariati.
+| Passo | Stato | Criterio di completamento |
+|---|---|---|
+| 9A · Elenco | Implementato | Ricerca immediata, contatori selezionabili, copia diretta e verifica indipendente dalla risposta. |
+| 9B · Scheda | Implementato | Aggiunta e modifica su richiesta, ritorno alla stessa posizione, conferme per le azioni sensibili. |
+| 9C · Strumenti | Implementato | Filtri condivisi, CSV nel menu ed esigenze dei presenti consultabili. |
+| 9D · Invio | Rinviato | Nessun tracciamento di invio nella fase attuale. |
+| 9E · Collaudo | Parziale | Prove locali con dati sintetici. Restano telefono reale e sessione completa con archivio di prova. |
+
+La lista usa tutti i record restituiti dalla RPC senza paginazione. I contatori comprendono solo gli attivi. Il flag review deriva dallo storico RSVP, visualizzato quando disponibile. La mancanza di link apre la scheda. Se l’archivio è indisponibile la generazione è bloccata. La quinta colonna resta Referente gruppo. L’export conserva le intestazioni con Link vuoto.
+
+Chrome headless, componente isolato con API simulate, 320, 390, 430 e 1280 × 820 px. Verificati assenza di overflow con nome lungo, cinque nomi visibili a 390 px, Escape e ritorno del focus, annullamento di rigenerazione e disattivazione, copia diretta di due link distinti nello stesso gruppo dopo ricarica, appunti negati, filtri combinati, note, aggiunta, modifica, importazione ed export, caricamento, errore e lista vuota. La ricarica verifica il riuso dei valori restituiti dalla simulazione, non la persistenza nel database.
+
+TypeScript, build Next, git diff --check e 66 test mirati superati, inclusi login, logout e redirect senza autorizzazione. Nella prima esecuzione completa 65 test su 75 superati. Dieci errori fuori dalla dashboard in groups, events, faqs, gallery, guest book e util per permessi, dati attesi assenti o immagine mancante. Accesso e autorizzazioni provati con mock. Navigazione pubblica controllata nel codice. Non verificati zoom e tastiera virtuale su dispositivo, sessione reale e persistenza end-to-end.
+
+Problema di accesso mobile separato. Il 21 dicembre sono state segnalate difficoltà su /guestList e /admin tramite IP LAN. Verificare su telefono reale separatamente dal layout simulato. Nessuna conclusione sulla pubblicazione online prima della prova HTTPS.
+
+## Storico del 18 dicembre 2026 · Fase 4A
+
+Roberto ha avviato il prompt su Codex locale. Attendere hash, esiti dei test e verifica dei collegamenti desktop. Controllare login da browser pulito, ruolo, refresh e logout. Il ritorno da /guestList alla home resta da diagnosticare.
+
+### Test su telefono ancora aperto
+
+Il telefono sulla stessa rete non ha caricato http://192.168.1.81:3000/. IP osservato, da ricontrollare. Non è stato registrato un codice di errore.
+
+1. Sul PC confrontare la risposta su loopback con quella sull’IPv4 LAN corrente. Verificare porta, processo e interfaccia di ascolto.
+2. Se risponde solo il loopback, controllare la modalità Mobile. Se entrambi rispondono, verificare profilo privato, regole TCP 3000 e isolamento Wi-Fi.
+3. Sul telefono aprire prima la home, poi un invito sintetico. Se manca solo il contenuto dinamico verificare chiamate API e riferimenti a localhost.
+4. Registrare dispositivo, browser, URL senza token, esito ed eventuale errore. Un test dal PC non conferma quello sul telefono.
+
+## Fase B · Invitati e navigazione
+
+Foglio in preparazione. Verificare la mappatura delle cinque colonne su dati demo. Provare due persone dello stesso gruppo con link indipendenti. Copiare il link dopo riavvio, controllare il saluto e completare un RSVP senza modificare l’altro. Verificare che il menu conservi il contesto.
+
+## Fase C · Grafica e contenuti
+
+Valutare il primo schermo su telefono reale. Rifinire programma, location, illustrazioni e FAQ. Seguiranno anteprima HTTPS, collaudo e pubblicazione. Hosting e dominio restano da scegliere.

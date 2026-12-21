@@ -28,7 +28,7 @@ const LoginForm = () => {
 
   return (
     <>
-      <Container size={420} pos="relative">
+      <Container size={420} pos="relative" pt="lg">
         <Title
           style={{
             fontFamily: "var(--font-interface)",

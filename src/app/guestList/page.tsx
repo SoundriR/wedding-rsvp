@@ -1,4 +1,3 @@
-import { Button, Container } from "@mantine/core";
 import { redirect } from "next/navigation";
 import { getAdminClient } from "@spiel-wedding/database/adminSession";
 import { createClient } from "@spiel-wedding/database/server";
@@ -14,10 +13,5 @@ async function logout() {
 
 export default async function GuestList() {
   if (!(await getAdminClient())) redirect("/admin");
-  return (
-    <Container fluid px={{ base: "sm", sm: "lg" }} py="lg" style={{ minWidth: 0 }}>
-      <form action={logout}><Button type="submit" variant="subtle">Esci</Button></form>
-      <GuestManagement />
-    </Container>
-  );
+  return <GuestManagement logout={logout} publicOrigin={process.env.APP_ORIGIN} />;
 }
