@@ -1,4 +1,10 @@
+Per il collaudo HTTPS segui la [guida al rilascio](RELEASE.md). Lascia APP_ORIGIN vuota in locale.
+
 # Roberto e Sara · Sviluppo locale
+
+## Evitare conflitti tra sviluppo e build
+
+Next.js usa la stessa cartella `.next` per sviluppo e produzione. Arresta il server di sviluppo prima di eseguire `yarn build`. A build terminata, se compaiono errori di chunk mancanti, verifica di essere nella radice di wedding-rsvp e rimuovi solo `.next` a server fermo. Riavvia con `yarn dev`, attendi Ready e ricarica la pagina senza cache. Controlla che il browser carichi CSS e JavaScript e che la dashboard completi il caricamento dopo il login.
 
 ## Doppio clic sul Desktop
 
@@ -35,11 +41,11 @@ powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\scripts\Protect-Weddin
 Le regole bloccano in ingresso TCP 54321, 54322, 54323, 54327 e 55324 per tutti i profili e consentono Node TCP 3000 solo sul profilo Privato dalla sottorete locale. Il blocco riguarda le porte indicate anche se usate da altri programmi. Non disattivare il firewall. Se la connessione è pubblica, verifica prima che sia davvero la rete di casa, poi seleziona Impostazioni → Rete e Internet → Ethernet o Wi-Fi → Proprietà → Privata. Non farlo su reti condivise.
 
 1. Collega il telefono alla stessa LAN, senza isolamento ospiti. Fai doppio clic su **Test mobile**. Il launcher sceglie la scheda fisica privata con priorità di routing più alta.
-2. Scansiona il QR nella finestra o digita l'URL mostrato. La porta resta 3000. Il relay accetta solo pagine e API invitati, senza cookie admin. Scade dopo due ore. Chiudilo con **Avvia sito** prima di cambiare rete.
+2. Scansiona il QR nella finestra o digita l'URL mostrato. La porta resta 3000. Per il login aggiungi /admin all’URL mostrato. Ogni host e browser richiede un accesso separato. La dashboard è /guestList con L maiuscola. Scade dopo due ore. Chiudilo con **Avvia sito** prima di cambiare rete.
 3. Per un invito sintetico, copia il link dalla dashboard sul PC ed esegui nella cartella del progetto
    `powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\scripts\Show-WeddingQR.ps1`.
    Scansiona il QR e svuota gli appunti. La generazione usa qrcode-terminal incluso in alcune installazioni npm. In alternativa sostituisci solo 127.0.0.1 con l'IPv4 mostrato. Non condividere QR o URL e non usare servizi esterni.
-4. Controlla saluto, eventi e modulo. HTTP non cifra i dati, i cookie Secure possono essere esclusi e la Clipboard API può non funzionare. Per l'admin resta sul PC. Il relay non inoltra il live reload di Next, aggiorna manualmente.
+4. Controlla saluto, eventi e modulo. HTTP non cifra i dati, i cookie Secure possono essere esclusi e la Clipboard API può non funzionare. Usa solo credenziali locali di prova sulla rete privata. Se necessario seleziona e copia il link manualmente. Il relay non inoltra il live reload di Next, aggiorna manualmente.
 
 ## Se qualcosa non parte
 

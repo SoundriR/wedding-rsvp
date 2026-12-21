@@ -40,7 +40,7 @@ const RsvpTokenControl = ({ groupId, status, onRefresh }: Props) => {
       });
       const result = await response.json();
       if (!response.ok || typeof result.token !== "string") throw new Error(result.error ?? "Generazione non riuscita.");
-      setLink(`${window.location.origin}/invite/${result.token}`);
+      setLink(`${(process.env.CANONICAL_ORIGIN || window.location.origin)}/invite/${result.token}`);
       await onRefresh();
       showNotification({ color: "teal", message: "Nuovo link RSVP generato; il link precedente è stato revocato." });
     } catch (error) {

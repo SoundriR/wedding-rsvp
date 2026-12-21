@@ -29,6 +29,8 @@ At `/admin`, use Supabase Auth email/password, a trusted admin role, server chec
 - RSVP form and feedback states.
 - Admin dashboard and guest-management views.
 
+**Phase 9 UI boundary.** Keep the existing protected route and data flow. Use local React state for search, filters, selected guest and the current Mantine panel. Reuse existing selectors and derive display data from the same authorized source. Keep counts independent of the visible subset. Never present a paginated subset as a global total. Share forms and handlers across breakpoints. Keep navigation changes local to administration. No schema, permission, API, routing or dependency changes. No token persistence in browser storage. Report unavailable data separately.
+
 ### Application layer
 - Token resolution.
 - Invitee-specific greeting and invitation context.
@@ -45,10 +47,10 @@ This is a logical view, not a prescription to create new folders or abstractions
 
 ## 3. Route conventions
 
-Phase 4B target routes:
+Confirmed route conventions at the last project checkpoint:
 - `/invite/[token]` — canonical personalized invitation route.
 - `/rsvp/[token]` — redirects to canonical route.
-- `/invite` — redirect to / without a code form.
+- `/invite` — fallback route.
 
 Inspect `src/app` and route handlers before changing route behaviour. Preserve compatibility redirects unless there is a specific reason to remove them.
 
@@ -61,7 +63,7 @@ Use this configuration for reusable event copy/details where appropriate. Avoid 
 
 The event date and RSVP deadline are:
 - Wedding: `2027-06-02`
-- First reply through 2027-04-30, edits through 2027-05-02 (Europe/Rome)
+- RSVP deadline: `2027-04-30`
 
 Other details must be verified in the current configuration; do not infer venue or schedule values from planning discussions.
 
@@ -72,7 +74,7 @@ The product requires the following concepts:
 - **Group/household:** optional association between invitees (e.g. family).
 - **Invitation token:** unique private identifier used to resolve the invitee.
 - **RSVP response:** attendance response associated with the relevant invitee.
-- **Delegate:** explicit, optional and unique per group. No plus-ones.
+- **Group representative:** optional delegation within a group, subject to existing server checks.
 - **Dietary information:** food requirements or notes.
 
 The exact table names, foreign keys, cardinalities, token storage strategy and RLS policies are **not specified in this reference**. They must be read from the current Supabase migrations and code. Do not create a second model based only on this conceptual list.
@@ -151,8 +153,3 @@ Before production:
 - Verify admin authentication and RLS in production.
 - Test real invitation links and RSVP submission end-to-end.
 - Ensure no local fixture/test data is exposed.
-
-## 4B · Persistence and permissions
-
-Retain encrypted link recovery, RLS and the existing schema where possible. One active wedding event, unique guest/event response. Programme items are presentation data. Preserve historical rows. Surface ambiguous conversions for review. Avoid duplicate counts.
-Resolve the actor from the token. Check current role, group and every target server-side in the transaction. Protect direct RPC access. Return only necessary fields. Reject stale or unauthorized writes atomically. Never expose another token. Enforce first submission before 2027-05-01 00:00 and edits before 2027-05-03 00:00, Europe/Rome, per persisted response.

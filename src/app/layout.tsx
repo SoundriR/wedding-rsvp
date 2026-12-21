@@ -14,7 +14,6 @@ import { Navbar } from "@spiel-wedding/components/navbar";
 import { Metadata } from "next";
 import localFont from "next/font/local";
 import { Providers } from "./Providers";
-import SiteAnalytics from "./SiteAnalytics";
 import "./globals.css";
 import { weddingContent } from "@spiel-wedding/config/wedding-content";
 
@@ -37,9 +36,10 @@ const interfaceFont = localFont({
 const preview = process.env.VERCEL_ENV === "preview";
 
 export const metadata: Metadata = {
-  metadataBase: preview && process.env.VERCEL_URL ? new URL("https://" + process.env.VERCEL_URL) : undefined,
+  metadataBase: process.env.APP_ORIGIN ? new URL(process.env.APP_ORIGIN) : undefined,
   title: `${weddingContent.couple.fullName} | ${weddingContent.date.label}`,
   description: `Con gioia vi invitiamo al matrimonio di ${weddingContent.couple.fullName}, il ${weddingContent.date.label}.`,
+  openGraph: { title: weddingContent.couple.fullName, description: "Il nostro matrimonio", images: ["/assets/tenuta-la-quassa.png"] },
   creator: weddingContent.couple.fullName,
   keywords: [weddingContent.couple.fullName, "Matrimonio", weddingContent.date.label],
   robots: {
@@ -60,10 +60,8 @@ export const metadata: Metadata = {
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="it" className={`${editorial.variable} ${interfaceFont.variable}`}>
-      <head>
-        <ColorSchemeScript />
-      </head>
       <body>
+        <ColorSchemeScript />
         <Providers>
           <AppShell header={{ height: "var(--wedding-header-height)" }}>
             <AppShellHeader>
@@ -75,7 +73,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
             </AppShellFooter>
           </AppShell>
         </Providers>
-        {!preview && <SiteAnalytics />}
+
       </body>
     </html>
   );

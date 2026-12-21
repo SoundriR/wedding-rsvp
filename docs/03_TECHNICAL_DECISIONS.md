@@ -1,7 +1,7 @@
 # Technical decisions and constraints
 ## 18 December 2026 · Approved scope and current status
 
-Approved architecture decisions are recorded in the table below. Phase 4A completed. Decisions 016–020 target phase 4B and maps.
+Approved architecture decisions are recorded in the table below. Phase 4A implementation evidence is pending.
 
 ## Decision register
 
@@ -24,16 +24,11 @@ This document separates established decisions from matters that remain open.
 | ADR-011 | Use Supabase Auth at `/admin` | Knowing a URL grants no admin rights. Avoid permanent admin links. |
 | ADR-012 | Fix port 3000 and automate Windows startup | Preserve bookmarks and prevent duplicate servers. |
 | ADR-013 | Share the homepage across public and personal routes | Preserve guest context during all section navigation. |
-| ADR-014 | Generate one reusable URL per person | Group membership alone never grants access to other responses. |
+| ADR-014 | Generate one reusable URL per person | Group membership never grants access to other responses. |
 | ADR-015 | Test phones on private LAN before online preview | Confirm actual mobile layout before adjusting spacing. |
-
-## Addendum · 18 December 2026
-
-- ADR-016. One wedding response per named guest. No additional companions. Preserve legacy event data.
-- ADR-017. Optional explicit delegate per group, independent personal links. Check current scope on every request.
-- ADR-018. Five-column CSV with explicit greeting and delegate flag. No name-based guessing.
-- ADR-019. One-page personalized invitation. Remove manual code entry. Public home excludes RSVP. First response by 30 April, edits through 2 May 2027.
-- ADR-020. Countdown to 16:00 Europe/Rome. Keep approved watercolor and separate geographic overview.
+| ADR-016 | Use one mobile-first guest list with contextual panels | Search, review and dietary views share filters, components and existing data. |
+| ADR-017 | Keep link copying independent from link rotation and delivery | A copy action leaves the token unchanged and cannot establish delivery. |
+| ADR-018 | Use an optional group representative | Only explicit delegation permits replies for other people in the same group. |
 
 ## 2. Visual decisions
 
@@ -67,8 +62,13 @@ The following are not confirmed by the available project record:
 - Production Supabase plan/project.
 - Domain name and DNS configuration.
 - Transactional email provider or whether invitations will be sent manually.
-- Exact admin capabilities beyond viewing invitees, links and RSVP progress.
+- Final venue, event schedule and public-facing copy.
+- Final importer file format and column mapping and bulk-import workflow.
+- Use the existing review flag from RSVP history. Missing links and blank groups do not set it. Keep the existing CSV Link column empty to prevent disclosure of personal URLs.
+- Optional delivery tracking remains deferred beyond Phase 9.
+- Whether RSVP edits are allowed after submission and cutoff enforcement.
 - Backup/export and retention policy.
+- Whether a custom admin role model is needed beyond the existing authentication approach.
 
 Resolve each only when needed, after inspecting the current implementation and constraints.
 

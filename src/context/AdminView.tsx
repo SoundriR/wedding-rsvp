@@ -1,8 +1,6 @@
 "use client";
 
-import { createClient } from "@spiel-wedding/database/client";
 import { AdminContextType } from "@spiel-wedding/types/AdminContextType";
-import { User } from "@supabase/supabase-js";
 import { createContext, useEffect, useState } from "react";
 
 export const AdminViewContext = createContext<AdminContextType | undefined>(undefined);
@@ -12,8 +10,7 @@ interface Props {
 }
 
 const AdminViewProvider = ({ children }: Props): JSX.Element => {
-  const [supabase, setSupabase] = useState<ReturnType<typeof createClient>>();
-  const [user, setUser] = useState<User>();
+  const [isAdmin, setAdmin] = useState(false);
   const [isAdminViewEnabled, setIsAdminViewEnabled] = useState(false);
   const [lastViewedPhoto, setLastViewedPhoto] = useState<string>();
 
@@ -22,35 +19,20 @@ const AdminViewProvider = ({ children }: Props): JSX.Element => {
   };
 
   useEffect(() => {
-    try {
-      setSupabase(createClient());
-    } catch {
-      // Public pages should still render when local Supabase credentials have not been configured.
-    }
+    const controller = new AbortController();
+    fetch("/api/admin/session", { cache: "no-store", signal: controller.signal })
+      .then(response => response.json())
+      .then(data => setAdmin(data.admin === true))
+      .catch(() => setAdmin(false));
+    return () => controller.abort();
   }, []);
-
-  useEffect(() => {
-    if (!supabase) return;
-    const { data } = supabase.auth.onAuthStateChange((event, session) => {
-      if (event === "SIGNED_OUT") {
-        setUser(undefined);
-      } else if (session) {
-        setUser(session.user.app_metadata?.role === "admin" ? session.user : undefined);
-      }
-    });
-
-    return () => {
-      data.subscription.unsubscribe();
-    };
-  }, [supabase]);
 
   return (
     <AdminViewContext.Provider
       value={{
         isAdminViewEnabled,
-        user,
+        isAdmin,
         lastViewedPhoto,
-        setUser,
         toggleIsAdminViewEnabled,
         setLastViewedPhoto,
       }}

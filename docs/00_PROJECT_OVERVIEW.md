@@ -1,14 +1,18 @@
 # Roberto & Sara — Wedding Website
-## 18 December 2026 · Approved scope and current status
+## 21 dicembre 2026 · Direzione della dashboard
 
-4A completed locally at 3c0481d. Roberto confirmed admin access and physical phone viewing. Phase 4B is approved for implementation. See 05 for evidence and pending tests. One event, individual links, optional explicit group delegate, named invitees only. Wedding at Tenuta La Quassa, Ispra, 2 June 2027 at 16:00 Europe/Rome.
+La pagina Invitati è la rubrica privata di Roberto e Sara. Le priorità sono trovare un invitato, copiare il link personale e controllare le risposte dal telefono. La dashboard della fase 9 è implementata in locale. Collaudo parziale in 05. Il PDF Invitati-mobile.pdf illustra tre schermate con dati dimostrativi. Requisiti in 01 §6, vincoli in 02 e 03, stile in 04 e collaudo in 05.
+
+## 18 December 2026 · Historical checkpoint
+
+Phase 4A is running on the Windows development machine. Await the local Codex report before marking startup, admin or LAN access complete. The last report before 4A listed branch `codex/working`, commit `858a8b3`, 12 pending files, five migrations, 29/29 API tests and 31/42 overall. The cause of the eleven failures remains unverified. Earlier figures below belong to the previous checkpoint.
 
 ## Project overview and source-of-truth index
 
-**Document status:** updated reference
-**Last consolidated:** 18 December 2026
-**Wedding date:** 2 June 2027
-**First response:** 30 April 2027 inclusive. **Edits:** 2 May 2027 inclusive.
+**Document status:** updated reference\
+**Last consolidated:** 18 December 2026\
+**Wedding date:** 2 June 2027\
+**RSVP deadline:** 30 April 2027
 
 ## 1. Purpose
 
@@ -50,12 +54,12 @@ Do not propose a framework/database migration or add dependencies unless reposit
 - Generate an individual unique token and personalized link for each invitee.
 - Resolve the token to the corresponding invitee record.
 - Display a personalized greeting (for example, “Caro [Nome]”).
-- Collect individual RSVP answers and dietary requirements.
+- Collect individual RSVP answers, optional group representative information and dietary requirements.
 - Allow the administrator to inspect invitees, their links and RSVP status.
 
 ### Administration
 - Protected admin area for managing the guest list and monitoring confirmations.
-- Show each invitee's personalized URL.
+- Provide a direct copy action per invitee and open the invitation from its detail view.
 - Support the operational workflow of preparing and distributing invitations.
 
 ## 5. Historical context through 9 December
@@ -72,7 +76,7 @@ Do not propose a framework/database migration or add dependencies unless reposit
 - `.env.local` is gitignored.
 - Canonical invite route: `/invite/[token]`.
 - `/rsvp/[token]` redirects to the canonical invite route.
-- `/invite` previously accepted codes and now targets a redirect to /.
+- `/invite` is the fallback route.
 - No public guest-name search is intended.
 - Central wedding content configuration: `src/config/wedding-content.ts`.
 - Local fixture scripts exist.

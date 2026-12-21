@@ -23,7 +23,7 @@ export const updateEvent = async (event: Event): Promise<Event | undefined> => {
     .eq("event_id", event.event_id)
     .select();
 
-  console.error(error);
+  console.error("Operazione non riuscita.");
   return data?.[0];
 };
 
@@ -40,7 +40,7 @@ export const bulkUpsertEventResponse = async (
     .upsert(eventResponses)
     .select();
 
-  console.error(error);
+  console.error("Operazione non riuscita.");
 
   return data;
 };

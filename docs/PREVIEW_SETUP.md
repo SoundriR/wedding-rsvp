@@ -1,6 +1,8 @@
 # Anteprima HTTPS riservata · Roberto & Sara
 
-## Stato al checkpoint 4C.2
+Vedi [rilascio fase 10](RELEASE.md) per configurazione e stato correnti.
+
+## Stato storico al checkpoint 4C.2
 
 **Pubblicazione sospesa.** Il lockfile e i pacchetti installati confermano Next 14.2.0 e React/React DOM 18.2.0. La [policy Next](https://nextjs.org/support-policy) classifica 14 fuori supporto. Nessun deploy di questa revisione, neppure protetto. Node 24.21.0, Yarn Classic 1.22.22, TypeScript 5.1.3, Supabase CLI 3.5.0. Su [Vercel](https://vercel.com/docs/functions/runtimes/node-js/node-js-versions) selezionare Node 24.x esplicitamente.
 
@@ -79,9 +81,9 @@ Configurare progetto separato con preset Next.js, radice repository, installazio
 | PASS | facoltativa, server | password SMTP template, omettere in Preview |
 | EMAIL_RECIPIENTS | facoltativa, server | indirizzi template, omettere in Preview |
 | VERCEL_ENV | automatica, server/build | deve valere preview |
-| VERCEL_URL | automatica, server/build | host del deploy senza protocollo, base metadati HTTPS |
+| APP_ORIGIN | richiesta | origine HTTPS esatta e stabile della Preview |
 
-In sviluppo le tre variabili Supabase provengono esclusivamente dallo stack locale. La service_role protegge anche l’archivio cifrato dei link. La rotazione richiede un piano di rigenerazione. Non assegnare segreti a variabili pubbliche. Ricompilare dopo modifiche. SITE_URL compare solo nella configurazione next-sitemap inattiva, da rivedere prima di attivarla.
+In sviluppo le tre variabili Supabase provengono esclusivamente dallo stack locale. La service_role protegge anche l’archivio cifrato dei link. La rotazione richiede un piano di rigenerazione. Non assegnare segreti a variabili pubbliche. Ricompilare dopo modifiche. Anche la sitemap inattiva usa APP_ORIGIN.
 
 Solo dopo aggiornamento, test e autorizzazione al deploy di prova, da worktree pulito con CLI Vercel autenticata e progetto già protetto
 
@@ -97,7 +99,7 @@ Controllare team e progetto nella selezione. Non usare --prod. La CLI deve caric
 ## 4. Accettazione e ritiro
 
 - In una finestra anonima senza autorizzazione verificare il blocco prima dell’app. Dopo accesso aprire /admin, testare login, logout, rifiuto non admin e scadenza della sessione a otto ore.
-- Generare link solo dall’alias HTTPS scelto. La UI usa location.origin, le API confrontano Origin, host e protocollo. Verificare che dominio e schema corrispondano, senza loopback o IP privati. Non usare un URL canonico contenente il percorso personale.
+- Generare link solo dall’alias HTTPS scelto. La UI usa APP_ORIGIN in fase di build e location.origin in locale, le API confrontano Origin, host e protocollo. Verificare che dominio e schema corrispondano, senza loopback o IP privati. Non usare un URL canonico contenente il percorso personale.
 - Provare invito individuale, delega parziale, note private, conflitto fra schede, conferma, refresh, annullamento e modifica. Provare touch, tastiera e zoom su telefoni fisici. Controllare no-store, no-referrer, noindex, metadati generici, link revocato e assenza di segreti nei chunk.
 - I percorsi di invito e API contengono token. La mascheratura scripts/private-logs.cjs riguarda solo dev. Prima di dati veri verificare log Vercel, proxy, trace, errori, analytics e retention con token sintetici. Se i path sono conservati in chiaro bloccare l’uso reale finché non siano rimossi o sostituiti da uno scambio sicuro. La protezione della Preview non sostituisce RLS.
 - Per ritirare l’anteprima disabilitare accessi e alias, revocare link e sessioni di prova, ritirare il deployment o ripristinare solo una build supportata già verificata. Non ripristinare il DB di sviluppo. Per problemi di schema fermarsi e preparare una migrazione correttiva verificata.

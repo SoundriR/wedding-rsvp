@@ -12,6 +12,9 @@ const getServiceClient = () => {
     throw new Error("RSVP server configuration is incomplete");
   }
   return createSupabaseClient<Database>(url, serviceRoleKey, {
+    global: {
+      fetch: (input, init) => fetch(input, { ...init, cache: "no-store", signal: AbortSignal.timeout(8000) }),
+    },
     auth: { autoRefreshToken: false, persistSession: false },
   });
 };
@@ -84,13 +87,14 @@ export const readRsvpGroup = async (token: string) => {
 
 export const readRsvpGuest = async (token: string) => {
   const { data, error } = await getServiceClient().rpc("get_rsvp_guest", { p_token: token });
-  if (error) return null;
+  if (error) throw new Error("RSVP unavailable");
   return data as Json;
 };
 
 export const submitGuestRsvp = async (token: string, payload: Json) => {
   const { data, error } = await getServiceClient().rpc("submit_guest_rsvp", { p_token: token, p_payload: payload });
-  if (error) throw new Error("Unable to save individual RSVP");
+  if (error?.code === "P0001") throw new Error("RSVP conflict");
+  if (error) throw new Error("RSVP unavailable");
   return data;
 };
 

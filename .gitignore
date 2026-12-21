@@ -38,3 +38,14 @@ next-env.d.ts
 
 /supabase/.temp/
 /supabase/.branches/
+
+.env*
+!.env.example
+*.csv
+*.xlsx
+*.dump
+*.backup
+*.bak
+/exports/
+/backups/
+/guest-lists/

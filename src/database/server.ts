@@ -1,3 +1,4 @@
+import { requiresHttps } from "../util/requestOrigin";
 import { createServerClient } from "@supabase/ssr";
 import { cookies } from "next/headers";
 
@@ -8,6 +9,7 @@ export function createClient() {
     process.env.NEXT_PUBLIC_SUPABASE_URL!,
     process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!,
     {
+      cookieOptions: { httpOnly: true, sameSite: "lax", path: "/", secure: requiresHttps() },
       cookies: {
         getAll() {
           return cookieStore.getAll();

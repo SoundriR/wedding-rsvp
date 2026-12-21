@@ -1,7 +1,8 @@
 {
+  "git": { "deploymentEnabled": { "codex/working": false } },
   "headers": [
     {
-      "source": "/(invite|rsvp|api/rsvp|guestList|api/admin)(/.*)?",
+      "source": "/(admin|login|invite|rsvp|api/rsvp|guestList|api/admin)(/.*)?",
       "headers": [
         { "key": "Referrer-Policy", "value": "no-referrer" },
         { "key": "X-Robots-Tag", "value": "noindex, nofollow, noarchive" },

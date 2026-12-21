@@ -1,0 +1,45 @@
+name: Database monitor
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '17 5,13,21 * * *'
+
+permissions: {}
+jobs:
+  probe:
+    if: github.ref == format('refs/heads/{0}', github.event.repository.default_branch) && vars.DB_MONITOR_ENABLED == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - name: Check PostgreSQL
+        shell: python
+        env:
+          API: ${{ vars.DB_MONITOR_URL }}
+          KEY: ${{ secrets.DB_MONITOR_PUBLISHABLE_KEY }}
+        run: |
+          import http.client
+          import os
+          import re
+          import time
+
+          target = re.fullmatch(r"https://([a-z0-9]{20}\.supabase\.co)", os.getenv("API", ""))
+          key = os.getenv("KEY", "")
+          if not target or not re.fullmatch(r"sb_publishable_[A-Za-z0-9_-]+", key):
+              raise SystemExit("Invalid monitor configuration")
+
+          for attempt in range(2):
+              connection = http.client.HTTPSConnection(target[1], timeout=8)
+              try:
+                  connection.request("GET", "/rest/v1/rpc/db_monitor", headers={"apikey": key})
+                  response = connection.getresponse()
+                  if response.status == 200 and response.read(64).strip() == b"1":
+                      break
+                  if response.status not in (408, 429, 500, 502, 503, 504):
+                      raise SystemExit("Database check failed")
+              except (OSError, http.client.HTTPException):
+                  pass
+              finally:
+                  connection.close()
+              if attempt:
+                  raise SystemExit("Database unavailable")
+              time.sleep(3)

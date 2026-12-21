@@ -30,13 +30,21 @@ if (token && /^[A-Za-z0-9_-]{32,128}$/.test(token)) {
   document.getElementById("submit").disabled = false;
   document.getElementById("status").textContent = "Conferma per accedere alla gestione degli invitati.";
 }
+document.querySelector("form").onsubmit = async event => {
+  event.preventDefault();
+  try {
+    const response = await fetch("/admin/access", {
+      method: "POST", redirect: "manual", body: new URLSearchParams(new FormData(event.target))
+    });
+    if (response.type === "opaqueredirect") return location.replace("/");
+  } catch {}
+  document.getElementById("status").textContent = "Accesso non disponibile. Riprova.";
+};
 </script></body></html>`, {
     headers: {
       ...privateHeaders,
-      // Same-origin form POSTs need an Origin header. URL fragments are never referrers.
-      "Referrer-Policy": "same-origin",
       "Content-Type": "text/html; charset=utf-8",
-      "Content-Security-Policy": `default-src 'none'; script-src 'nonce-${nonce}'; frame-ancestors 'none'; form-action 'self'; base-uri 'none'`,
+      "Content-Security-Policy": `default-src 'none'; connect-src 'self'; script-src 'nonce-${nonce}'; frame-ancestors 'none'; form-action 'self'; base-uri 'none'`,
     },
   });
 }

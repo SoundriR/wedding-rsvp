@@ -18,7 +18,7 @@ export const updateFAQ = async (
     .eq("faq_id", faq.faq_id)
     .select();
 
-  console.log(error);
+  console.error("Operazione non riuscita.");
 
   return data?.[0];
 };
@@ -29,7 +29,7 @@ export const updateFAQs = async (
   const supabase = createClient();
   const { data, error } = await supabase.from("faq").upsert(faqs).select();
 
-  console.log(error);
+  console.error("Operazione non riuscita.");
 
   return data;
 };
@@ -40,7 +40,7 @@ export const addFAQ = async (
   const supabase = createClient();
   const { data, error } = await supabase.from("faq").insert(faq).select();
 
-  console.log(error);
+  console.error("Operazione non riuscita.");
 
   return data?.[0];
 };
@@ -49,7 +49,7 @@ export const removeFAQ = async (id: string): Promise<FrequentlyAskedQuestion | n
   const supabase = createClient();
   const { data, error } = await supabase.from("faq").delete().eq("faq_id", id).select();
 
-  console.log(error);
+  console.error("Operazione non riuscita.");
 
   return data?.[0];
 };

@@ -2,7 +2,7 @@ import { NextRequest,NextResponse } from "next/server";
 import { consumeRsvpRateLimit,readRsvpGuest,submitGuestRsvp } from "@spiel-wedding/database/rsvpService";
 import { RSVP_TOKEN_PATTERN } from "@spiel-wedding/util/invitation";
 import { getSameOrigin } from "@spiel-wedding/util/requestOrigin";
-const fail=(status:number,error="Invito non valido o non più disponibile.")=>NextResponse.json({error},{status});
+const fail=(status:number,error="Invito non valido o non più disponibile.")=>NextResponse.json({error},{status,headers});
 const headers={"Cache-Control":"no-store","Referrer-Policy":"no-referrer"};
 type Context={params:{token:string}};
 async function guard(req:NextRequest,token:string,action:"read"|"submit"){
@@ -34,5 +34,5 @@ export async function POST(req:NextRequest,{params:{token}}:Context){
  }
  if(!await submitGuestRsvp(token,rows))return fail(404);
  return NextResponse.json({success:true},{headers});
- }catch(e){return e instanceof SyntaxError?bad():fail(409,"Risposta cambiata, termine passato o accesso revocato. Ricarica la pagina prima di riprovare.")}
+ }catch(e){return e instanceof SyntaxError?bad():e instanceof Error && e.message==="RSVP conflict"?fail(409,"Risposta cambiata, termine passato o accesso revocato. Ricarica la pagina prima di riprovare."):fail(503,"Servizio non disponibile. Ricarica per verificare la risposta e riprova.")}
 }

@@ -19,8 +19,13 @@ it.each(["bad","b".repeat(64),"c".repeat(64)])("rejects malformed or unavailable
 it("enforces persistent rate limits",async()=>{service.consumeRsvpRateLimit.mockResolvedValue(false);expect((await call()).status).toBe(429)});
 it("rejects foreign origins",async()=>{expect((await call([row],token,"https://other.invalid")).status).toBe(403)});
 it("sends only selected rows to the scoped RPC",async()=>{expect((await call([row])).status).toBe(200);expect(service.submitGuestRsvp).toHaveBeenCalledWith(token,[row])});
-it("reports stale, unauthorized or closed writes",async()=>{service.submitGuestRsvp.mockRejectedValue(Error());expect((await call([row])).status).toBe(409)});
+it("reports stale, unauthorized or closed writes",async()=>{service.submitGuestRsvp.mockRejectedValue(Error("RSVP conflict"));expect((await call([row])).status).toBe(409)});
 it("rejects revoked token at save",async()=>{service.submitGuestRsvp.mockResolvedValue(false);expect((await call([row])).status).toBe(404)});
 it.each(["{",{},[],[row,row],[{...row,status:"No Response"}],[{...row,note:"x".repeat(2001)}],[{...row,eventId:row.id}],[{...row,delegate:true}],[{...row,revision:-1}],Array(101).fill(row)].map(value=>({value})))("rejects invalid batches",async({value})=>{
  expect((await call(value)).status).toBe(400);expect(service.submitGuestRsvp).not.toHaveBeenCalled();
+});
+
+it("reports database outages", async () => {
+  service.submitGuestRsvp.mockRejectedValue(new Error());
+  expect((await call([row])).status).toBe(503);
 });

@@ -6,11 +6,11 @@ import { IconEye, IconEyeOff } from "@tabler/icons-react";
 import classes from "./common.module.css";
 
 const AdminViewToggle = (): JSX.Element => {
-  const { isAdminViewEnabled, user, toggleIsAdminViewEnabled } = useAdminView();
+  const { isAdminViewEnabled, isAdmin, toggleIsAdminViewEnabled } = useAdminView();
 
   const icon = isAdminViewEnabled ? <IconEye /> : <IconEyeOff />;
 
-  if (!user) {
+  if (!isAdmin) {
     return <></>;
   }
 

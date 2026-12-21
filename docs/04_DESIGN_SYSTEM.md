@@ -3,11 +3,11 @@
 
 Review the portrait phone layout first at 360×800, 390×844, 393×852 and 430×932. Check tablet and desktop afterwards. Record viewport and zoom before changing whitespace or illustration placement. Confirm on physical phones, including browser bars and keyboard.
 
-On a valid invitation show “Caro Marco,” or the corresponding greeting immediately without scrolling. Keep flowers clear of long names. Logo, menu, footer and back-to-top stay in the invitation. “Scopri la giornata” goes to the programme. Only the personal invitation includes the inline RSVP section and menu anchor. Test reload and back navigation.
+On a valid invitation show “Caro Marco,” or the corresponding greeting immediately without scrolling. Keep flowers clear of long names. Logo, menu, footer and back-to-top stay in the invitation. “Scopri la giornata” goes to the programme. The RSVP section offers “Conferma la partecipazione” for a valid invitation and “Apri il tuo invito” for public visitors. Test reload and back navigation.
 
 ## Editorial Wedding — Elegant & Natural
 
-**Product:** Roberto & Sara — digital wedding invitation
+**Product:** Roberto & Sara — digital wedding invitation\
 **Visual priority:** premium editorial experience, natural warmth and mobile usability.
 
 ## 1. Art direction
@@ -82,7 +82,7 @@ Use the spacing, radius, shadow and breakpoint tokens already present in the rep
 - Strong typographic hero and clear couple/date identity.
 - Navigation should remain simple and understandable.
 - Information sections should feel like a coherent editorial page.
-- Keep RSVP controls out of the public page and hero.
+- RSVP call-to-action must be visually clear without overpowering the design.
 
 ### Personalized invitation
 - Personalized greeting should be prominent and natural.
@@ -90,11 +90,15 @@ Use the spacing, radius, shadow and breakpoint tokens already present in the rep
 - Form should feel integrated into the invitation, not like a generic form embed.
 - Validation and confirmation states must use the same visual language.
 
-### Administration
-- Prioritize legibility and operational speed.
-- Use the same typography, palette and restrained surfaces.
-- Avoid default-looking dashboard templates.
-- Guest table/list must remain usable on mobile; use an appropriate responsive presentation rather than shrinking a dense desktop table indefinitely.
+### Administration · Phase 9
+
+Use the three screens in Invitati-mobile.pdf as a visual reference. The footer showing demo page numbers belongs to the mockup only.
+
+1. **Invitati.** Compact Roberto & Sara brand and menu. Title and + Aggiungi on one line when space permits. One pale sage strip with three equal count buttons. Independent review shortcut, search and Filtri, result count and continuous guest list. Limit sticky content to the search row when it does not obscure focus.
+2. **Guest detail.** Full-screen mobile panel with a clear way back. Use a side panel on wide screens. Show response once, invitation preview, group, representative status and notes. Keep editing visible and destructive actions under Altre azioni.
+3. **Da verificare.** Reuse the list with a visible active filter, reason where known, Verifica action and clear return. Reuse this pattern for Esigenze alimentari.
+
+Use Warm Ivory with Champagne dividers and Deep Olive actions. Set headings and counts in Cormorant Garamond, operational text in DM Sans. Aim for 16–20 px mobile gutters, 16 px guest names, flexible 76–84 px rows and 44 × 44 px minimum targets. At 390 × 820 aim for five short entries at default zoom. Allow rows to grow for long names and large type. Keep a separate accessible copy button beside the detail trigger. Provide textual status, visible selection, focus restoration and announced copy feedback. Avoid full URLs, repetitive cards and form fields above the list. Keep the same hierarchy on desktop.
 
 ## 6. Responsive and accessibility rules
 
@@ -120,19 +124,3 @@ Before accepting a visual change:
 ## 8. Design-system implementation source
 
 The CSS Modules and global styles in the repository are the implementation source of truth. This document records intended direction and known palette/typography choices. When tokens change in code, update this document to match.
-
-## 4B–4C · Sequenza mobile
-
-1. Saluto corsivo “Caro Marco,” prima di “CON GIOIA TI INVITIAMO AL NOSTRO MATRIMONIO”. Versione pubblica senza saluto e con VI. Roberto & Sara, 2 giugno 2027, “Scopri la giornata ↓”. Conservare i fiori.
-2. “Il nostro giorno speciale”, testo attuale, nessuna data numerica ripetuta. “Al nostro sì mancano…” fino al 2 giugno 2027 ore 16:00 italiane.
-3. Tenuta La Quassa, Via Cadorna 327, 21027 Ispra (VA). Mappa geografica illustrata separata da quella interna, indicazioni verso Google Maps.
-4. “La giornata” con acquerello originale assets/tenuta-la-quassa.png. Nessun ritaglio. Indicatori accessibili sincronizzati con elenco e dettaglio. Illustrazione indicativa, posizioni da verificare.
-5. Se invitato, “La tua presenza è il regalo più bello” su fondo oliva, modulo inline. FAQ e footer sulla stessa pagina.
-
-| Orario | Momento | Luogo |
-|---|---|---|
-| 16:00–17:00 | Cerimonia | Parco |
-| 17:00–20:00 | Aperitivo e buffet | Grande quercia |
-| 20:00–21:30 | Cena e intrattenimento | Sala principale |
-| 21:30–22:00 | Taglio della torta | Pozzo |
-| 22:00–00:00 | DJ set | Seconda sala |

@@ -1,7 +1,11 @@
+import { trustedHost, requiresHttps } from "./util/requestOrigin";
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 
 export async function middleware(request: NextRequest) {
+  if (requiresHttps() && !trustedHost(request.headers)) {
+    return new NextResponse(null, { status: 403 });
+  }
   let supabaseResponse = NextResponse.next({
     request,
   });
@@ -10,6 +14,7 @@ export async function middleware(request: NextRequest) {
     process.env.NEXT_PUBLIC_SUPABASE_URL!,
     process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!,
     {
+      cookieOptions: { httpOnly: true, sameSite: "lax", path: "/", secure: requiresHttps() },
       cookies: {
         getAll() {
           return request.cookies.getAll();
