@@ -124,3 +124,11 @@ Before accepting a visual change:
 ## 8. Design-system implementation source
 
 The CSS Modules and global styles in the repository are the implementation source of truth. This document records intended direction and known palette/typography choices. When tokens change in code, update this document to match.
+
+## Calendario e riepilogo
+
+Sul fondo oliva, il riepilogo personale mostra lo stato, la nota etichettata su più righe e il comando avorio Aggiungi al calendario. Il pulsante è unico. Su iPhone e iPad apre ICS, su Android Google Calendar. Su desktop e dispositivi non riconosciuti mostra le due opzioni solo dopo il clic. La conferma finale avviene nell’app. In dashboard la vista alimentare sostituisce i contatori con un conteggio pertinente e conserva la posizione dell’elenco. Checkbox referente circolare da 22 px con etichetta alta almeno 44 px.
+
+## Dedica notturna
+
+Tra la tenuta e il programma, una luna lineare introduce il titolo in Cormorant Garamond. Un fondo avorio con una lieve tinta salvia accompagna due paragrafi in DM Sans, data e firma. In assenza di assegnazione non si genera la sezione. La luna nella lista amministrativa ha nome accessibile “Pernottamento in tenuta”.

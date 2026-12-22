@@ -1,16 +1,16 @@
 # Functional requirements
-## 21 December 2026 · Guest list and invitation scope
+## Guest list and invitation scope
 
 Use one row per person. The agreed working sheet has these exact headers.
 
-| Nome | Cognome | Saluto | Gruppo | Referente gruppo |
-|---|---|---|---|---|
-| Marco | Rossi | Caro | Famiglia Rossi | No |
-| Giulia | Bianchi | Cara | Famiglia Rossi | Sì |
+| Nome | Cognome | Saluto | Gruppo | Referente gruppo | Pernottamento |
+|---|---|---|---|---|---|
+| Marco | Rossi | Caro | Famiglia Rossi | No | Sì |
+| Giulia | Bianchi | Cara | Famiglia Rossi | Sì | No |
 
 These are synthetic examples. Compose “Caro Marco,” from Saluto and Nome. Leave Gruppo blank if unused. The optional representative may respond for members of their own group under the existing authorization rules. Membership alone grants no delegation. Verify accepted values against the importer. Never map a legacy companion flag to representative permissions. Validate import mapping before loading real data. Flag ambiguous duplicates for review. Each row has an independent RSVP and a system-generated link available through a copy action beside the guest in the authorized dashboard. Copying after refresh or restart must return the same valid link. Rotation is an explicit action.
 
-Both home routes share the full experience. A valid invitation opens with the guest’s name and leads directly to their RSVP. Public visitors can enter a code via `/invite`. Never show another person’s data for an invalid link.
+Both home routes share the full experience. A valid invitation opens with the guest’s name and leads directly to their RSVP. `/invite` without a token redirects to the public home. Never show another person’s data for an invalid link.
 
 ## Roberto & Sara — Wedding Website
 
@@ -34,7 +34,7 @@ The public site must:
 - Present only confirmed event details; editable content should be centralized where practical.
 
 Wedding date: **2 June 2027**.\
-RSVP deadline: **30 April 2027**.
+First RSVP through **30 April 2027**, edits through **2 May 2027**.
 
 Venue, detailed schedule, accommodation, transport, gift information and final copy must be treated as configurable content and remain subject to confirmation unless present in the current project configuration.
 
@@ -73,7 +73,7 @@ Token requirements:
 
 Canonical route: `/invite/[token]`.\
 Legacy/compatibility route: `/rsvp/[token]` redirects to the canonical route.\
-Fallback route: `/invite`.
+Without a token, `/invite` redirects to `/`.
 
 ## 5. RSVP
 
@@ -89,13 +89,11 @@ Required functional concepts:
 
 Important business rule: a family/group association is not automatically permission to submit one response for every group member. The current model and UI should preserve individual RSVP identity unless an explicit product decision changes this.
 
-Open details to verify in the repository:
-- No additional unnamed companion flow is planned.
-- Whether dietary requirements are free text, predefined options or both.
-- Whether RSVP updates are allowed after initial submission and until what cutoff.
-- Whether the deadline is enforced in the UI only or also in server/database logic.
+Nessun accompagnatore aggiuntivo. Ogni invitato ha una risposta individuale e una nota alimentare facoltativa in testo libero. Il database applica le scadenze Europe/Rome, prima risposta entro il 30 aprile 2027, modifiche fino al 2 maggio 2027 inclusi. Il referente facoltativo può rispondere per il gruppo nei limiti della delega senza leggere note private altrui.
 
 ## 6. Administration
+
+Accesso diretto da `/admin`, assente nel menu pubblico. `/guestList` richiede una sessione amministrativa verificata. Nessun invio massivo. La copia usa gli appunti, il fallback HTTP e infine la selezione manuale. Una risposta da verificare resta sospesa finché non viene risolta esplicitamente.
 
 ### Phase 9 · Mobile guest management requirements
 
@@ -137,3 +135,15 @@ A change is complete when:
 - Relevant tests are added/updated and pass.
 - No unrelated refactor or dependency was introduced.
 - Documentation is updated if behaviour or a technical decision changed.
+
+## Calendario e ingresso ospiti
+
+Dopo la conferma personale è disponibile un evento unico anche a modifiche chiuse. L’accettazione di altri membri non lo abilita. La nota personale ha un’etichetta e compare solo se significativa. La vista alimentare contiene solo presenti attivi con nota, con ricerca e CSV limitati alla selezione.
+
+Il 2 giugno 2027 la cerimonia inizia alle 16, seguono aperitivo alle 17, cena alle 20, torta alle 21:30 e DJ set dalle 22 a mezzanotte. La mappa di Ispra e le indicazioni su home e invito accompagnano gli ospiti all’ingresso di Via Milano. Il calendario mantiene un unico evento fino alle 00:00 del 3 giugno. Per il comportamento del pulsante vedere [04](04_DESIGN_SYSTEM.md).
+
+## Pernottamento personale
+
+La dedica “Una notte con noi” riguarda la notte tra il 2 e il 3 giugno 2027. Compare dopo la tenuta solo per il titolare di un invito valido con assegnazione. Nessuna conferma, camera o variazione al calendario. Il rifiuto della partecipazione non revoca l’assegnazione. La delega non la estende.
+
+In creazione e modifica scegliere Sì o No. La scheda mostra lo stato e la lista segnala le assegnazioni con una luna accessibile. Il filtro si combina con nome, gruppo e risposta. Il totale nel pannello conta tutte le assegnazioni, comprese quelle di persone disattivate. Il filtro non restringe la vista alimentare dedicata.

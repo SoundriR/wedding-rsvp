@@ -2,6 +2,8 @@
 
 ## Stato locale
 
+Il [candidato 9.6](05_ROADMAP_AND_STATUS.md) è in verifica. Nessuna autorizzazione alla pubblicazione. Il blocco dei deploy per codex/working in vercel.json non certifica i trigger sui tag o le integrazioni esterne. Verificare anche la provenienza delle credenziali di sviluppo in vecchi rami locali, isolare gli artefatti Docker e pianificare la rotazione se riutilizzate o esposte.
+
 Pubblicazione bloccata su Next 14.2.0. Seguire il [piano di aggiornamento isolato](PREVIEW_SETUP.md#1-aggiornamento-isolato-prima-di-https) da una revisione che includa le modifiche locali. Usare Node 24, passare da 15 a 16 aggiornato e React 19 compatibile. Riesaminare anche auth-js 2.64.2, Supabase JS 2.43.5 e SSR 0.4.0, in particolare i cookie e le dipendenze transitive. [Supporto Next](https://nextjs.org/support-policy) · [Avviso middleware](https://github.com/vercel/next.js/security/advisories/GHSA-7gfc-8cq8-jh5f) · [Avviso Auth](https://github.com/advisories/GHSA-8r88-6cj9-9fh5)
 
 Yarn Classic con yarn.lock. In PowerShell, con dipendenze installate e Docker locale, eseguire dalla radice. Fermare prima il solo server Next per la build secondo [sviluppo locale](LOCAL_DEVELOPMENT.md). Dopo la migrazione adattare lint e ricontrollare il filtro dei log.
@@ -10,10 +12,13 @@ Yarn Classic con yarn.lock. In PowerShell, con dipendenze installate e Docker lo
 git status -sb
 yarn.cmd tsc --noEmit
 yarn.cmd lint
-yarn.cmd test run src/tests/api src/tests/requestOrigin.test.ts src/tests/Attendance.test.tsx src/tests/GuestManagement.test.tsx
+yarn.cmd test run
+yarn.cmd test run src/tests/calendar.test.ts src/tests/api src/tests/requestOrigin.test.ts src/tests/Attendance.test.tsx src/tests/GuestManagement.test.tsx
 git diff --check
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\scripts\Stop-Wedding.ps1 -KeepSupabase
+if ($LASTEXITCODE) { exit 1 }
 yarn.cmd build
-yarn.cmd dev
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\scripts\Start-Wedding.ps1 -Mode Mobile -NoBrowser
 ```
 
 Il codice controlla la configurazione cloud alla build, applica header privati e crea i link dai token cifrati. Le date SQL coincidono con la regola funzionale. Prima risposta entro 30 aprile 2027, modifiche entro 2 maggio inclusi, Europe/Rome. GET e HEAD possono incrementare il rate limit di lettura. Non salvano presenze.
@@ -43,3 +48,9 @@ Origini senza slash finale. Vercel fornisce VERCEL_ENV. NODE_ENV può essere pro
 Sul branch predefinito dopo la migrazione configurare GitHub Actions con variabile DB_MONITOR_URL uguale all'origine API del progetto e secret DB_MONITOR_PUBLISHABLE_KEY di tipo publishable. Impostare la variabile DB_MONITOR_ENABLED a true soltanto per attivarlo. Usare Run workflow sul ramo predefinito, controllare esito verde e verificare lo skip impostando false. Abilitare notifiche Actions per fallimenti e controllare il destinatario dopo modifiche al cron. [Notifiche GitHub](https://docs.github.com/en/actions/concepts/workflows-and-actions/notifications-for-workflow-runs)
 
 Alle 05:17, 13:17 e 21:17 UTC la Data API deve restituire 200 e 1. Sono possibili ritardi, limiti di minuti e disattivazione dopo 60 giorni di inattività nei repository pubblici. La sonda verifica PostgreSQL, lascia da collaudare il percorso RSVP e non garantisce di evitare la pausa Free. Spegnere con false e rimuovere il secret.
+
+## Congelamento locale
+
+Prima del tag verificare [stato e test](05_ROADMAP_AND_STATUS.md), autorizzazioni della migrazione pernottamento, verdetto sui test ereditati, relay aggiornato, collaudo fisico e approvazione di Roberto. Le credenziali demo di un ramo storico locale non vanno pubblicate né riutilizzate in cloud. La chiave server locale coincide con una chiave storica. Verificare l’eventuale esposizione e pianificare separatamente un’eventuale rotazione con ricifratura e verifica dei link prima di ritirare la vecchia chiave. Nessuna rotazione automatica.
+
+Solo dopo approvazione, messaggio proposto `release: consolidate wedding website v1.0.0-rc.1`. Il tag annotato deve identificare esattamente il commit approvato. Le operazioni cloud rimangono separate.

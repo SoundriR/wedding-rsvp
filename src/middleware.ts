@@ -6,6 +6,7 @@ export async function middleware(request: NextRequest) {
   if (requiresHttps() && !trustedHost(request.headers)) {
     return new NextResponse(null, { status: 403 });
   }
+  if (["/matrimonio.ics", "/indicazioni"].includes(request.nextUrl.pathname)) return NextResponse.next();
   let supabaseResponse = NextResponse.next({
     request,
   });

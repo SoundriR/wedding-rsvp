@@ -35,7 +35,7 @@ function positionLabel(map: HTMLElement, label: HTMLElement) {
   label.style.position = "static";
 }
 
-export default function Programme(){
+export default function Programme({children}:{children?:React.ReactNode}){
  const [fallback,setFallback]=useState(false);
  const [active,select]=useState(0);
  const [expanded, setExpanded] = useState(false);
@@ -77,12 +77,14 @@ export default function Programme(){
  return <>
  <section id="tenuta" className={c.location}>
  <p className={c.eyebrow}>Ispra · Lago Maggiore</p>
- <h2>Tenuta La Quassa</h2>
- <p>Via Cadorna 327, 21027 Ispra (VA)</p>
- <Image className={c.ispra} src="/assets/Ispra.svg" width={480} height={280} unoptimized
+ <h2>{weddingContent.venue.name}</h2>
+ <p>{weddingContent.venue.entrance.label}</p>
+ <Image className={c.ispra} src="/images/Ispra.svg" width={480} height={280} unoptimized
    alt="Ispra sulla sponda orientale del Lago Maggiore, a ovest di Varese. La A8 collega Milano e Varese. Cartina orientativa fuori scala."/>
- <a className={c.button} href="https://www.google.com/maps/dir/?api=1&destination=Tenuta+La+Quassa+Via+Cadorna+327+Ispra+VA+Italia" target="_blank" rel="noreferrer">Ottieni indicazioni</a>
+ <p className={c.bodyCopy}>Per raggiungere l’ingresso corretto, utilizzate le indicazioni qui sotto.</p>
+ <a className={c.button} href={weddingContent.venue.entrance.directions} target="_blank" rel="noopener noreferrer">Ottieni indicazioni</a>
  </section>
+ {children}
  <section className={c.details} id="giornata">
  <h2 className={c.sectionHeading}>La giornata</h2>
  <div className={c.schedule}>

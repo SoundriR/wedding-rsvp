@@ -59,9 +59,9 @@ Le regole bloccano in ingresso TCP 54321, 54322, 54323, 54327 e 55324 per tutti 
 
 Usa CSV UTF-8 da Excel con virgola o punto e virgola. Intestazioni, nell'ordine
 
-    Nome;Cognome;Saluto;Gruppo;Referente gruppo
+    Nome;Cognome;Saluto;Gruppo;Referente gruppo;Pernottamento
 
-Nome, cognome e saluto sono obbligatori. Esempio di saluto valido, “Caro”. Gruppo facoltativo. Sì, Si, No o vuoto per il referente. Nessun accompagnatore. L'anteprima non scrive nel database. Risolvi tutte le anomalie e conferma esplicitamente. Per gli omonimi fermati e verifica l'identità. L'export operativo include anche dati privati e non è un modello da reimportare.
+Nome, cognome e saluto sono obbligatori. Esempio di saluto valido, “Caro”. Gruppo facoltativo. Sì, Si, No o vuoto per referente e pernottamento, ignorando maiuscole e spazi esterni. Vuoto o vecchio formato a cinque colonne assegnano No al nuovo ospite. Il CSV non aggiorna schede esistenti. Per revocare scegliere No in Modifica dati. Nessun accompagnatore. L'anteprima non scrive nel database. Risolvi tutte le anomalie e conferma esplicitamente. Per gli omonimi fermati e verifica l'identità. L'export operativo include anche dati privati e non è un modello da reimportare.
 
 Filtra per gruppo Demo Rossi-Bianchi. Apri Marco e Giulia in due schede. Marco può rispondere per Giulia lasciando se stesso in attesa. Giulia vede solo la propria scheda. Dopo una modifica concorrente, ricarica prima di riprovare. Le note altrui non sono visibili al referente. Apri Luca Verdi per verificare “Caro Luca,”. Per i casi “Da verificare” usa Modifica, controlla lo storico e seleziona la risposta solo dopo conferma. Compila anche il saluto mancante.
 
@@ -70,3 +70,21 @@ La home pubblica non chiede codici. /invite rimanda alla home. I percorsi indivi
 Se un relay avviato da un'altra sessione occupa l'IPv4, usa Arresta sito con gli stessi privilegi della sessione iniziale, poi Test mobile. Non terminare processi sconosciuti. Il sito locale può essere avviato separatamente su loopback. Il relay aggiornato accetta l'immagine ottimizzata della tenuta. Se un relay precedente la rifiuta, viene visualizzato l'originale.
 
 Per il collaudo SQL su questo ambiente usa i file supabase/tests/rsvp_security.test.sql e supabase/tests/wedding4b.sql con psql sul database locale. Entrambi usano rollback. Il secondo richiede le quattro schede demo della 4A aggiornate con supabase/local/phase4b.sql. Gli script storici di pulizia non sono necessari.
+
+## Dopo la build
+
+Dopo la build riavvia con Start-Wedding.ps1 -Mode Mobile -NoBrowser sulla rete privata autorizzata. Se la lettura di WeddingLocalBackend restituisce Access denied, verifica i privilegi di Windows prima di dedurre che la regola manchi. Non aggirare i controlli del launcher. Controlla su loopback e LAN /images/Ispra.svg (image/svg+xml) e /matrimonio.ics (text/calendar). Scorri fino alla mappa e ricarica. Con invito sintetico confermato verifica su telefono l’importazione dalle 16 del 2 giugno alla mezzanotte del 3 giugno 2027, ora italiana.
+
+## Verifica delle indicazioni
+
+Dopo un aggiornamento di scripts/mobile.cjs riavvia il relay con Test mobile dalla stessa sessione e con gli stessi privilegi del lancio precedente. Un relay ancora in memoria può rispondere 403 sul nuovo percorso anche se la home funziona. Controlla con curl.exe -I su /indicazioni sia da 127.0.0.1:3000 sia dall’host LAN. Atteso 307 verso Google Maps con destinazione 45.804404,8.609368. I link locali nell’evento funzionano solo quando il relativo server è raggiungibile. Prima del rilascio verifica l’origine HTTPS configurata e importa un evento nuovo.
+
+## Collaudo del candidato 9.5
+
+Su Safari iPhone apri un invito sintetico, modifica la nota con la tastiera aperta, salva, passa ad assente e poi torna presente. Dopo ogni conferma scorri fino alla tenuta e al footer facendo comparire e scomparire le barre. Verifica che il titolo resti sotto la barra solo al primo allineamento e che la pagina non torni da sola al riepilogo. Prova anche annulla, menu, ancore e ricarica. Con presenza confermata deve esserci una sola azione calendario. Controlla ICS su iOS e Google su Android.
+
+## Verifica pernottamento 9.6
+
+Controllare `supabase migration list --local` prima di ogni intervento. Su questo stack la CLI 3.5.0 ha applicato solo la migrazione 20261222000100 con `migration up --local` in una directory temporanea contenente la configurazione locale, le sette migrazioni già applicate e quella nuova. Il monitor 20261221000100 resta in sospeso. Non applicare in blocco migrazioni arretrate. Prima della migrazione è stato creato un dump protetto dello schema public nel contenitore locale. Per le verifiche di regressione eseguire anche `supabase/tests/overnight_stay.sql` con psql e ON_ERROR_STOP sul solo stack locale. La transazione termina con rollback.
+
+In dashboard cercare Prova96. Aprire Aurora (Sì) e Bruno (No, referente dello stesso gruppo). Verificare che solo Aurora veda la dedica dopo la mappa. Cambiare l’assegnazione, ricaricare il medesimo link e ripristinare il valore originale. Nessun link personale va salvato in Git.

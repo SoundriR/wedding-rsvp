@@ -416,6 +416,7 @@
 .location {text-align:center;padding:var(--section-spacing) var(--page-gutter)}
 .ispra {display:block;width:100%;max-width:480px;height:auto;margin:1rem auto 0}
 .location a {margin-top:1rem}
+.location .bodyCopy {margin-top:1rem}
 .details h2 {text-align:center;margin-bottom:2rem}
 .schedule {max-width:68rem;margin:auto;text-align:center;display:grid;align-items:center}
 .watercolor,.artwork {position:relative}
@@ -507,8 +508,51 @@
 .summary li {padding:1rem .25rem;border-top:1px solid #ffffff65}
 .summary li div {display:flex;align-items:baseline;justify-content:space-between;gap:.5rem;flex-wrap:wrap;text-align:left}
 .summary li span {font:500 1.45rem/1.15 var(--font-editorial)}
-.summary p {white-space:pre-wrap}
+.summary p {white-space:pre-wrap;overflow-wrap:anywhere}
 .answers fieldset label:has(textarea) {width:100%;padding-inline:0}
 .answers textarea {font-size:1rem}
 .answers legend {overflow-wrap:anywhere}
 .mapLabel,.pin span,.schedule ol button span {transition-property:none}
+
+.calendar summary, .calendar a {
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  min-height:44px;
+  color:inherit;
+  cursor:pointer;
+}
+.calendar summary, .calendar .calendarPrimary {
+  text-decoration:none;
+  margin:1rem auto .5rem;
+  padding:.5rem 1rem;
+  width:fit-content;
+  border-radius:2rem;
+  background:#fffcf4;
+  color:#33412b;
+}
+.calendar summary::-webkit-details-marker {display:none}
+.calendar summary::after {content:"+";margin-left:.6rem}
+.calendar[open] summary::after {content:"−"}
+.calendar a {text-decoration:underline}
+
+.overnight {
+  padding: clamp(3rem, 7vw, 6rem) var(--page-gutter);
+  background: color-mix(in srgb, var(--color-sage) 13%, var(--color-ivory));
+  color: var(--color-olive);
+  text-align: center;
+  text-wrap: pretty;
+}
+.overnight svg {margin-bottom: 1rem}
+.overnight .bodyCopy {max-width: 32rem; color: var(--color-charcoal)}
+.overnight .bodyCopy + .bodyCopy {margin-top: 1rem}
+.night {
+  margin: 1.65rem auto 0;
+  font: 600 .94rem/1.6 var(--font-interface);
+  text-wrap: balance;
+}
+.dedication {
+  margin: 1.15rem auto 0;
+  font: italic 500 clamp(1.55rem, 4vw, 2rem)/1.2 var(--font-editorial);
+  text-wrap: balance;
+}

@@ -255,3 +255,29 @@
     min-height: 44px;
   }
 }
+
+.local {font-size: .8rem; color: var(--color-body-muted)}
+.delegate :global(.mantine-Checkbox-inner) {
+  flex: 0 0 22px;
+  height: 22px;
+  margin: 11px 0 0 11px;
+}
+.delegate input[type="checkbox"] {
+  width: 22px;
+  height: 22px;
+  min-height: 22px;
+  min-width: 22px;
+  border-radius: 50%;
+}
+.delegate input[type="checkbox"]:disabled {border-color: #77796b}
+.delegate :global(.mantine-Checkbox-label) {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+}
+
+.moon {
+  margin-inline-start: .4rem;
+  vertical-align: -.15em;
+  color: var(--color-olive);
+}

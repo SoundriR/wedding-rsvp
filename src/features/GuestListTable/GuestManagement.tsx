@@ -12,12 +12,13 @@ import {
   TextInput,
   FileInput,
 } from "@mantine/core";
+import { IconMoon } from "@tabler/icons-react";
 import { useEffect, useState } from "react";
 import { useMediaQuery } from "@mantine/hooks";
 import styles from "./dashboard.module.css";
 import { copyInvite } from "./copyInvite";
 import Papa from "papaparse";
-import { columns, Entry, Guest, preview, valid } from "@spiel-wedding/util/weddingGuests";
+import { columns, hasDietaryNote, Entry, Guest, preview, valid } from "@spiel-wedding/util/weddingGuests";
 
 const empty: Entry = {
   firstName: "",
@@ -25,6 +26,7 @@ const empty: Entry = {
   greeting: "",
   group: "",
   delegate: false,
+  overnight_stay: false,
 };
 const labels: Record<string, string> = {
   "No Response": "In attesa",
@@ -62,16 +64,21 @@ export default function GuestManagement({
   >(null);
   const mobile = useMediaQuery("(max-width: 48em)");
   const [archiveError, setArchiveError] = useState(false);
-  const [query, search] = useState("");
+  const [generalQuery, searchGeneral] = useState("");
+  const [foodQuery, searchFood] = useState("");
+  const [returnScroll, setReturnScroll] = useState<number | null>(null);
+  const dietary = returnScroll !== null;
+  const query = dietary ? foodQuery : generalQuery;
+  const search = dietary ? searchFood : searchGeneral;
   const [status, filter] = useState<string | null>(null);
   const [family, choose] = useState<string | null>(null);
   const [delegates, only] = useState(false);
   const [inactive, setInactive] = useState(false);
   const [notes, setNotes] = useState(false);
   const [review, setReview] = useState(false);
+  const [stay, setStay] = useState("");
   const [availability, setAvailability] = useState("");
   const [csvOpen, setCsvOpen] = useState(false);
-  const [previous, setPrevious] = useState<(() => void) | null>(null);
   const compact =
     mobile && (panel === "Menu" || panel === "Copia manuale" || panel === "Filtri");
   const groups = Array.from(new Set(people.map((g) => g.group).filter(Boolean)));
@@ -80,9 +87,12 @@ export default function GuestManagement({
   const matches = groups.filter(
     (g) => g.trim().replace(/\s+/g, " ").toLowerCase() === cleanGroup.toLowerCase(),
   );
-  const dietary = notes && status === "Accepted" && !inactive;
+  function returnToList() {
+    const top = returnScroll ?? 0;
+    setReturnScroll(null);
+    requestAnimationFrame(() => window.scrollTo({ top, behavior: "instant" }));
+  }
   function clear() {
-    setPrevious(null);
     search("");
     filter(null);
     choose(null);
@@ -90,6 +100,7 @@ export default function GuestManagement({
     setInactive(false);
     setNotes(false);
     setReview(false);
+    setStay("");
     setAvailability("");
   }
   function close() {
@@ -180,26 +191,28 @@ export default function GuestManagement({
   const active = people.filter((p) => p.is_active);
   const reviews = active.filter((g) => g.review).length;
   const linkFor = (g: Guest) => (g.is_active ? links[g.guest_id] : undefined);
-  const visible = people.filter(
-    (p) =>
+  const term = query.trim().toLowerCase();
+  const visible = people.filter((p) => {
+    if (![p.firstName, p.lastName, p.group].join(" ").toLowerCase().includes(term)) return false;
+    if (dietary) return hasDietaryNote(p);
+    return (
       p.is_active !== inactive &&
-      [p.firstName, p.lastName, p.group]
-        .join(" ")
-        .toLowerCase()
-        .includes(query.trim().toLowerCase()) &&
       (!family || p.group === family) &&
       (!status || status === p.status) &&
       (!delegates || p.delegate) &&
+      (!stay || p.overnight_stay === (stay === "yes")) &&
       (!notes || p.notes.trim()) &&
       (!review || p.review) &&
-      (!availability || Boolean(linkFor(p)) === (availability === "yes")),
-  );
+      (!availability || Boolean(linkFor(p)) === (availability === "yes"))
+    );
+  });
   const filtered = !!(
     inactive ||
     query ||
     family ||
     status ||
     delegates ||
+    stay ||
     notes ||
     review ||
     availability
@@ -227,8 +240,8 @@ export default function GuestManagement({
     show("Copia manuale");
   }
   function edit(g: Guest) {
-    const { firstName, lastName, group, greeting, delegate } = g;
-    setDraft({ firstName, lastName, group, greeting, delegate });
+    const { firstName, lastName, group, greeting, delegate, overnight_stay } = g;
+    setDraft({ firstName, lastName, group, greeting, delegate, overnight_stay });
     setGroupSearch(group);
     setMessage("");
     show("Modifica invitato");
@@ -240,6 +253,7 @@ export default function GuestManagement({
       p.greeting,
       p.group,
       p.delegate ? "Sì" : "No",
+      p.overnight_stay ? "Sì" : "No",
       answer(p),
       p.notes,
       "",
@@ -280,8 +294,8 @@ export default function GuestManagement({
         </button>
       </Portal>
       <div className={styles.line}>
-        <h1>Invitati</h1>
-        <Button
+        <h1>{dietary ? "Esigenze alimentari" : "Invitati"}</h1>
+        {!dietary && <Button
           disabled={!ready || busy}
           onClick={() => {
             setMessage("");
@@ -289,13 +303,13 @@ export default function GuestManagement({
           }}
         >
           + Aggiungi
-        </Button>
+        </Button>}
       </div>
       {!panel && feedback}
       {ready &&
         process.env.NODE_ENV === "development" &&
         !process.env.CANONICAL_ORIGIN && (
-          <small>Link locali di prova, validi solo sulla rete di sviluppo.</small>
+          <small className={styles.local}>Link locali di prova, validi solo sulla rete di sviluppo.</small>
         )}
       {archiveError && (
         <p role="alert">
@@ -310,6 +324,7 @@ export default function GuestManagement({
         )
       ) : (
         <>
+          {dietary ? <p>Presenti con note alimentari</p> : <>
           <div className={styles.counts}>
             {["Accepted", "No Response", "Declined"].map((key, i) => (
               <button
@@ -337,6 +352,7 @@ export default function GuestManagement({
               {reviews} da verificare {review ? "×" : "›"}
             </button>
           )}
+          </>}
           <div className={styles.search}>
             <TextInput
               flex={1}
@@ -358,7 +374,7 @@ export default function GuestManagement({
               value={query}
               onChange={(e) => search(e.currentTarget.value)}
             />
-            <Button
+            {!dietary && <Button
               variant="outline"
               onClick={() => {
                 setMessage("");
@@ -366,34 +382,34 @@ export default function GuestManagement({
               }}
             >
               Filtri
-            </Button>
+            </Button>}
           </div>
-          {(filtered || previous) && (
-            <button className={styles.back} onClick={previous ?? clear}>
-              ←{" "}
-              {previous
-                ? "Torna all’elenco"
-                : dietary || review
-                  ? "Tutti gli invitati"
-                  : "Azzera filtri"}
+          {(filtered || dietary) && (
+            <button className={styles.back} onClick={dietary ? returnToList : clear}>
+              ← {dietary ? "Torna all’elenco" : review ? "Tutti gli invitati" : "Azzera filtri"}
             </button>
           )}
-          {(review || dietary) && (
-            <h2>{review ? "Da verificare" : "Esigenze alimentari"}</h2>
-          )}
+          {!dietary && review && <h2>Da verificare</h2>}
           <div className={styles.caption} aria-live="polite">
-            {filtered &&
-              visible.length + (visible.length === 1 ? " risultato · " : " risultati · ")}
-            {active.length} invitati attivi
+            {dietary ? visible.length + (visible.length === 1 ? " invitato" : " invitati") + " con esigenze alimentari" : <>
+              {filtered && visible.length + (visible.length === 1 ? " risultato · " : " risultati · ")}
+              {active.length} {active.length === 1 ? "invitato attivo" : "invitati attivi"}
+            </>}
           </div>
           {!visible.length && (
-            <p>{filtered ? "Nessun risultato." : "Nessun invitato attivo."}</p>
+            <p>{dietary ? "Nessun presente con note alimentari per questa ricerca." : filtered ? "Nessun risultato." : "Nessun invitato attivo."}</p>
           )}
           {visible.map((g) => (
             <div key={g.guest_id} className={styles.row}>
               <button className={styles.person} onClick={() => details(g)}>
-                <strong>{name(g)}</strong>
-                <span>
+                <strong>
+                  {name(g)}
+                  {g.overnight_stay && (
+                    <IconMoon className={styles.moon} size={17} stroke={1.7}
+                      role="img" aria-label="Pernottamento in tenuta" />
+                  )}
+                </strong>
+                {dietary ? g.group && <span>{g.group}</span> : <span>
                   <span
                     className={
                       g.is_active && g.status === "Accepted" ? styles.accepted : undefined
@@ -403,7 +419,7 @@ export default function GuestManagement({
                   </span>
                   {g.group && " · " + g.group}
                   {g.review && <span className={styles.warning}> · Da verificare</span>}
-                </span>
+                </span>}
 
                 {dietary && <span className={styles.food}>{g.notes}</span>}
               </button>
@@ -436,39 +452,18 @@ export default function GuestManagement({
           {panel && feedback}
           {panel === "Menu" && (
             <>
-              <Button
+              {!dietary && <Button
                 variant="outline"
                 disabled={!ready}
                 onClick={() => {
-                  const y = window.scrollY;
-                  clear();
-                  setPrevious(
-                    () =>
-                      previous ??
-                      (() => {
-                        search(query);
-                        choose(family);
-                        filter(status);
-                        only(delegates);
-                        setNotes(notes);
-                        setInactive(inactive);
-                        setReview(review);
-                        setAvailability(availability);
-                        setPrevious(null);
-                        requestAnimationFrame(() =>
-                          window.scrollTo({ top: y, behavior: "instant" }),
-                        );
-                      }),
-                  );
-                  filter("Accepted");
-                  setNotes(true);
+                  setReturnScroll(window.scrollY);
+                  searchFood("");
                   close();
-                  window.scrollTo(0, 0);
+                  window.scrollTo({top: 0, behavior: "instant"});
                 }}
               >
                 Esigenze alimentari
-              </Button>
-              <small>Presenti con note alimentari</small>
+              </Button>}
               <Button
                 variant="outline"
                 aria-expanded={csvOpen}
@@ -519,6 +514,17 @@ export default function GuestManagement({
                     setAvailability("");
                   }
                 }}
+              />
+              <NativeSelect
+                label="Pernottamento in tenuta"
+                description={`Pernottamenti assegnati: ${people.filter(g => g.overnight_stay).length} (totale, inclusi disattivati)`}
+                data={[
+                  {value: "", label: "Tutti"},
+                  {value: "yes", label: "Con pernottamento"},
+                  {value: "no", label: "Senza pernottamento"},
+                ]}
+                value={stay}
+                onChange={(e) => setStay(e.currentTarget.value)}
               />
               <NativeSelect
                 label="Risposta RSVP"
@@ -598,11 +604,11 @@ export default function GuestManagement({
                   <strong>Cosa verificare</strong>
                   {editing.review && (
                     <div>
-                      Risposta storica da controllare. In Modifica dati scegli la risposta
-                      dopo la verifica.
+                      <strong>Risposta di partecipazione da verificare</strong>
+                      <p>I dati salvati in precedenza non consentono di stabilire con certezza la partecipazione. Controllali e seleziona la risposta corretta in Modifica dati.</p>
                       {editing.history && (
                         <details>
-                          <summary>Storico non strutturato</summary>
+                          <summary>Dati della risposta precedente</summary>
                           {editing.history}
                         </details>
                       )}
@@ -622,11 +628,7 @@ export default function GuestManagement({
               )}
               <div className={styles.caption}>Invito personale</div>
               <div className={styles.invite}>
-                <em>
-                  {editing.greeting
-                    ? editing.greeting + " " + editing.firstName + ","
-                    : "Saluto mancante"}
-                </em>
+                {editing.greeting && <em>{editing.greeting} {editing.firstName},</em>}
                 {url ? (
                   <Group grow>
                     <Button onClick={() => copy(editing)}>Copia link</Button>
@@ -669,7 +671,10 @@ export default function GuestManagement({
               <div className={styles.line}>
                 Referente del gruppo <strong>{editing.delegate ? "Sì" : "No"}</strong>
               </div>
-              {editing.notes && (
+              <div className={styles.line}>
+                Pernottamento in tenuta <strong>{editing.overnight_stay ? "Sì" : "No"}</strong>
+              </div>
+              {editing.notes.trim() && (
                 <>
                   <div className={styles.caption}>Esigenze alimentari</div>
                   <div className={styles.note}>{editing.notes}</div>
@@ -781,6 +786,8 @@ export default function GuestManagement({
                 }}
               />
               <Checkbox
+                className={styles.delegate}
+                radius="xl"
                 label="Referente del gruppo"
                 disabled={!draft.group}
                 description="Può rispondere anche per gli altri invitati attivi del gruppo. Se cambi gruppo devi confermare di nuovo il ruolo."
@@ -789,11 +796,20 @@ export default function GuestManagement({
                   setDraft({ ...draft, delegate: e.currentTarget.checked })
                 }
               />
+              <NativeSelect
+                label="Pernottamento in tenuta"
+                data={["No", "Sì"]}
+                value={draft.overnight_stay ? "Sì" : "No"}
+                onChange={(e) => setDraft({ ...draft, overnight_stay: e.currentTarget.value === "Sì" })}
+              />
               {editing?.review && (
                 <>
-                  <p>Storico non strutturato · {editing.history}</p>
+                  <p>Dati della risposta precedente · {editing.history}</p>
                   <Select
-                    label="Risolvi storico dopo verifica"
+                    label="Esito della verifica"
+                    placeholder="Mantieni da verificare"
+                    clearable
+                    description="Seleziona la risposta corretta dopo aver controllato i dati."
                     data={options}
                     value={resolve}
                     onChange={setResolve}
@@ -860,6 +876,7 @@ export default function GuestManagement({
                       <p key={line}>
                         {line} · {row.greeting} {row.firstName} {row.lastName} ·{" "}
                         {row.group} · Referente {row.delegate ? "Sì" : "No"}{" "}
+                        · Pernottamento {row.overnight_stay ? "Sì" : "No"}{" "}
                         <strong>{error}</strong>
                       </p>
                     ))}

@@ -42,6 +42,21 @@ describe("admin guest management API", () => {
     mocks.persist.mockResolvedValue(undefined);
   });
 
+  it("validates the stay flag and preserves explicit revocation", async () => {
+    const edit = { ...row, guestId: first.guest_id };
+    for (const overnight_stay of [null, 1, "true"]) {
+      expect((await post({edit:{...edit,overnight_stay}})).status).toBe(400);
+    }
+    expect(mocks.rpc).not.toHaveBeenCalled();
+    mocks.rpc.mockResolvedValue(success(true));
+    for (const overnight_stay of [true,false]) {
+      expect((await post({edit:{...edit,overnight_stay}})).status).toBe(200);
+      expect(mocks.rpc).toHaveBeenLastCalledWith("manage_wedding", {
+        p_rows:[expect.objectContaining({overnight_stay})],
+      });
+    }
+  });
+
   it("lists guests and recovered links for an admin without caching", async () => {
     mocks.rpc.mockResolvedValue(success([first]));
     mocks.getLinks.mockResolvedValue([{ guest_id: first.guest_id, token: firstToken }]);

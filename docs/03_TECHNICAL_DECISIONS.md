@@ -1,7 +1,7 @@
 # Technical decisions and constraints
 ## 18 December 2026 · Approved scope and current status
 
-Approved architecture decisions are recorded in the table below. Phase 4A implementation evidence is pending.
+Approved architecture decisions are recorded in the table below. See 05 for current verification.
 
 ## Decision register
 
@@ -82,3 +82,23 @@ A new decision should record:
 - Date/status.
 
 Do not silently reverse a confirmed decision. Explain the concrete reason and update this file if a change is warranted.
+
+## Fase 9.3 · Calendario e rifiniture
+
+La route GET /matrimonio.ics usa src/util/calendar.ts e la configurazione della home. Il primo istante include +02:00, la fine dell’ultima voce passa al giorno dopo con lo stesso offset estivo. ICS in UTC, CRLF e folding a 75 ottetti. Google riceve solo campi pubblici e nessun referrer. Il relay include in lettura /images/Ispra.svg, /matrimonio.ics e /indicazioni.
+
+Il flag event_responses.review deriva da note di gruppo storiche, risposte discordanti o copertura incompleta con risposta. La migrazione assegna No Response agli ambigui. Il conteggio usa il flag sui soli attivi. Saluto e disponibilità del link sono problemi separati. La scelta nulla in modifica conserva la verifica.
+
+## Fase 9.4 · Accesso ospiti e calendario
+
+La sede ufficiale in Via Luigi Cadorna resta distinta dall’ingresso ospiti di Via Milano. Home e invito puntano al cancello configurato in wedding-content.ts. Il redirect pubblico fisso /indicazioni riusa la stessa destinazione senza leggere parametri o dati personali. Il file ICS ora legge l’host della richiesta per i test locali sulla porta 3000. L’origine HTTPS configurata ha priorità sia per ICS sia per Google. Il campo GEO integra il link leggibile nella descrizione.
+
+Dopo il caricamento il pulsante propone ICS su iPhone e iPad (anche Mac con multitouch), Google Calendar su Android e la scelta su desktop o dispositivi sconosciuti. Il gesto ricontrolla la piattaforma. Su mobile compare un solo collegamento diretto. Su desktop la scelta si apre al clic. La conferma spetta all’utente. Gli eventi già importati non si aggiornano automaticamente.
+
+## Fase 9.5 · Scorrimento
+
+Dopo la rilettura della risposta salvata, il titolo riceve il focus con preventScroll. Un solo requestAnimationFrame lo allinea sotto la barra tramite scroll-margin-top se ha ancora il focus. Nessun ascolto permanente dei resize di visualViewport. Il ridimensionamento delle barre mobili durante lo scorrimento non deve richiamare il riepilogo.
+
+## Fase 9.6 · Assegnazione individuale
+
+L’assegnazione resta sul profilo personale, indipendente dalla delega. La revoca ha effetto ricaricando lo stesso link. Il CSV crea soltanto nuovi invitati e continua a rifiutare i duplicati. L’assenza della sesta colonna mantiene compatibilità con i file precedenti. Un amministratore revoca scegliendo No nella scheda.

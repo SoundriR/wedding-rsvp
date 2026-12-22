@@ -53,19 +53,19 @@ Get-ChildItem .\supabase\migrations\*.sql | Sort-Object Name | Select-Object Nam
 & $sb db push "--remote=$ref" --dry-run
 ```
 
-Confrontare il piano con la sequenza provata da zero su Postgres 15 isolato. Schema, RLS, Storage, accesso RPC, RSVP individuale, matrimonio, permessi. Sette migrazioni da 20261115000100 a 20261218000200, seed disattivato. Tutte le tabelle public con RLS, 35/35 pgTAP e wedding4b.sql superato con tre ospiti sintetici e claim admin. Il secondo test richiede le sue fixture specifiche. Scadenze Europe/Rome verificate dal 30 aprile al 3 maggio. Se la versione cloud differisce, ripetere su quella versione prima di applicare.
+Il repository contiene nove migrazioni incluse 20261221000100_db_monitor.sql e 20261222000100_overnight_stay.sql. Verificare separatamente il monitor e la sequenza completa in ambiente isolato. La prova seguente riguarda solo le prime sette. Confrontare il piano con la sequenza provata da zero su Postgres 15 isolato. Schema, RLS, Storage, accesso RPC, RSVP individuale, matrimonio, permessi. Sette migrazioni da 20261115000100 a 20261218000200, seed disattivato. Tutte le tabelle public con RLS, 35/35 pgTAP e wedding4b.sql superato con tre ospiti sintetici e claim admin. Il secondo test richiede le sue fixture specifiche. Scadenze Europe/Rome verificate dal 30 aprile al 3 maggio. Se la versione cloud differisce, ripetere su quella versione prima di applicare.
 
-**Fermarsi al dry-run.** L’applicazione delle sole sette migrazioni richiede autorizzazione separata. Non caricare supabase/local, dump, esportazioni o token di sviluppo. Dopo applicazione verificare migration list, RLS e divieto di lettura anonima di ospiti, risposte e token. I bucket gallery e guest_gallery sono pubblici. Lasciarli vuoti. Il remotePatterns storico in next.config.mjs contiene un host di template, da sostituire solo se si abilita Storage remoto.
+**Fermarsi al dry-run.** L’applicazione del piano verificato richiede autorizzazione separata. Non caricare supabase/local, dump, esportazioni o token di sviluppo. Dopo applicazione verificare migration list, RLS e divieto di lettura anonima di ospiti, risposte e token. I bucket gallery e guest_gallery sono pubblici. Lasciarli vuoti. Il remotePatterns storico in next.config.mjs contiene un host di template, da sostituire solo se si abilita Storage remoto.
 
 Disabilitare signup pubblico. Creare un utente Auth di prova confermato con password casuale e assegnare tramite Admin API fidata app_metadata.role uguale ad admin. Mai usare user_metadata. L’accesso ordinario usa email e password da /admin e porta a /guestList. Impostare Site URL all’origine HTTPS stabile della Preview protetta e autorizzare solo il percorso esatto /admin/access su quella origine se si prova l’accesso OTP. Questo handler legge token_hash dal frammento, verifica con POST same-origin e rinvia a /. Nessuna callback OAuth necessaria. Non attivare email reali.
 
 Importare mediante dashboard solo un CSV di prova come il seguente, generando link nuovi sul dominio di anteprima.
 
 ```csv
-Nome;Cognome;Saluto;Gruppo;Referente gruppo
-Alfa;Prova;Ciao;Test A;Sì
-Beta;Prova;Ciao;Test A;No
-Gamma;Prova;Ciao;;No
+Nome;Cognome;Saluto;Gruppo;Referente gruppo;Pernottamento
+Alfa;Prova;Ciao;Test A;Sì;No
+Beta;Prova;Ciao;Test A;No;Sì
+Gamma;Prova;Ciao;;No;No
 ```
 
 ## 3. Vercel Preview

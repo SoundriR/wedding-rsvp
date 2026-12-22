@@ -37,7 +37,23 @@ export default function WeddingHome({ invalid, invitation }: Props) {
         <WeddingCountdown />
       </section>
 
-      <Programme/>
+      <Programme>
+        {invitation?.overnight_stay === true && (
+          <section className={classes.overnight} aria-labelledby="overnight-title">
+            <svg aria-hidden="true" width="56" height="44" viewBox="0 0 56 44" fill="none" stroke="currentColor" strokeWidth="1.25" strokeLinejoin="round">
+              <path d="M29 5a17 17 0 1 0 14 25A19 19 0 0 1 29 5Z"/>
+              <path d="M39 5q0 8 6 8-6 0-6 8 0-8-6-8 6 0 6-8Z"/>
+              <circle cx="49" cy="23" r="1" fill="currentColor" stroke="none"/>
+            </svg>
+            <p className={classes.eyebrow}>{home.overnight.eyebrow}</p>
+            <h2 id="overnight-title">{home.overnight.title}</h2>
+            <p className={classes.bodyCopy}>{home.overnight.welcome}</p>
+            <p className={classes.bodyCopy}>{home.overnight.gift}</p>
+            <p className={classes.night}>{home.overnight.night}</p>
+            <p className={classes.dedication}>{home.overnight.closing}</p>
+          </section>
+        )}
+      </Programme>
       {invitation&&<section className={classes.rsvp} id="rsvp">
         <Attendance initial={invitation.people} firstName={invitation.firstName}/>
       </section>}

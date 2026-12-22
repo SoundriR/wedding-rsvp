@@ -57,10 +57,10 @@ export async function POST(request: NextRequest) {
 
   const rows = body.edit ? [body.edit] : body.rows;
   if (!Array.isArray(rows) || !rows.length || rows.length>1000 || !rows.every(valid))
-    return NextResponse.json({error:"Controlla i campi obbligatori e il referente."},{status:400});
+    return NextResponse.json({error:"Controlla i campi obbligatori, il referente e il pernottamento."},{status:400});
   const payload = rows.map((row: Entry & {guestId?:string;resolve?:string;revision?:number})=>{
     const {firstName,lastName,greeting,group,delegate}=row;
-    const entry={firstName:firstName.trim(),lastName:lastName.trim(),greeting:greeting.trim(),group:group.trim(),delegate};
+    const entry={firstName:firstName.trim(),lastName:lastName.trim(),greeting:greeting.trim(),group:group.trim(),delegate,overnight_stay:row.overnight_stay};
     return body.edit ? {...entry,guestId:row.guestId,resolve:row.resolve,revision:row.revision} : {...entry,...newArchive()};
   });
   if(body.edit && !UUID_PATTERN.test((body.edit as {guestId:string}).guestId))

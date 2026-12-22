@@ -1,5 +1,5 @@
 # Technical architecture
-## 18 December 2026 · Approved scope and current status
+## Avvio locale
 
 Windows desktop shortcuts cover Home, Admin, Mobile and Stop. Resolve the real Desktop path including OneDrive. Check Docker Engine, project Supabase services and Next.js in order, waiting for readiness before opening the browser. Reuse healthy instances. Report port conflicts. Stop only project services and preserve data.
 
@@ -50,7 +50,8 @@ This is a logical view, not a prescription to create new folders or abstractions
 Confirmed route conventions at the last project checkpoint:
 - `/invite/[token]` — canonical personalized invitation route.
 - `/rsvp/[token]` — redirects to canonical route.
-- `/invite` — fallback route.
+- `/invite` redirects to `/`.
+- `/indicazioni` redirects to the fixed Via Milano gate. `/matrimonio.ics` generates a public event using the configured origin or a local test host. Neither endpoint requires Supabase or a personal link.
 
 Inspect `src/app` and route handlers before changing route behaviour. Preserve compatibility redirects unless there is a specific reason to remove them.
 
@@ -63,7 +64,7 @@ Use this configuration for reusable event copy/details where appropriate. Avoid 
 
 The event date and RSVP deadline are:
 - Wedding: `2027-06-02`
-- RSVP deadline: `2027-04-30`
+- First RSVP through `2027-04-30`, edits through `2027-05-02` (Europe/Rome, SQL `wedding_open`).
 
 Other details must be verified in the current configuration; do not infer venue or schedule values from planning discussions.
 
@@ -153,3 +154,7 @@ Before production:
 - Verify admin authentication and RLS in production.
 - Test real invitation links and RSVP submission end-to-end.
 - Ensure no local fixture/test data is exposed.
+
+## Pernottamento · 9.6
+
+La migrazione incrementale `20261222000100_overnight_stay.sql` aggiunge `public.guests.overnight_stay boolean not null default false`. Aggiorna le funzioni esistenti senza cambiare permessi o RLS. `manage_wedding` verifica il ruolo amministrativo, valida il booleano e conserva il valore in modifica se omesso. `list_guest_rsvp_statuses` lo restituisce nella lista privata. `get_rsvp_guest` legge il flag dell’attore autorizzato al livello principale, mai negli elementi di `people`. La pagina dinamica usa la lettura no-store. Nessuna modifica alle RPC di invio RSVP.

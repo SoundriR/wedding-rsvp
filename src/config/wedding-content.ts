@@ -1,7 +1,23 @@
+const entrance = {
+  street: "Via Milano",
+  town: "Ispra (VA)",
+  latitude: 45.804404,
+  longitude: 8.609368,
+};
+
 export const weddingContent = {
   couple: {
     fullName: "Roberto & Sara",
     names: ["Roberto", "Sara"],
+  },
+  venue: {
+    name: "Tenuta La Quassa",
+    officialAddress: "Via Luigi Cadorna 327, 21027 Ispra (VA)",
+    entrance: {
+      ...entrance,
+      label: `Ingresso invitati · ${entrance.street}, ${entrance.town}`,
+      directions: `https://www.google.com/maps/dir/?api=1&destination=${entrance.latitude}%2C${entrance.longitude}&travelmode=driving`,
+    },
   },
   date: {
     label: "2 giugno 2027",
@@ -23,6 +39,14 @@ export const weddingContent = {
       eyebrow: "UNA NUOVA AVVENTURA INSIEME",
       title: "Il nostro giorno speciale",
       description: "Siamo felici di festeggiare questo momento con le persone a cui vogliamo bene. Qui troverai tutte le informazioni per accompagnarci in questa giornata.",
+    },
+    overnight: {
+      eyebrow: "UN PENSIERO SPECIALE PER TE",
+      title: "Una notte con noi",
+      welcome: "Per rendere ancora più speciale questa giornata, abbiamo il piacere di ospitarti a Tenuta La Quassa per la notte del nostro matrimonio.",
+      gift: "Un piccolo regalo da parte nostra, per prolungare la magia di questa giornata e risvegliarci insieme nella splendida cornice della tenuta.",
+      night: "Notte tra il 2 e il 3 giugno 2027",
+      closing: "Con affetto, Roberto & Sara",
     },
     agenda: [
       ["16:00–17:00","Cerimonia","Parco",73,66],

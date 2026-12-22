@@ -13,6 +13,7 @@ const guest = {
   is_active: true,
   review: true,
   notes: "Veg",
+  overnight_stay: true,
 };
 const request = vi.fn();
 let root: Root;
@@ -37,6 +38,7 @@ describe.each(["https://wedding.example", ""])("dashboard origin %s", (configure
               ...guest,
               guest_id: "b",
               firstName: "Leo",
+              overnight_stay: false,
               review: false,
               status: "Declined",
             },
@@ -70,6 +72,11 @@ describe.each(["https://wedding.example", ""])("dashboard origin %s", (configure
       b.textContent?.includes(label),
     )!;
   }
+  it("indicates the stay only on assigned rows", () => {
+    expect(host.querySelectorAll('[aria-label="Pernottamento in tenuta"]')).toHaveLength(1);
+    expect(button("Anna").querySelector("svg")).not.toBeNull();
+    expect(button("Leo").querySelector("svg")).toBeNull();
+  });
   it("combines review and RSVP while keeping global counts", () => {
     expect(host.textContent).not.toContain("Eva");
     act(() => button("Assenti").click());

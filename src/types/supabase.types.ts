@@ -30,7 +30,7 @@ type GroupRow = {
   dietaryRestrictions: string | null; created_at: string; edited_at: string | null;
 };
 type GuestRow = {
-  greeting: string | null; delegate: boolean;
+  greeting: string | null; delegate: boolean; overnight_stay: boolean;
   guest_id: string; groupId: string; title: string | null; firstName: string | null;
   lastName: string | null; nameUnknown: boolean; relationshipType: string | null;
   createdAt: string | null; organization_group: string | null; dietary_restrictions: string | null; is_active: boolean;

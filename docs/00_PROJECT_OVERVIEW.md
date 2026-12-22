@@ -1,18 +1,16 @@
 # Roberto & Sara — Wedding Website
-## 21 dicembre 2026 · Direzione della dashboard
+## Candidata locale del 22 dicembre 2026 · Fase 9.6
 
-La pagina Invitati è la rubrica privata di Roberto e Sara. Le priorità sono trovare un invitato, copiare il link personale e controllare le risposte dal telefono. La dashboard della fase 9 è implementata in locale. Collaudo parziale in 05. Il PDF Invitati-mobile.pdf illustra tre schermate con dati dimostrativi. Requisiti in 01 §6, vincoli in 02 e 03, stile in 04 e collaudo in 05.
+Il pernottamento è una dedica privata assegnata alla singola persona dagli amministratori. È indipendente dalla risposta RSVP e dal gruppo. Il congelamento richiede il collaudo del proprietario.
 
-## 18 December 2026 · Historical checkpoint
-
-Phase 4A is running on the Windows development machine. Await the local Codex report before marking startup, admin or LAN access complete. The last report before 4A listed branch `codex/working`, commit `858a8b3`, 12 pending files, five migrations, 29/29 API tests and 31/42 overall. The cause of the eleven failures remains unverified. Earlier figures below belong to the previous checkpoint.
+Il riferimento per esiti, versione e verifiche aperte è [05](05_ROADMAP_AND_STATUS.md). Il progetto attuale usa Next 14.2.0, React 18.2.0, Mantine 7.12.2, TypeScript 5.1.3 e Supabase JS 2.43.5. Le indicazioni delle fasi precedenti sono storiche. Per la pubblicazione prevale [RELEASE](RELEASE.md).
 
 ## Project overview and source-of-truth index
 
 **Document status:** updated reference\
 **Last consolidated:** 18 December 2026\
 **Wedding date:** 2 June 2027\
-**RSVP deadline:** 30 April 2027
+**First RSVP:** 30 April 2027 · **Edits:** 2 May 2027 inclusive (Europe/Rome)
 
 ## 1. Purpose
 
@@ -76,7 +74,7 @@ Do not propose a framework/database migration or add dependencies unless reposit
 - `.env.local` is gitignored.
 - Canonical invite route: `/invite/[token]`.
 - `/rsvp/[token]` redirects to the canonical invite route.
-- `/invite` is the fallback route.
+- `/invite` redirects to the public home.
 - No public guest-name search is intended.
 - Central wedding content configuration: `src/config/wedding-content.ts`.
 - Local fixture scripts exist.

@@ -20,7 +20,7 @@ http.createServer((req,res) => {
   if (!subnet.check(req.socket.remoteAddress) || req.headers.host !== authority ||
       (origin && origin !== "http://" + authority) ||
       /(\.\.|%2e|%2f|%5c|%25)/i.test(path) ||
-      !(read ? guest.test(path) || allowed || path === "/guestlist" : req.method === "POST" && allowed && origin)) {
+      !(read ? guest.test(path) || path === "/images/Ispra.svg" || path === "/matrimonio.ics" || path === "/indicazioni" || allowed || path === "/guestlist" : req.method === "POST" && allowed && origin)) {
     res.writeHead(403).end();
     return;
   }
