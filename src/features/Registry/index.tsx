@@ -4,7 +4,7 @@ import Image from "next/image";
 import { SectionContainer, SectionTitle } from "../../components/common";
 import classes from "./registry.module.css";
 
-const Registry = (): JSX.Element => {
+const Registry = (): React.JSX.Element => {
   return (
     <SectionContainer>
       <SectionTitle title="Registry" id="registry" />

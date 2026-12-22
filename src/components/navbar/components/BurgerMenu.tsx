@@ -6,7 +6,7 @@ import { useRef } from "react";
 import classes from "../navbar.module.css";
 import MenuItems from "./MenuItems";
 
-const BurgerMenu = (): JSX.Element => {
+const BurgerMenu = (): React.JSX.Element => {
   const [opened, { toggle, close }] = useDisclosure(false);
   const trigger = useRef<HTMLButtonElement>(null);
 

@@ -28,7 +28,7 @@ export async function sendEmailForUploadedImages({
     from: process.env.EMAIL_RECIPIENTS,
     to: process.env.EMAIL,
     subject: `${firstName} ${lastName} uploaded images`,
-    html: render(EmailTemplate({ firstName, lastName, uploadedImages })),
+    html: await render(EmailTemplate({ firstName, lastName, uploadedImages })),
   };
 
   await contactEmail.sendMail(mail);

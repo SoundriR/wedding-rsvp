@@ -34,7 +34,7 @@ interface Props {
   close: () => void;
 }
 
-const EditGuest = ({ group, events, close }: Props): JSX.Element => {
+const EditGuest = ({ group, events, close }: Props): React.JSX.Element => {
   const [isInvited, setIsInvited] = React.useState(
     group.invited ? "definitely" : "maybe"
   );

@@ -12,7 +12,7 @@ interface Props {
   onClick?: () => void;
 }
 
-const MenuItems = ({ onClick }: Props): JSX.Element => {
+const MenuItems = ({ onClick }: Props): React.JSX.Element => {
   const pathname = usePathname();
   const [hasForm, setForm] = useState(false);
   useEffect(() => {

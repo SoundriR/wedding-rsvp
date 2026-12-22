@@ -15,7 +15,7 @@ interface Props {
   closeEditor: () => void;
 }
 
-const EditMessage = ({ message, closeEditor }: Props): JSX.Element => {
+const EditMessage = ({ message, closeEditor }: Props): React.JSX.Element => {
   const form = useForm({
     initialValues: message,
     validate: {

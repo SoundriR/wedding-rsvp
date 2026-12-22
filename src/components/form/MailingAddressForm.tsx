@@ -17,7 +17,7 @@ const MailingAddressForm = ({
   openTabsByDefault,
   showEmailTooltip,
   emailRequired,
-}: Props): JSX.Element => {
+}: Props): React.JSX.Element => {
   const openAllTabs = openTabsByDefault ?? false;
   const defaultValue = openAllTabs
     ? ["guestNames", "mailing", "contact"]

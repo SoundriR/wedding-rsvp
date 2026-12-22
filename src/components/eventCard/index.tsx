@@ -56,9 +56,9 @@ const EventCard = ({ event, form, guests, openUpdateModal }: Props) => {
   };
 
   const createDetailSection = (
-    icon: JSX.Element,
+    icon: React.JSX.Element,
     label: string,
-    detail: JSX.Element,
+    detail: React.JSX.Element,
     withBorder?: boolean
   ) => {
     return (

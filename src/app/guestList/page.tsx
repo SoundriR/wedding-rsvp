@@ -7,7 +7,7 @@ export const dynamic = "force-dynamic";
 
 async function logout() {
   "use server";
-  await createClient().auth.signOut({ scope: "local" });
+  await (await createClient()).auth.signOut({ scope: "local" });
   redirect("/admin");
 }
 

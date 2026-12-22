@@ -31,7 +31,7 @@ const GuestBookForm = ({
   handleSubmit,
   customButtonLabel,
   isMessageRequred,
-}: Props): JSX.Element => {
+}: Props): React.JSX.Element => {
   const [isSaving, setIsSaving] = useState(false);
   const [localMessages, setLocalMessages] = useLocalStorage<string[]>({
     key: "guestMessages",

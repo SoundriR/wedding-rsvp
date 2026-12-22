@@ -25,7 +25,7 @@ export async function sendEmailForNewComment({ name, message }: GuestMessage) {
     from: process.env.EMAIL_RECIPIENTS,
     to: process.env.EMAIL,
     subject: "New message added to guest book!",
-    html: render(GuestBookMessageTemplate({ guestName: name, message })),
+    html: await render(GuestBookMessageTemplate({ guestName: name, message })),
   };
 
   await contactEmail.sendMail(mail);

@@ -24,11 +24,7 @@ async function getProps() {
   return placeHolders;
 }
 
-export default async function GalleryPage({
-  searchParams,
-}: {
-  searchParams: { [key: string]: string | undefined };
-}) {
+export default async function GalleryPage() {
   const placeHolderImages = await getProps();
 
   return (

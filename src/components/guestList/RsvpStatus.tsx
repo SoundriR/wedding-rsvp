@@ -9,7 +9,7 @@ interface Props {
   form: UseFormReturnType<Group>;
 }
 
-const RsvpStatus = ({ form, guest, index, responseIndex }: Props): JSX.Element => {
+const RsvpStatus = ({ form, guest, index, responseIndex }: Props): React.JSX.Element => {
   const dropdownItems = Object.values(RsvpResponse).map((response) => {
     return { value: response, label: response };
   });

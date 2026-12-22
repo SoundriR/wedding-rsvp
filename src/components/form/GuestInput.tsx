@@ -23,7 +23,7 @@ interface Props {
 
 const { CHILD, PARTNER, PRIMARY } = RelationshipType;
 
-const GuestInput = ({ form, index, groupType, events }: Props): JSX.Element => {
+const GuestInput = ({ form, index, groupType, events }: Props): React.JSX.Element => {
   const { guests } = form.values;
   const guest = guests[index];
 

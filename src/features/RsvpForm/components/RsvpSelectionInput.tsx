@@ -10,7 +10,7 @@ interface Props {
   responseIndex: number;
 }
 
-const RsvpSelection = ({ form, guestIndex, responseIndex }: Props): JSX.Element => {
+const RsvpSelection = ({ form, guestIndex, responseIndex }: Props): React.JSX.Element => {
   const resetUnknownGuest = (index: number): void => {
     const guest = form.values.guests[index];
     if (guest.nameUnknown) {

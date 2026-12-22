@@ -3,7 +3,7 @@ import "server-only";
 import { createClient } from "./server";
 
 export async function getAdminClient() {
-  const supabase = createClient();
+  const supabase = await createClient();
   const { data: { session } } = await supabase.auth.getSession();
   if (!session) return null;
 

@@ -12,7 +12,7 @@ interface Props {
   id?: string;
 }
 
-const SectionTitle = ({ title, hideFlowers, id }: Props): JSX.Element => {
+const SectionTitle = ({ title, hideFlowers, id }: Props): React.JSX.Element => {
   return (
     <Flex
       justify="center"

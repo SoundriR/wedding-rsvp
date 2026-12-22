@@ -10,7 +10,7 @@ interface Props {
   group: Group;
 }
 
-const InvitedColumn = ({ group }: Props): JSX.Element => {
+const InvitedColumn = ({ group }: Props): React.JSX.Element => {
   const handleChange = async (value: string) => {
     const updatedGroup = [group].map((group) => group)[0];
     updatedGroup.invited = value === "definitely";

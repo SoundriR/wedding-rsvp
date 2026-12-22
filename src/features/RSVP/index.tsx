@@ -2,7 +2,7 @@ import { Alert, Text } from "@mantine/core";
 import { SectionContainer, SectionTitle } from "@spiel-wedding/components/common";
 import { IconInfoCircle } from "@tabler/icons-react";
 
-const RSVP = (): JSX.Element => (
+const RSVP = (): React.JSX.Element => (
   <SectionContainer>
     <SectionTitle title="RSVP" id="rsvp" />
     <Text ta="center">

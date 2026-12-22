@@ -7,7 +7,7 @@ interface Props {
   event: Event;
 }
 
-const RsvpStatusColumn = ({ guests, event }: Props): JSX.Element => {
+const RsvpStatusColumn = ({ guests, event }: Props): React.JSX.Element => {
   return (
     <List listStyleType="none" withPadding size="lg">
       {getGuestsForEvent(event, guests).map((guest) => {

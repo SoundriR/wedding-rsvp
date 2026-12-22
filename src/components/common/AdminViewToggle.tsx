@@ -5,7 +5,7 @@ import useAdminView from "@spiel-wedding/hooks/adminView";
 import { IconEye, IconEyeOff } from "@tabler/icons-react";
 import classes from "./common.module.css";
 
-const AdminViewToggle = (): JSX.Element => {
+const AdminViewToggle = (): React.JSX.Element => {
   const { isAdminViewEnabled, isAdmin, toggleIsAdminViewEnabled } = useAdminView();
 
   const icon = isAdminViewEnabled ? <IconEye /> : <IconEyeOff />;

@@ -13,7 +13,7 @@ const SectionContainer = ({
   children,
   greenBackground,
   flowerImages,
-}: Props): JSX.Element => {
+}: Props): React.JSX.Element => {
   return (
     <Container
       className={greenBackground ? classes.sectionContainerGreenBackground : ""}

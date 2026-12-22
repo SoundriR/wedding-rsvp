@@ -2,7 +2,7 @@ import Image from "next/image";
 import engagementPhoto from "./engagement-photo.webp";
 import classes from "./jumbotron.module.css";
 
-const Jumbotron = (): JSX.Element => {
+const Jumbotron = (): React.JSX.Element => {
   return (
     <div className={classes.wrapper}>
       <div className={classes.inner}>

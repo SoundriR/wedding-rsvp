@@ -46,7 +46,7 @@ interface ThProps {
   onSort(): void;
 }
 
-const GuestListTable = (): JSX.Element => {
+const GuestListTable = (): React.JSX.Element => {
   const { data: groups } = useSWR(GROUP_SWR_KEY, getGroups, { fallbackData: [] });
   const { data: events } = useSWR("events", getEvents, { fallbackData: [] });
 

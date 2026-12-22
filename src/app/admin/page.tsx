@@ -5,7 +5,7 @@ import { redirect } from "next/navigation";
 
 export default async function Admin() {
   if (await getAdminClient()) redirect("/guestList");
-  const { data: { user } } = await createClient().auth.getUser();
+  const { data: { user } } = await (await createClient()).auth.getUser();
   return (
     <>
       {user && user.app_metadata?.role !== "admin" && <p role="alert">Accesso negato.</p>}

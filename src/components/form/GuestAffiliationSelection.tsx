@@ -6,7 +6,7 @@ interface Props {
   form: UseFormReturnType<Group>;
 }
 
-const GuestAffiliationSelection = ({ form }: Props): JSX.Element => {
+const GuestAffiliationSelection = ({ form }: Props): React.JSX.Element => {
   const dropdownItems = Object.values(GuestAffiliation).map((affiliation) => {
     return { value: affiliation, label: affiliation };
   });

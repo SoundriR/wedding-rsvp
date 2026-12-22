@@ -16,7 +16,7 @@ interface Props {
   setFilters: (filters: string[]) => void;
 }
 
-const FilterSelection = (props: Props): JSX.Element => {
+const FilterSelection = (props: Props): React.JSX.Element => {
   const { groups, filters, setFilters } = props;
   const [selectItems, setSelectItems] = React.useState<ComboboxItemGroup[]>([]);
   const totalGuests = React.useMemo(

@@ -9,7 +9,7 @@ interface Props {
   children: React.ReactNode;
 }
 
-const AdminViewProvider = ({ children }: Props): JSX.Element => {
+const AdminViewProvider = ({ children }: Props): React.JSX.Element => {
   const [isAdmin, setAdmin] = useState(false);
   const [isAdminViewEnabled, setIsAdminViewEnabled] = useState(false);
   const [lastViewedPhoto, setLastViewedPhoto] = useState<string>();

@@ -48,7 +48,7 @@ const WeddingCountdown = () => {
     value: number,
     index: number,
     className?: string
-  ): JSX.Element => {
+  ): React.JSX.Element => {
     return (
       <MotionContainer
         motionProps={{

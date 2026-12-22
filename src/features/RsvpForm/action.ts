@@ -24,7 +24,7 @@ async function sendRsvpConfirmation(props: Props) {
     from: process.env.EMAIL_RECIPIENTS,
     to: props.group.email,
     subject: `Spielberger Wedding RSVP Confirmation 🎉💍`,
-    html: render(RsvpConfirmationEmailTemplate(props)),
+    html: await render(RsvpConfirmationEmailTemplate(props)),
   };
 
   await contactEmail.sendMail(mail);
@@ -35,7 +35,7 @@ export async function sendMail(props: Props) {
     from: props.group.email,
     to: process.env.EMAIL_RECIPIENTS,
     subject: `${props.group.guests[0].firstName} RSVPed`,
-    html: render(RsvpEmailTemplate(props)),
+    html: await render(RsvpEmailTemplate(props)),
   };
 
   await sendRsvpConfirmation(props);

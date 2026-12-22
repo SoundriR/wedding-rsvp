@@ -13,7 +13,7 @@ interface Props {
   message: PublicGuestMessage;
 }
 
-const GuestBookMessage = ({ message }: Props): JSX.Element => {
+const GuestBookMessage = ({ message }: Props): React.JSX.Element => {
   const [canModify, setCanModify] = useState(false);
   const [isEditing, setIsEditing] = useState(false);
   const [date, setDate] = useState<string>("");

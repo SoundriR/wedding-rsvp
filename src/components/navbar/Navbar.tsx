@@ -6,7 +6,7 @@ import Logo from "./components/Logo";
 import MenuItems from "./components/MenuItems";
 import classes from "./navbar.module.css";
 
-const Navbar = (): JSX.Element => {
+const Navbar = (): React.JSX.Element => {
   const path = usePathname();
   const management = path === "/guestList";
   const personal = path?.startsWith("/invite/");

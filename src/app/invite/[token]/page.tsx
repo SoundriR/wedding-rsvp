@@ -3,8 +3,9 @@ import WeddingHome from "../../WeddingHome";
 import {consumeRsvpRateLimit,readRsvpGuest} from "@spiel-wedding/database/rsvpService";
 import {Invitation,RSVP_TOKEN_PATTERN} from "@spiel-wedding/util/invitation";
 export const metadata={title:"Roberto & Sara",robots:{index:false,follow:false},referrer:"no-referrer" as const};
-export default async function Invite({params:{token}}:{params:{token:string}}){
- const ip=headers().get("x-forwarded-for")?.split(",")[0]??"unknown";
+export default async function Invite({params}:{params:Promise<{token:string}>}){
+ const {token}=await params;
+ const ip=(await headers()).get("x-forwarded-for")?.split(",")[0]??"unknown";
  let invitation:Invitation|null=null;
  try {
    if (RSVP_TOKEN_PATTERN.test(token)) {

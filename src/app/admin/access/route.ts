@@ -62,7 +62,7 @@ export async function POST(request: NextRequest) {
   const tokenHash = new URLSearchParams(body).get("token_hash");
   if (!tokenHash || !/^[A-Za-z0-9_-]{32,128}$/.test(tokenHash)) return invalid();
 
-  const supabase = createClient();
+  const supabase = await createClient();
   const { data: { user }, error } = await supabase.auth.verifyOtp({ type: "email", token_hash: tokenHash });
   if (error || !user) return invalid();
   if (user.app_metadata?.role !== "admin") {

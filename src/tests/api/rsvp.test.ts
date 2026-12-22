@@ -6,7 +6,7 @@ import {GET,POST} from "@spiel-wedding/app/api/rsvp/[token]/route";
 const token="a".repeat(64), origin="http://127.0.0.1:3000";
 const row={id:crypto.randomUUID(),revision:0,status:"Accepted"};
 function call(input?:unknown,t=token,source=origin){
- const params={token:t};
+ const params=Promise.resolve({token:t});
  const req=new NextRequest(origin+"/api/rsvp/"+t,{method:input===undefined?"GET":"POST",headers:{origin:source,host:"127.0.0.1:3000"},body:typeof input==="string"?input:JSON.stringify(input)});
  return input===undefined?GET(req,{params}):POST(req,{params});
 }

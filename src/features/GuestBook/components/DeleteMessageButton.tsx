@@ -15,7 +15,7 @@ interface Props {
   message: PublicGuestMessage;
 }
 
-const DeleteMessageButton = ({ message }: Props): JSX.Element => {
+const DeleteMessageButton = ({ message }: Props): React.JSX.Element => {
   const deleteMessage = async () => {
     const removedMessage = await deleteGuestMessage(message.id);
 

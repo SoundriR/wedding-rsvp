@@ -10,7 +10,7 @@ interface Props {
   event: Event;
 }
 
-const Summary = ({ groups, event }: Props): JSX.Element => {
+const Summary = ({ groups, event }: Props): React.JSX.Element => {
   const groupGuestLengths = groups.map(
     (group) => getGuestsForEvent(event, group.guests).length
   );
@@ -44,7 +44,7 @@ const Summary = ({ groups, event }: Props): JSX.Element => {
     title: string,
     total: number,
     color: string
-  ): JSX.Element => {
+  ): React.JSX.Element => {
     return (
       <div>
         <Text ta="center" fw="bold">

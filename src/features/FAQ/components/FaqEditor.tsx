@@ -26,7 +26,7 @@ import FaqPanel from "./FaqPanel";
 interface Props {
   initialValues?: FrequentlyAskedQuestion;
   label: string;
-  icon: JSX.Element;
+  icon: React.JSX.Element;
 }
 
 const createDefaultFAQ = () => ({

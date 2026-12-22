@@ -6,7 +6,7 @@ interface Props {
   affiliation?: GuestAffiliation;
 }
 
-const GuestsColumn = (props: Props): JSX.Element => {
+const GuestsColumn = (props: Props): React.JSX.Element => {
   const { guests, affiliation } = props;
 
   return (

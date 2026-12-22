@@ -13,7 +13,7 @@ interface Props {
   individual?: boolean;
 }
 
-const RsvpForm = ({ token, invitation, individual = false }: Props): JSX.Element => {
+const RsvpForm = ({ token, invitation, individual = false }: Props): React.JSX.Element => {
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string>();
   const [saved, setSaved] = useState(false);

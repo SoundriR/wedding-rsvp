@@ -29,7 +29,7 @@ interface Props {
   events: Event[];
 }
 
-const GuestTable = ({ guests, events }: Props): JSX.Element => {
+const GuestTable = ({ guests, events }: Props): React.JSX.Element => {
   const createColumn = (text: string, style?: CSSProperties) => {
     return (
       <Column style={{ padding: "0.4375rem", width: "50%" }}>

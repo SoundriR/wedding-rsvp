@@ -13,6 +13,6 @@ export async function GET() {
 
 export async function POST(request: NextRequest) {
   if (!getSameOrigin(request)) return new Response(null, { status: 403 });
-  const { error } = await createClient().auth.signOut({ scope: "local" });
+  const { error } = await (await createClient()).auth.signOut({ scope: "local" });
   return new Response(null, { status: error ? 500 : 204 });
 }

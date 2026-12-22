@@ -17,7 +17,7 @@ interface Props {
   refreshTokenStatuses: () => Promise<void>;
 }
 
-const ActionColumn = ({ group, onEdit, tokenStatus, refreshTokenStatuses }: Props): JSX.Element => {
+const ActionColumn = ({ group, onEdit, tokenStatus, refreshTokenStatuses }: Props): React.JSX.Element => {
   const [opened, { open, close }] = useDisclosure(false);
   const { mutate } = useSWRConfig();
 

@@ -4,7 +4,7 @@ import { Container } from "@mantine/core";
 import classes from "./footer.module.css";
 import { links } from "../common";
 
-const Footer = (): JSX.Element => {
+const Footer = (): React.JSX.Element => {
   const personal=usePathname()?.startsWith("/invite/");
   return (
     <Container className={classes.footer}>

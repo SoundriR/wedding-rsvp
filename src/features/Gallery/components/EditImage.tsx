@@ -16,7 +16,7 @@ interface Props {
   image: Photo;
 }
 
-const EditImage = ({ image }: Props): JSX.Element => {
+const EditImage = ({ image }: Props): React.JSX.Element => {
   const [opened, setOpened] = useState(false);
   const [showConfirmDelete, setShowConfirmDelete] = useState(false);
   const { mutate } = useSWRConfig();

@@ -14,7 +14,7 @@ interface Props {
   refreshTokenStatuses: () => Promise<void>;
 }
 
-const TableRows = (props: Props): JSX.Element => {
+const TableRows = (props: Props): React.JSX.Element => {
   return (
     <>
       {props.groups.map((group) => (

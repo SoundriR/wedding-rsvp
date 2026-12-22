@@ -23,7 +23,7 @@ const GalleryImage = ({
   isOpen,
   objectFit,
   openImage,
-}: Props): JSX.Element => {
+}: Props): React.JSX.Element => {
   const supabase = createClient();
   const { data } = supabase.storage.from("gallery").getPublicUrl(image.imagePath);
 

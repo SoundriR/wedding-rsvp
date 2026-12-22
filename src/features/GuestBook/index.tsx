@@ -24,7 +24,7 @@ function chunk(array: PublicGuestMessage[]): PublicGuestMessage[][] {
   return [head, ...chunk(tail)];
 }
 
-const GuestBook = ({ guestMessages }: Props): JSX.Element => {
+const GuestBook = ({ guestMessages }: Props): React.JSX.Element => {
   const [activePage, setPage] = useState(1);
 
   const saveMessage = async (messages: PublicGuestMessage[]): Promise<void> => {

@@ -1,4 +1,4 @@
-import {act} from "react-dom/test-utils";
+import {act} from "react";
 import {createRoot,Root} from "react-dom/client";
 import {afterEach,beforeEach,expect,it,vi} from "vitest";
 import Attendance from "../app/Attendance";

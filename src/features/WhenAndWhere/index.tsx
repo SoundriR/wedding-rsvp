@@ -5,7 +5,7 @@ import WeddingCountdown from "./components/Countdown";
 import DetailTitle from "./components/DetailTitle";
 import classes from "./styles.module.css";
 
-const WhenAndWhere = (): JSX.Element => {
+const WhenAndWhere = (): React.JSX.Element => {
   return (
     <SectionContainer greenBackground>
       <SectionTitle title="When & Where" id="whenAndWhere" />

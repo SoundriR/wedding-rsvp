@@ -5,7 +5,7 @@ interface Props {
   group: Group;
 }
 
-const AddressColumn = (props: Props): JSX.Element => {
+const AddressColumn = (props: Props): React.JSX.Element => {
   const { group } = props;
 
   if (group.address1?.length === 0) {

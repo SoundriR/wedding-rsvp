@@ -16,7 +16,7 @@ interface Props {
   gallery: Photo[];
 }
 
-const Gallery = ({ gallery }: Props): JSX.Element => {
+const Gallery = ({ gallery }: Props): React.JSX.Element => {
   const { isAdminViewEnabled } = useAdminView();
   const [opened, { open, close }] = useDisclosure(false);
   const isMobile = useMediaQuery("(max-width: 50em)");
