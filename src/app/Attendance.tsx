@@ -70,7 +70,7 @@ function confirmation(firstName:string, submitted:Person[], people:Person[]):Rec
        text:"Ci mancherai. Ti mandiamo un abbraccio!"};
 }
 
-export default function Attendance({initial, firstName}:{initial:Person[]; firstName:string}) {
+export default function Attendance({initial, firstName, credential}:{initial:Person[]; firstName:string; credential?:string}) {
   const [people,setPeople] = useState(initial);
   const [changes,setChanges] = useState<Record<string,Change>>({});
   const [busy,setBusy] = useState(false);
@@ -116,17 +116,18 @@ export default function Attendance({initial, firstName}:{initial:Person[]; first
     setBusy(true);
     setError("");
     try {
-      const url="/api/rsvp/"+location.pathname.split("/")[2];
+      const url=credential ? "/api/rsvp/access" : "/api/rsvp/"+location.pathname.split("/")[2];
+      const auth:Record<string,string>=credential ? {Authorization:"Bearer "+credential} : {};
       const rows=changed.map(({id})=>{
         const {status,note,revision}=changes[id];
         return {id,revision,status,note:status==="Accepted"?note:undefined};
       });
-      const result=await fetch(url,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(rows)});
+      const result=await fetch(url,{method:"POST",headers:{...auth,"Content-Type":"application/json"},body:JSON.stringify(rows)});
       if (!result.ok) {
         setError((await result.json()).error || "Risposta non salvata. Riprova.");
         return;
       }
-      const updated=await fetch(url,{cache:"no-store"});
+      const updated=await fetch(url,{cache:"no-store",headers:auth});
       if (!updated.ok) throw Error();
       const saved:Person[]=(await updated.json()).people;
       if (!rows.every(row=>saved.some(p=>p.id===row.id && p.status===row.status && p.revision===row.revision+1))) {

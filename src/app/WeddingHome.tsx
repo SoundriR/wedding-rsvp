@@ -5,9 +5,9 @@ import WeddingCountdown from "./WeddingCountdown";
 import classes from "./home.module.css";
 import { weddingContent } from "@spiel-wedding/config/wedding-content";
 
-type Props={invitation?:Invitation; invalid?:boolean};
+type Props={invitation?:Invitation; invalid?:boolean; credential?:string};
 
-export default function WeddingHome({ invalid, invitation }: Props) {
+export default function WeddingHome({ invalid, invitation, credential }: Props) {
   const { couple, date, home, assets } = weddingContent;
   const flowerStyle = {
     "--home-flower-left": `url("${assets.heroLeftFlower}")`,
@@ -55,7 +55,7 @@ export default function WeddingHome({ invalid, invitation }: Props) {
         )}
       </Programme>
       {invitation&&<section className={classes.rsvp} id="rsvp">
-        <Attendance initial={invitation.people} firstName={invitation.firstName}/>
+        <Attendance initial={invitation.people} firstName={invitation.firstName} credential={credential}/>
       </section>}
 
       <section className={classes.faq} id="faq" aria-labelledby="faq-title">

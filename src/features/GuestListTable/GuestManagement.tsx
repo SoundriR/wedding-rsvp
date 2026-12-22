@@ -17,6 +17,7 @@ import { useEffect, useState } from "react";
 import { useMediaQuery } from "@mantine/hooks";
 import styles from "./dashboard.module.css";
 import { copyInvite } from "./copyInvite";
+import { invitationUrl } from "@spiel-wedding/util/invitation";
 import Papa from "papaparse";
 import { columns, hasDietaryNote, Entry, Guest, preview, valid } from "@spiel-wedding/util/weddingGuests";
 
@@ -130,7 +131,7 @@ export default function GuestManagement({
         : Object.fromEntries(
             data.links.map((x: { guest_id: string; token: string }) => [
               x.guest_id,
-              (origin || window.location.origin) + "/invite/" + x.token,
+              invitationUrl(origin || window.location.origin, x.token),
             ]),
           ),
     );

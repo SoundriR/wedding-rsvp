@@ -4,6 +4,7 @@ import { getAdminClient } from "@spiel-wedding/database/adminSession";
 import { getGuestRsvpLinks, persistGuestRsvpToken } from "@spiel-wedding/database/rsvpService";
 import { NextRequest, NextResponse } from "next/server";
 import { getSameOrigin } from "@spiel-wedding/util/requestOrigin";
+import { invitationUrl } from "@spiel-wedding/util/invitation";
 
 const UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 const privateHeaders = { "Cache-Control": "no-store", "Referrer-Policy": "no-referrer" };
@@ -15,7 +16,7 @@ async function issueLink(supabase: NonNullable<Awaited<ReturnType<typeof getAdmi
   });
   if (error || typeof token !== "string") throw new Error("Unable to issue RSVP token");
   await persistGuestRsvpToken(guestId, token);
-  return `${origin}/invite/${token}`;
+  return invitationUrl(origin, token);
 }
 export async function GET() {
   const supabase = await getAdminClient();

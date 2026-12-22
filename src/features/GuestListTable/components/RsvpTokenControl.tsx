@@ -5,6 +5,7 @@ import { useDisclosure } from "@mantine/hooks";
 import { showNotification } from "@mantine/notifications";
 import { IconLink } from "@tabler/icons-react";
 import { useState } from "react";
+import { invitationUrl } from "@spiel-wedding/util/invitation";
 
 export interface TokenStatus {
   group_id: string;
@@ -40,7 +41,7 @@ const RsvpTokenControl = ({ groupId, status, onRefresh }: Props) => {
       });
       const result = await response.json();
       if (!response.ok || typeof result.token !== "string") throw new Error(result.error ?? "Generazione non riuscita.");
-      setLink(`${(process.env.CANONICAL_ORIGIN || window.location.origin)}/invite/${result.token}`);
+      setLink(invitationUrl(process.env.CANONICAL_ORIGIN || window.location.origin, result.token));
       await onRefresh();
       showNotification({ color: "teal", message: "Nuovo link RSVP generato; il link precedente è stato revocato." });
     } catch (error) {

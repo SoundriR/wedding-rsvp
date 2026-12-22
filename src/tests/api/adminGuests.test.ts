@@ -98,7 +98,7 @@ describe("admin guest management API", () => {
     mocks.persist.mockRejectedValueOnce(new Error("storage error"));
     expect((await post({ guestId: first.guest_id })).status).toBe(502);
     const response = await post({ guestId: first.guest_id });
-    expect(await response.json()).toEqual({ link: `${origin}/invite/${firstToken}` });
+    expect(await response.json()).toEqual({ link: `${origin}/invite/access#${firstToken}` });
   });
 
   it("uses the browser host when Next.js normalizes the loopback URL", async () => {

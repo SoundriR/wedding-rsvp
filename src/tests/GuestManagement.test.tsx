@@ -96,7 +96,7 @@ describe.each(["https://wedding.example", ""])("dashboard origin %s", (configure
     });
     await act(async () => button("Copia link").click());
     expect(writeText).toHaveBeenCalledWith(
-      (configured || location.origin) + "/invite/demo",
+      configured ? configured + "/invite/access#demo" : location.origin + "/invite/demo",
     );
     expect(request).toHaveBeenCalledTimes(1);
     expect(document.querySelector('[role="dialog"]')).toBeNull();

@@ -11,6 +11,24 @@ function call(input?:unknown,t=token,source=origin){
  return input===undefined?GET(req,{params}):POST(req,{params});
 }
 beforeEach(()=>{vi.resetAllMocks();service.consumeRsvpRateLimit.mockResolvedValue(true);service.submitGuestRsvp.mockResolvedValue(true)});
+it("keeps the HTTPS bearer outside the URL on read and write",async()=>{
+ const params=Promise.resolve({token:"access"});
+ const url=origin+"/api/rsvp/access";
+ const headers={authorization:"Bearer "+token,origin,host:"127.0.0.1:3000"};
+ service.readRsvpGuest.mockResolvedValue({people:[row]});
+ expect((await GET(new NextRequest(url,{headers}),{params})).status).toBe(200);
+ expect(service.readRsvpGuest).toHaveBeenCalledWith(token);
+ expect((await POST(new NextRequest(url,{headers,method:"POST",body:JSON.stringify([row])}),{params})).status).toBe(200);
+ expect(service.submitGuestRsvp).toHaveBeenCalledWith(token,[row]);
+});
+it("rejects missing credentials and cross-origin bearer writes",async()=>{
+ const params=Promise.resolve({token:"access"});
+ const url=origin+"/api/rsvp/access";
+ expect((await GET(new NextRequest(url),{params})).status).toBe(404);
+ const headers={authorization:"Bearer "+token,origin:"https://other.invalid",host:"127.0.0.1:3000"};
+ expect((await POST(new NextRequest(url,{headers,method:"POST",body:JSON.stringify([row])}),{params})).status).toBe(403);
+ expect(service.submitGuestRsvp).not.toHaveBeenCalled();
+});
 it("returns the current person scope without caching",async()=>{
  const data={firstName:"Marco",people:[row]};service.readRsvpGuest.mockResolvedValue(data);
  const result=await call();expect(await result.json()).toEqual(data);expect(result.headers.get("cache-control")).toBe("no-store");
