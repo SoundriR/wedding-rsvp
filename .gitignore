@@ -49,3 +49,6 @@ next-env.d.ts
 /exports/
 /backups/
 /guest-lists/
+
+/.next-fixture/
+/*.log

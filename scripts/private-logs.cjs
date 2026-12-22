@@ -1,4 +1,4 @@
-// Next 14 records request URLs in .next/trace even with access logs hidden.
+// Next.js records request URLs in .next/trace even with access logs hidden.
 // This preload is confined to the development CLI and its server worker.
 const { reporter } = require("next/dist/trace/report");
 const redact = value => value.replace(/[a-f0-9]{64}/gi, "[redacted]");

@@ -59,7 +59,7 @@ export const metadata: Metadata = {
 
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="it" className={`${editorial.variable} ${interfaceFont.variable}`}>
+    <html lang="it" data-mantine-color-scheme="light" className={`${editorial.variable} ${interfaceFont.variable}`}>
       <body>
         <ColorSchemeScript />
         <Providers>

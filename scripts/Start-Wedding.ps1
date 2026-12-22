@@ -36,7 +36,7 @@ try {
     if (!$listeners.Where({$_.LocalAddress -eq '127.0.0.1'}).Count) {
         if ($owned.Where({!$_.CommandLine.Contains($mobile)}).Count) { throw 'Next del progetto presente su altra porta o in avvio. Usa Arresta sito e riprova.' }
         Write-Host 'Avvio Next.js sulla porta 3000'
-        Start-Process node.exe -ArgumentList ('-r ./scripts/private-logs.cjs "'+$next+'" dev -H 127.0.0.1 -p 3000') -WorkingDirectory $root -WindowStyle Hidden
+        Start-Process node.exe -ArgumentList ('--require ./scripts/private-logs.cjs "'+$next+'" dev --webpack -H 127.0.0.1 -p 3000') -WorkingDirectory $root -WindowStyle Hidden
     }
     Wait-Wedding 'Verifico la homepage' { Test-WeddingPage }
     $url = $base

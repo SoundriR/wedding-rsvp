@@ -34,9 +34,9 @@ function Test-WeddingBackend {
 function Get-WeddingProcesses {
     $worker = Join-Path $root 'node_modules\next\dist\server\lib\start-server.js'
     Get-CimInstance Win32_Process -Filter "Name='node.exe'" | Where-Object {
-        $_.CommandLine -match ('^("[^"]+"|\S+)\s+(?:-r \./scripts/private-logs\.cjs )?"?' + [regex]::Escape($worker) + '"?(\s|$)') -or
-        $_.CommandLine -match ('^("[^"]+"|\S+)\s+(?:-r \./scripts/private-logs\.cjs )?"?' + [regex]::Escape($next) + '"?\s+dev(\s|$)') -or
-        $_.CommandLine -match ('^("[^"]+"|\S+)\s+(?:-r \./scripts/private-logs\.cjs )?"?' + [regex]::Escape($mobile) + '"?\s')
+        $_.CommandLine -match ('^("[^"]+"|\S+)\s+(?:(?:-r|--require) \./scripts/private-logs\.cjs )?"?' + [regex]::Escape($worker) + '"?(\s|$)') -or
+        $_.CommandLine -match ('^("[^"]+"|\S+)\s+(?:(?:-r|--require) \./scripts/private-logs\.cjs )?"?' + [regex]::Escape($next) + '"?\s+dev(\s|$)') -or
+        $_.CommandLine -match ('^("[^"]+"|\S+)\s+(?:(?:-r|--require) \./scripts/private-logs\.cjs )?"?' + [regex]::Escape($mobile) + '"?\s')
     }
 }
 

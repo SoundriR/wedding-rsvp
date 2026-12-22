@@ -1,3 +1,4 @@
+"use client";
 import Link from "next/link";
 import { Alert, Button, Container, Stack, Text } from "@mantine/core";
 

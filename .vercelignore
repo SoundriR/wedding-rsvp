@@ -10,3 +10,13 @@ scripts
 *.log
 *.tsbuildinfo
 src/app/opengraph-image.png
+
+.next-fixture
+.github
+*.dump
+*.backup
+*.bak
+*.xlsx
+exports
+backups
+guest-lists
