@@ -63,7 +63,6 @@ export default function WeddingGiftSection({ gift }: { gift: WeddingGift }) {
       <h2 id={titleId}>{content.title}</h2>
       <p>{content.presence}</p>
       <p>{content.dedication}</p>
-      <p className={classes.signature}>{content.signature}</p>
       <button type="button" className={classes.button} aria-expanded={open} aria-controls={panelId}
         onClick={() => setOpen(previous => !previous)}>
         {open ? content.close : content.open}

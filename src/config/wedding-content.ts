@@ -46,7 +46,6 @@ export const weddingContent = {
       welcome: "Per rendere ancora più speciale questa giornata, abbiamo il piacere di ospitarti a Tenuta La Quassa per la notte del nostro matrimonio.",
       gift: "Un piccolo regalo da parte nostra, per prolungare la magia di questa giornata e risvegliarci insieme nella splendida cornice della tenuta.",
       night: "Notte tra il 2 e il 3 giugno 2027",
-      closing: "Con affetto, Roberto & Sara",
     },
     agenda: [
       ["16:00–17:00","Cerimonia","Parco",73,66],
@@ -60,7 +59,6 @@ export const weddingContent = {
       title: "Un pensiero per noi",
       presence: "Il regalo più bello sarà avervi accanto nel giorno del nostro matrimonio.",
       dedication: "Se desiderate farci un pensiero, potrete contribuire ai sogni e ai progetti che ci aspettano nella nostra nuova vita insieme.",
-      signature: "Con affetto, Roberto & Sara",
       open: "Coordinate per il bonifico",
       close: "Nascondi coordinate",
       accountHolder: "Intestatario",

@@ -552,8 +552,3 @@
   font: 600 .94rem/1.6 var(--font-interface);
   text-wrap: balance;
 }
-.dedication {
-  margin: 1.15rem auto 0;
-  font: italic 500 clamp(1.55rem, 4vw, 2rem)/1.2 var(--font-editorial);
-  text-wrap: balance;
-}

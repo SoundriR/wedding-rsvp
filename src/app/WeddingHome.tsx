@@ -51,7 +51,6 @@ export default function WeddingHome({ invalid, invitation, credential }: Props) 
             <p className={classes.bodyCopy}>{home.overnight.welcome}</p>
             <p className={classes.bodyCopy}>{home.overnight.gift}</p>
             <p className={classes.night}>{home.overnight.night}</p>
-            <p className={classes.dedication}>{home.overnight.closing}</p>
           </section>
         )}
       </Programme>
