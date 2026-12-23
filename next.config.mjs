@@ -56,6 +56,8 @@ const nextConfig = {
   },
   experimental: {
     agentUpgrade: false,
+    // Mobile LAN blocks the HMR WebSocket. Keep dev hydration on the HTTP response.
+    reactDebugChannel: false,
     optimizePackageImports: [
       "@hello-pangea/dnd",
       "@mantine/carousel",

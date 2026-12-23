@@ -102,3 +102,7 @@ Dopo la rilettura della risposta salvata, il titolo riceve il focus con preventS
 ## Fase 9.6 · Assegnazione individuale
 
 L’assegnazione resta sul profilo personale, indipendente dalla delega. La revoca ha effetto ricaricando lo stesso link. Il CSV crea soltanto nuovi invitati e continua a rifiutare i duplicati. L’assenza della sesta colonna mantiene compatibilità con i file precedenti. Un amministratore revoca scegliendo No nella scheda.
+
+## Wedding Gift · autorizzazione e configurazione
+
+Il perimetro di lettura resta quello del token individuale. L’applicazione aggiunge le coordinate dopo la verifica della presenza del titolare. Il gruppo, l’apertura del modulo e le risposte degli altri membri sono indipendenti. La validazione server combina il formato nazionale dal registro Swift e la checksum MOD 97. Il valore demo esatto è ammesso solo in locale con configurazione esplicita, anche in una build locale. Vercel Preview e Production lo rifiutano. [Registro Swift](https://www.swift.com/sites/default/files/files/iban-registry_4.pdf).

@@ -147,3 +147,9 @@ Il 2 giugno 2027 la cerimonia inizia alle 16, seguono aperitivo alle 17, cena al
 La dedica “Una notte con noi” riguarda la notte tra il 2 e il 3 giugno 2027. Compare dopo la tenuta solo per il titolare di un invito valido con assegnazione. Nessuna conferma, camera o variazione al calendario. Il rifiuto della partecipazione non revoca l’assegnazione. La delega non la estende.
 
 In creazione e modifica scegliere Sì o No. La scheda mostra lo stato e la lista segnala le assegnazioni con una luna accessibile. Il filtro si combina con nome, gruppo e risposta. Il totale nel pannello conta tutte le assegnazioni, comprese quelle di persone disattivate. Il filtro non restringe la vista alimentare dedicata.
+
+## Wedding Gift · Un pensiero per noi
+
+La dedica è una sezione autonoma dopo l’RSVP e prima del congedo. Compare con un token individuale valido, un invitato attivo, la sua presenza confermata su Supabase e la configurazione server abilitata e valida. Le scadenze RSVP limitano la scrittura. La dedica resta disponibile dopo la chiusura delle modifiche.
+
+Una risposta delegata abilita il membro confermato sul suo link. Il referente e gli altri membri seguono ciascuno il proprio stato. Una risposta in attesa, un rifiuto, una revoca, una disattivazione o un errore di lettura escludono le coordinate. La rilettura dopo un salvataggio riuscito aggiorna la dedica nella pagina. Il pannello parte chiuso a ogni accesso. L’IBAN si può copiare in formato compatto o selezionare manualmente.

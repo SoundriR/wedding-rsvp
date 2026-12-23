@@ -10,7 +10,7 @@ export default async function Invite({params}:{params:Promise<{token:string}>}){
  try {
    if (RSVP_TOKEN_PATTERN.test(token)) {
      if (!await consumeRsvpRateLimit(token,ip,"read")) throw new Error();
-     invitation = await readRsvpGuest(token) as Invitation | null;
+     invitation = await readRsvpGuest(token);
    }
  } catch {
    return <section role="alert">Servizio temporaneamente non disponibile. <a href="">Riprova tra poco</a></section>;

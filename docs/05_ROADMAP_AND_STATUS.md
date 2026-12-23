@@ -117,3 +117,7 @@ Restano da verificare la LAN fisica (lettura firewall negata), Safari e tastiera
 ## Fase 9.4 · Calendario a un tocco e ingresso di Via Milano
 
 Verificati build, typecheck, 57 test mirati e Chrome con sei profili simulati su invito sintetico. La richiesta Google è stata intercettata in locale. Redirect 307 verificato in locale e con il relay aggiornato su loopback. Il relay LAN precedente restituiva 403 su /indicazioni durante il collaudo. Riprovare dopo il riavvio del relay. Restano le prove native iOS/Android, con invito personale reale di test e dominio HTTPS configurato.
+
+## Wedding Gift · stato della prossima candidata
+
+La dedica e la configurazione server sono implementate sul ramo di sviluppo. Questa fase si inserisce dopo il checkpoint `7b9279e` e va inclusa nella prossima candidata, proposta `v1.0.0-rc.2`, dopo il collaudo sui telefoni fisici e il consolidamento della fase 9.7. Il rilascio Production e l’invio degli inviti reali richiedono approvazione e i controlli nella [guida al rilascio](RELEASE.md).

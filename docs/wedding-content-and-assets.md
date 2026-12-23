@@ -18,3 +18,7 @@ Gli asset pubblici risiedono in `public/assets/images/` e si usano con percorsi 
 ## Inviti di prova
 
 Le vecchie fixture multi-evento e i relativi link di esempio sono superati. Seguire [sviluppo locale](LOCAL_DEVELOPMENT.md). Non salvare i link nei documenti. La mappa pubblica è `public/images/Ispra.svg`. Usare `venue.entrance` per gli ospiti e riservare `venue.officialAddress` alla sede formale.
+
+## Dedica «Un pensiero per noi»
+
+Titolo, testi, firma, etichette dei controlli, causale facoltativa e avviso dimostrativo sono in `src/config/wedding-content.ts`. I valori bancari provengono dalla configurazione server del singolo ambiente. La dedica usa i font locali e i colori esistenti.

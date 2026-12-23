@@ -4,6 +4,8 @@ import { createCipheriv, createDecipheriv, createHash, randomBytes } from "crypt
 import { createClient as createSupabaseClient } from "@supabase/supabase-js";
 import { Database, Json } from "@spiel-wedding/types/supabase.types";
 import { SubmitRsvpPayload } from "@spiel-wedding/types/Guest";
+import { isPersonallyConfirmed, type Invitation } from "@spiel-wedding/util/invitation";
+import { getWeddingGift } from "@spiel-wedding/config/wedding-gift.server";
 
 const getServiceClient = () => {
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
@@ -88,7 +90,10 @@ export const readRsvpGroup = async (token: string) => {
 export const readRsvpGuest = async (token: string) => {
   const { data, error } = await getServiceClient().rpc("get_rsvp_guest", { p_token: token });
   if (error) throw new Error("RSVP unavailable");
-  return data as Json;
+  const invitation = data as Invitation | null;
+  if (!invitation?.people?.some(isPersonallyConfirmed)) return invitation;
+  const weddingGift = getWeddingGift();
+  return weddingGift ? { ...invitation, weddingGift } : invitation;
 };
 
 export const submitGuestRsvp = async (token: string, payload: Json) => {

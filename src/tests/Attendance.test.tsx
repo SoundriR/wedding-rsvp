@@ -2,10 +2,11 @@ import {act} from "react";
 import {createRoot,Root} from "react-dom/client";
 import {afterEach,beforeEach,expect,it,vi} from "vitest";
 import Attendance from "../app/Attendance";
-import {Person} from "../util/invitation";
+import {Person, type WeddingGift} from "../util/invitation";
 
 const marco:Person={id:"m",name:"Marco Rossi",self:true,status:"No Response",open:true,revision:0,note:null};
 const giulia:Person={...marco,id:"g",name:"Giulia Bianchi",self:false};
+const demoGift:WeddingGift={iban:"IT00X0000000000000000000000",accountHolder:"Intestatario di esempio",demo:true};
 const request=vi.fn();
 let root:Root;
 let host:HTMLDivElement;
@@ -23,8 +24,8 @@ afterEach(()=>{
   vi.unstubAllGlobals();
 });
 
-function show(people:Person[],firstName="Marco"){
-  act(()=>root.render(<Attendance initial={people} firstName={firstName}/>));
+function show(people:Person[],firstName="Marco", initialGift?:WeddingGift){
+  act(()=>root.render(<Attendance initial={people} firstName={firstName} initialGift={initialGift}/>));
 }
 function choose(index:number){
   act(()=>host.querySelectorAll("input")[index].click());
@@ -38,6 +39,60 @@ function saved(...people:Person[]){
 }
 const title=()=>host.querySelector("h2")!;
 const payload=()=>JSON.parse(request.mock.calls[0][1].body);
+
+it("aggiorna la dedica solo dalla rilettura autorizzata, anche dopo più modifiche", async () => {
+  const confirmed: Person = {...marco, status:"Accepted", revision:1};
+  show([marco]);
+  choose(0);
+  request.mockResolvedValueOnce({ok:true})
+    .mockResolvedValueOnce({ok:true,json:async()=>({people:[confirmed],weddingGift:demoGift})});
+  await click("Invia risposta");
+  expect(host.querySelector("#rsvp")?.nextElementSibling?.textContent).toContain("Un pensiero per noi");
+  expect(host.textContent).not.toContain("Intestatario di esempio");
+  await click("Coordinate per il bonifico");
+  expect(host.textContent).toContain("IBAN dimostrativo non valido");
+  await click("Modifica risposta");
+  choose(1);
+  const declined: Person = {...confirmed,status:"Declined",revision:2};
+  saved(declined);
+  await click("Salva modifiche");
+  expect(host.textContent).not.toContain("Un pensiero per noi");
+  await click("Modifica risposta");
+  choose(0);
+  request.mockResolvedValueOnce({ok:true}).mockResolvedValueOnce({
+    ok:true,json:async()=>({people:[{...confirmed,revision:3}],weddingGift:demoGift}),
+  });
+  await click("Salva modifiche");
+  expect(host.textContent).toContain("Un pensiero per noi");
+  expect(host.textContent).not.toContain("Intestatario di esempio");
+});
+
+it("non mostra la dedica dopo un salvataggio fallito o una rilettura fallita", async () => {
+  show([marco]);
+  choose(0);
+  request.mockResolvedValueOnce({ok:false,status:409,json:async()=>({error:"Conflitto"})});
+  await click("Invia risposta");
+  expect(host.textContent).not.toContain("Un pensiero per noi");
+  request.mockResolvedValueOnce({ok:true}).mockResolvedValueOnce({ok:false,status:503});
+  await click("Invia risposta");
+  expect(host.textContent).not.toContain("Un pensiero per noi");
+});
+
+it.each([true, false])("gestisce la copia dell'IBAN sul browser (successo: %s)", async success => {
+  const writeText = vi.fn();
+  if (success) writeText.mockResolvedValue(undefined);
+  else writeText.mockRejectedValue(new DOMException("Denied", "NotAllowedError"));
+  vi.stubGlobal("navigator", { clipboard:{writeText}, userAgent:"", platform:"" });
+  show([{...marco,status:"Accepted",open:false}], "Marco", demoGift);
+  await click("Coordinate per il bonifico");
+  expect(host.textContent).toContain(demoGift.iban.match(/.{1,4}/g)?.join(" "));
+  await click("Copia IBAN");
+  expect(writeText).toHaveBeenCalledWith(demoGift.iban);
+  expect(host.textContent?.includes("IBAN copiato")).toBe(success);
+  expect(host.textContent?.includes("manualmente")).toBe(!success);
+  await click("Nascondi coordinate");
+  expect(host.textContent).not.toContain("Intestatario di esempio");
+});
 
 it.each(["Accepted","Declined"] as const)("conferma individuale %s, nome composto e focus",async status=>{
   show([marco],"Marco Antonio");

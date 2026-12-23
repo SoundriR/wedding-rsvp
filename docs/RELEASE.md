@@ -54,3 +54,13 @@ Alle 05:17, 13:17 e 21:17 UTC la Data API deve restituire 200 e 1. Sono possibil
 Prima del tag verificare [stato e test](05_ROADMAP_AND_STATUS.md), autorizzazioni della migrazione pernottamento, verdetto sui test ereditati, relay aggiornato, collaudo fisico e approvazione di Roberto. Le credenziali demo di un ramo storico locale non vanno pubblicate né riutilizzate in cloud. La chiave server locale coincide con una chiave storica. Verificare l’eventuale esposizione e pianificare separatamente un’eventuale rotazione con ricifratura e verifica dei link prima di ritirare la vecchia chiave. Nessuna rotazione automatica.
 
 Solo dopo approvazione, messaggio proposto `release: consolidate wedding website v1.0.0-rc.1`. Il tag annotato deve identificare esattamente il commit approvato. Le operazioni cloud rimangono separate.
+
+## Wedding Gift · configurazione manuale su Vercel
+
+1. Aprire [Settings → Environment Variables per wedding-rsvp](https://vercel.com/roby-2053/wedding-rsvp/settings/environment-variables) e verificare di essere nel team e nel progetto corretti.
+2. Creare `WEDDING_GIFT_IBAN` con il proprio IBAN e `WEDDING_GIFT_ACCOUNT_HOLDER` con l’intestatario effettivo. Inserire entrambi privatamente nella dashboard Vercel.
+3. Impostare `WEDDING_GIFT_ENABLED=true`. Selezionare esclusivamente Production per tutte e tre le variabili e salvare. La configurazione predefinita tiene la sezione disabilitata.
+4. Dopo il via libera, effettuare un nuovo deployment Production dal sorgente approvato. Usare un invito sintetico confermato autorizzato per verificare personalmente intestatario e IBAN. Tenere valori e link fuori da screenshot, log e report.
+5. Per disattivare la sezione impostare `WEDDING_GIFT_ENABLED=false` in Production ed effettuare un nuovo deployment. I deployment precedenti conservano la propria configurazione. Se occorre ritirare anche un vecchio deployment, verificare gli URL ancora raggiungibili e concordarne il ritiro.
+
+Per configurare la dedica bastano le variabili Vercel. Il codice e Supabase non richiedono modifiche e l’IBAN resta privato, senza condividerlo con l’AI. La validazione formale non verifica la titolarità del conto. [Guida Vercel alle variabili d’ambiente](https://vercel.com/docs/environment-variables/managing-environment-variables).

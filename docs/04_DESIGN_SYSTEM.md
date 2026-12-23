@@ -132,3 +132,7 @@ Sul fondo oliva, il riepilogo personale mostra lo stato, la nota etichettata su 
 ## Dedica notturna
 
 Tra la tenuta e il programma, una luna lineare introduce il titolo in Cormorant Garamond. Un fondo avorio con una lieve tinta salvia accompagna due paragrafi in DM Sans, data e firma. In assenza di assegnazione non si genera la sezione. La luna nella lista amministrativa ha nome accessibile “Pernottamento in tenuta”.
+
+## Dedica Wedding Gift
+
+La dedica centrata usa fondo Warm Ivory, Cormorant Garamond per titolo e firma, DM Sans per testo e coordinate. Il controllo secondario ha un bordo Deep Olive e un’area attiva di almeno 44 px. Il pannello Soft Champagne è inizialmente chiuso. L’IBAN è selezionabile, raggruppato a quattro caratteri e va a capo su schermi stretti. Il focus è visibile e l’animazione di comparsa del pannello segue le preferenze di movimento ridotto.

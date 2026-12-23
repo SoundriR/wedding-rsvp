@@ -1,10 +1,11 @@
 "use client";
 
 import {useEffect, useRef, useState} from "react";
-import {Person} from "@spiel-wedding/util/invitation";
+import {isPersonallyConfirmed, type Invitation, type Person, type WeddingGift} from "@spiel-wedding/util/invitation";
 import {weddingContent} from "@spiel-wedding/config/wedding-content";
 import {googleCalendar} from "../util/calendar";
 import classes from "./home.module.css";
+import WeddingGiftSection from "../features/WeddingGiftSection";
 
 type Change = Pick<Person,"status" | "revision"> & {note?:string};
 type Receipt = {title:string; text:string};
@@ -70,8 +71,11 @@ function confirmation(firstName:string, submitted:Person[], people:Person[]):Rec
        text:"Ci mancherai. Ti mandiamo un abbraccio!"};
 }
 
-export default function Attendance({initial, firstName, credential}:{initial:Person[]; firstName:string; credential?:string}) {
+export default function Attendance({initial, firstName, credential, initialGift}:{
+  initial:Person[]; firstName:string; credential?:string; initialGift?:WeddingGift;
+}) {
   const [people,setPeople] = useState(initial);
+  const [weddingGift,setWeddingGift] = useState(initialGift);
   const [changes,setChanges] = useState<Record<string,Change>>({});
   const [busy,setBusy] = useState(false);
   const [error,setError] = useState("");
@@ -124,17 +128,20 @@ export default function Attendance({initial, firstName, credential}:{initial:Per
       });
       const result=await fetch(url,{method:"POST",headers:{...auth,"Content-Type":"application/json"},body:JSON.stringify(rows)});
       if (!result.ok) {
+        if (result.status === 404) setWeddingGift(undefined);
         setError((await result.json()).error || "Risposta non salvata. Riprova.");
         return;
       }
       const updated=await fetch(url,{cache:"no-store",headers:auth});
       if (!updated.ok) throw Error();
-      const saved:Person[]=(await updated.json()).people;
+      const {people:saved,weddingGift:savedGift}:Invitation=await updated.json();
       if (!rows.every(row=>saved.some(p=>p.id===row.id && p.status===row.status && p.revision===row.revision+1))) {
+        setWeddingGift(undefined);
         setError("Risposta cambiata. Ricarica la pagina per verificare lo stato attuale.");
         return;
       }
       setPeople(saved);
+      setWeddingGift(savedGift);
       setChanges(old=>{
         const copy={...old};
         for (const {id} of rows) delete copy[id];
@@ -142,6 +149,7 @@ export default function Attendance({initial, firstName, credential}:{initial:Per
       });
       setReceipt(confirmation(firstName,changed,saved));
     } catch {
+      setWeddingGift(undefined);
       setError("Verifica il salvataggio ricaricando la pagina.");
     } finally {
       setBusy(false);
@@ -153,7 +161,7 @@ export default function Attendance({initial, firstName, credential}:{initial:Per
   const submitLabel = (changed.length ? changed : forms).some(p=>!pending(p)) ? "Salva modifiche"
     : changed.length>1 ? "Invia "+changed.length+" risposte" : "Invia risposta";
 
-  return <div className={classes.answers}>
+  const answers = <div className={classes.answers}>
     <h2 ref={heading} id="risposta" tabIndex={-1}>
       {receipt?.title ?? (hasSummary ? single?"La tua risposta":"Le vostre risposte" : weddingContent.home.rsvp.title)}
     </h2>
@@ -166,7 +174,7 @@ export default function Attendance({initial, firstName, credential}:{initial:Per
         {single ? <strong>{pending(p)?"In attesa":p.status==="Accepted"?"Presenza confermata":"Hai comunicato che non potrai esserci"}</strong>
           : <div><span>{displayName(p.name)}{p.self?" · tu":""}</span><strong>{p.self && p.status==="Accepted"?"Presenza confermata":statusLabel[p.status]}</strong></div>}
         {receipt && pending(p) && p.self && <p>La tua risposta è ancora in attesa</p>}
-        {p.self && p.status==="Accepted" && <>
+        {isPersonallyConfirmed(p) && <>
           {p.note?.trim() && <p><small>Esigenze alimentari</small>{p.note.trim()}</p>}
           <CalendarAction/>
         </>}
@@ -197,4 +205,9 @@ export default function Attendance({initial, firstName, credential}:{initial:Per
       onClick={save}>{busy?"Salvataggio in corso…":submitLabel}</button>}
     {error && <p role="alert">{error}</p>}
   </div>;
+
+  return <>
+    <section className={classes.rsvp} id="rsvp">{answers}</section>
+    {weddingGift && people.some(isPersonallyConfirmed) && <WeddingGiftSection gift={weddingGift}/>}
+  </>;
 }

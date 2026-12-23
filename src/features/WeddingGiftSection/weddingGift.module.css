@@ -1,0 +1,97 @@
+.gift {
+  padding: clamp(2.5rem, 6vw, 4.5rem) var(--page-gutter);
+  background: var(--color-ivory);
+  text-align: center;
+}
+
+.gift h2 {
+  margin: 0 0 var(--space-2);
+  font-size: clamp(2.25rem, 5vw, 3.75rem);
+  line-height: 1.05;
+}
+
+.gift > p {
+  max-width: 46ch;
+  margin: 0 auto var(--space-2);
+  color: var(--color-body-muted);
+  line-height: 1.65;
+}
+
+.gift .signature {
+  margin-bottom: var(--space-3);
+  color: var(--color-olive);
+  font-family: var(--font-editorial);
+  font-size: 1.5rem;
+  font-style: italic;
+}
+
+.button {
+  min-height: max(44px, 2.75rem);
+  max-width: 100%;
+  padding: .5rem 1rem;
+  border: 1px solid var(--color-olive);
+  border-radius: var(--radius-soft);
+  background: transparent;
+  color: var(--color-olive);
+  font-weight: var(--font-weight-medium);
+  cursor: pointer;
+}
+
+.button:hover {
+  background: var(--color-olive);
+  color: var(--color-ivory);
+}
+
+.panel {
+  max-width: 32rem;
+  margin: var(--space-2) auto 0;
+  padding: clamp(1rem, 4vw, 1.75rem);
+  border: var(--separator);
+  border-radius: var(--radius-soft);
+  background: var(--color-champagne);
+  overflow-wrap: anywhere;
+}
+
+.panel:not([hidden]) {
+  animation: reveal .18s ease-out;
+}
+
+@keyframes reveal {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+.details {
+  margin: 0;
+}
+
+.details > div + div {
+  margin-top: var(--space-2);
+  padding-top: var(--space-2);
+  border-top: var(--separator);
+}
+
+.details dt {
+  font-weight: var(--font-weight-semibold);
+}
+
+.details dd {
+  margin: .25rem 0 0;
+}
+
+.details dd:has(button) {
+  margin-top: var(--space-1);
+}
+
+.iban {
+  font-variant-numeric: tabular-nums slashed-zero;
+  letter-spacing: .04em;
+  text-wrap: balance;
+  user-select: text;
+  -webkit-user-select: text;
+}
+
+.demo {
+  color: var(--color-body-muted);
+  font-size: .9rem;
+}

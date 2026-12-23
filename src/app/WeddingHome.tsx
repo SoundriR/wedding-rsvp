@@ -54,9 +54,11 @@ export default function WeddingHome({ invalid, invitation, credential }: Props) 
           </section>
         )}
       </Programme>
-      {invitation&&<section className={classes.rsvp} id="rsvp">
-        <Attendance initial={invitation.people} firstName={invitation.firstName} credential={credential}/>
-      </section>}
+      {invitation && <Attendance
+        key={invitation.people.find(person => person.self)?.id}
+        initial={invitation.people} firstName={invitation.firstName}
+        credential={credential} initialGift={invitation.weddingGift}
+      />}
 
       <section className={classes.faq} id="faq" aria-labelledby="faq-title">
         <p className={classes.eyebrow}>Qualche informazione</p>

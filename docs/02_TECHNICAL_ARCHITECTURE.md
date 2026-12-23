@@ -158,3 +158,9 @@ Before production:
 ## Pernottamento · 9.6
 
 La migrazione incrementale `20261222000100_overnight_stay.sql` aggiunge `public.guests.overnight_stay boolean not null default false`. Aggiorna le funzioni esistenti senza cambiare permessi o RLS. `manage_wedding` verifica il ruolo amministrativo, valida il booleano e conserva il valore in modifica se omesso. `list_guest_rsvp_statuses` lo restituisce nella lista privata. `get_rsvp_guest` legge il flag dell’attore autorizzato al livello principale, mai negli elementi di `people`. La pagina dinamica usa la lettura no-store. Nessuna modifica alle RPC di invio RSVP.
+
+## Lettura autorizzata Wedding Gift
+
+`readRsvpGuest` arricchisce la lettura esistente con il campo facoltativo `weddingGift` solo se `get_rsvp_guest` restituisce la riga del titolare (`self`) con stato `Accepted` e la configurazione server è valida. La RPC esclude token scaduti o revocati e invitati inattivi. Il campo usa la stessa condizione individuale del calendario e non dipende da `open`.
+
+Gli accessi HTTPS usano il GET esistente con bearer. La pagina locale con token nel percorso usa lo stesso servizio. Le risposte personalizzate hanno `no-store`. Il POST continua a restituire l’esito del salvataggio. La rilettura successiva aggiorna anche la dedica. La configurazione è isolata nei moduli `server-only`. Il requisito usa dati RSVP e schema esistenti.
