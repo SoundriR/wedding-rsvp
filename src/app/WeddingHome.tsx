@@ -9,6 +9,7 @@ type Props={invitation?:Invitation; invalid?:boolean; credential?:string};
 
 export default function WeddingHome({ invalid, invitation, credential }: Props) {
   const { couple, date, home, assets } = weddingContent;
+  const greeting = invalid ? "" : guestGreeting(invitation?.greeting);
   const flowerStyle = {
     "--home-flower-left": `url("${assets.heroLeftFlower}")`,
     "--home-flower-right": `url("${assets.heroRightFlower}")`,
@@ -19,7 +20,7 @@ export default function WeddingHome({ invalid, invitation, credential }: Props) 
       <section className={classes.hero} id="inizio" aria-labelledby="hero-title">
         <div className={classes.heroContent}>
           {invalid&&<p role="status">Link non disponibile. Chiedi agli sposi un nuovo invito.</p>}
-          {invitation&&<p className={classes.greeting}>{guestGreeting(invitation.firstName,invitation.greeting)}</p>}
+          {greeting && <p className={classes.greeting} data-invitation-greeting>{greeting}</p>}
           <p className={classes.eyebrow}>{invitation?home.hero.eyebrow.replace(" VI "," TI "):home.hero.eyebrow}</p>
           <h1 id="hero-title">
             {couple.names[0]} <em>&amp;</em> {couple.names[1]}

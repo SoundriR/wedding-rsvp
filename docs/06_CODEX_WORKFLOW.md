@@ -21,9 +21,11 @@ Before modifying code, Codex should:
 
 Do not assume historical project notes still match the repository.
 
+Per una release dell’importatore, verificare il caricamento del file, la persistenza del link e tutte le singole pagine con dati sintetici. Eseguire i test di integrazione con il solo Supabase locale. Le fixture temporanee usano identità amministrative locali e permessi effettivi. L’audit del CSV reale si avvia dalla dashboard solo dopo il caricamento del proprietario. Registrare conteggi ed esito senza nominativi o link.
+
 ## 3. Implementation constraints
 
-- Preserve Next.js 14, React 18, TypeScript, Supabase, Mantine and CSS Modules.
+- Preserva la baseline verificata Next.js 16.5.3, React/DOM 19.3.1, TypeScript, Supabase, Mantine e CSS Modules. Per aggiornamenti usa il flusso separato in [RELEASE](RELEASE.md).
 - Follow existing naming, folder structure and code patterns.
 - Prefer existing utilities and components.
 - Do not add dependencies without explicit technical justification.

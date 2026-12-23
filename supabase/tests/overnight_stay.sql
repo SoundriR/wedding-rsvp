@@ -14,7 +14,7 @@ begin
   for i in 1..4 loop
     bearer := encode(extensions.gen_random_bytes(32),'hex');
     item := jsonb_build_object(
-      'firstName','Test'||i,'lastName',suffix,'greeting','Ciao',
+      'firstName','Test'||i,'lastName',suffix,'greeting','Ciao Test'||i,
       'group',case when i<=2 then suffix when i=3 then 'Other'||suffix else '' end,
       'delegate',i=2,'hash',encode(extensions.digest(bearer,'sha256'),'hex'),
       'iv','fixture','tag','fixture','ciphertext','fixture');

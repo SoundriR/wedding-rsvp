@@ -59,7 +59,7 @@ export default function WeddingGiftSection({ gift }: { gift: WeddingGift }) {
   const [open, setOpen] = useState(false);
 
   return (
-    <section className={classes.gift} aria-labelledby={titleId}>
+    <section id="wedding-gift" className={classes.gift} aria-labelledby={titleId}>
       <h2 id={titleId}>{content.title}</h2>
       <p>{content.presence}</p>
       <p>{content.dedication}</p>

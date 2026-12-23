@@ -1,59 +1,50 @@
-# Fase 10 · Roberto e Sara
+# Manutenzione e rilascio · Roberto & Sara
 
-## Stato locale
+## Stato verificato il 22 dicembre 2026
 
-Il [candidato 9.6](05_ROADMAP_AND_STATUS.md) è in verifica. Nessuna autorizzazione alla pubblicazione. Il blocco dei deploy per codex/working in vercel.json non certifica i trigger sui tag o le integrazioni esterne. Verificare anche la provenienza delle credenziali di sviluppo in vecchi rami locali, isolare gli artefatti Docker e pianificare la rotazione se riutilizzate o esposte.
+Il sito pubblico è online su [saraeroberto.it](https://saraeroberto.it/). Vercel Hobby serve Next.js 16.5.3 con Node 24.x dal deploy CLI `dpl_73dUD1s4AxzFpVvpT5NqvjvAyw5e`. Il progetto non ha un repository collegato. Sviluppo avviene su `codex/working`, allineato al fork alla SHA `7b9279e` alla data dell’audit. Il predefinito del fork è `main`, ancora sulla base del template. La candidata 9.6 e la migrazione Next 16 sono documentate in Git. Il deploy corrente non contiene una SHA sorgente. Ogni futura release e tag richiede una decisione del proprietario. [Audit e stato di accettazione](POST_DEPLOY_AUDIT.md)
 
-Pubblicazione bloccata su Next 14.2.0. Seguire il [piano di aggiornamento isolato](PREVIEW_SETUP.md#1-aggiornamento-isolato-prima-di-https) da una revisione che includa le modifiche locali. Usare Node 24, passare da 15 a 16 aggiornato e React 19 compatibile. Riesaminare anche auth-js 2.64.2, Supabase JS 2.43.5 e SSR 0.4.0, in particolare i cookie e le dipendenze transitive. [Supporto Next](https://nextjs.org/support-policy) · [Avviso middleware](https://github.com/vercel/next.js/security/advisories/GHSA-7gfc-8cq8-jh5f) · [Avviso Auth](https://github.com/advisories/GHSA-8r88-6cj9-9fh5)
-
-Yarn Classic con yarn.lock. In PowerShell, con dipendenze installate e Docker locale, eseguire dalla radice. Fermare prima il solo server Next per la build secondo [sviluppo locale](LOCAL_DEVELOPMENT.md). Dopo la migrazione adattare lint e ricontrollare il filtro dei log.
-
-```powershell
-git status -sb
-yarn.cmd tsc --noEmit
-yarn.cmd lint
-yarn.cmd test run
-yarn.cmd test run src/tests/calendar.test.ts src/tests/api src/tests/requestOrigin.test.ts src/tests/Attendance.test.tsx src/tests/GuestManagement.test.tsx
-git diff --check
-powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\scripts\Stop-Wedding.ps1 -KeepSupabase
-if ($LASTEXITCODE) { exit 1 }
-yarn.cmd build
-powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\scripts\Start-Wedding.ps1 -Mode Mobile -NoBrowser
-```
-
-Il codice controlla la configurazione cloud alla build, applica header privati e crea i link dai token cifrati. Le date SQL coincidono con la regola funzionale. Prima risposta entro 30 aprile 2027, modifiche entro 2 maggio inclusi, Europe/Rome. GET e HEAD possono incrementare il rate limit di lettura. Non salvano presenze.
-
-| Variabile | Sviluppo | Preview | Production |
+| Impostazione | Sviluppo | Preview | Production |
 |---|---|---|---|
-| VERCEL_ENV | assente | preview | production |
-| APP_ORIGIN | vuota per loopback e LAN | alias HTTPS stabile | HTTPS canonico, candidato https://saraeroberto.it |
-| NEXT_PUBLIC_SUPABASE_URL | API Docker locale | progetto UE sintetico | progetto UE dedicato |
-| NEXT_PUBLIC_SUPABASE_ANON_KEY | anon locale | JWT anon Preview | JWT anon Production |
-| SUPABASE_SERVICE_ROLE_KEY | server locale | server Preview | server Production |
+| `VERCEL_ENV` | Assente quando si usa il server locale | `preview` | `production` |
+| `APP_ORIGIN` | Vuota per loopback e LAN | Origine HTTPS verificata, diversa da Production | `https://saraeroberto.it` |
+| `NEXT_PUBLIC_SUPABASE_URL` | API Docker locale | `wedding-rsvp-preview`, Irlanda | `wedding-rsvp-production`, Francoforte |
+| `NEXT_PUBLIC_SUPABASE_ANON_KEY` | Anon locale | JWT anon Preview | JWT anon Production |
+| `SUPABASE_SERVICE_ROLE_KEY` | Server locale | Chiave Preview, server | Chiave Production, server |
 
-Origini senza slash finale. Vercel fornisce VERCEL_ENV. NODE_ENV può essere production anche sul PC. Impostare separatamente tutte le variabili per ciascun ambiente, verificare ref diversi e ricompilare a ogni cambio dominio. Il controllo dei claim verifica coerenza, la firma viene verificata da Supabase. Conservare la chiave server in cassaforte separata dal backup, serve anche a decifrare i link. Prima di ruotarla pianificare ricifratura o riemissione. Lasciare assenti le variabili email del template.
+L’ambito Vercel Development è vuoto. Custodire separatamente le credenziali dei tre ambienti. La configurazione cloud richiede origine HTTPS senza slash finale, una URL Supabase e JWT con ruoli e ref coerenti. La firma viene verificata da Supabase. L’origine è incorporata nella build. Le variabili email ereditate dal template restano fuori dal percorso operativo corrente. Il signup va mantenuto disabilitato e l’unico redirect Auth previsto per ambiente è `/admin/access` sulla propria origine HTTPS.
 
-## Operazioni manuali in ordine
+## Preparare un aggiornamento
 
-1. Completare l'aggiornamento e ripetere i test. Verificare visibilità del fork, storico segreti, protezioni, webhook, GitHub Apps e branch predefinito. In locale origin/HEAD indica main. Controllare che il codice approvato sia presente sul ramo destinato al rilascio.
-2. Creare Supabase Free in UE per Preview. Confrontare il ref della dashboard con URL, destinazione CLI e database selezionato. Rivedere il piano di migrazione in dry run, applicare solo supabase/migrations in ordine su progetto vuoto, escludere seed, local e tests. Controllare RLS, privilegi anon e utente senza ruolo. Disabilitare signup, limitare Site URL e redirect all'origine e ai soli percorsi necessari. Creare admin con password e app_metadata.role admin lato privilegiato. Per OTP usare /admin/access con hash nel frammento. Per recupero o OTP esterni al team configurare SMTP dedicato, il servizio incluso è limitato. [Supabase SMTP](https://supabase.com/docs/guides/auth/auth-smtp)
-3. Collegare il fork a Vercel Hobby dopo aver verificato uso personale e limiti. Impostare Production Branch separatamente su main se confermato, proteggere Preview prima del primo deploy e sospendere pubblicazione Production fino al via libera. Verificare che un push su codex/working venga ignorato. La regola in vercel.json esclude quel ramo dai deploy Git automatici. [Configurazione Git](https://vercel.com/docs/project-configuration/git-configuration)
-4. Collaudare l'alias Preview con soli dati sintetici. Verificare TLS, accesso anonimo negato alla dashboard /guestList, /login verso /admin, rinnovo sessione, logout, copia, /invite, /invite/[token], /rsvp/[token], delega, conferma, modifica senza duplicati dopo riavvio e revoca. Simulare DB offline. Controllare cache, cookie Secure e HttpOnly, noindex e no-referrer. Cercare un token sintetico in log Vercel, proxy, trace, errori e analytics. Se resta leggibile bloccare gli invii fino alla mitigazione. Verificare retention e permessi.
-5. Ripetere provisioning e controlli per Production separata. Provare backup cifrato di database e file e ripristino isolato con recupero link. Verificare isolamento Auth e assenza demo. Al registrar usare i valori indicati da Vercel per A su @ e CNAME su www. Configurare redirect permanente www verso l'origine canonica su Vercel prima del middleware, preservando percorso e query. Verificare certificato e DNS su entrambe le varianti.
-6. Su telefono fisico via 4G/5G provare login e invito sintetico. Verificare anteprima generica WhatsApp con link sacrificabile su host accessibile, poi revocarlo e rimuovere i dati di prova. Dopo verifica finale inviare un piccolo lotto pilota. Per rollback ripromuovere una build sicura compatibile con lo schema. Per danni DB sospendere scritture, ripristinare separatamente e riconciliare risposte successive.
-7. Dopo l'evento disattivare monitor, revocare link e sessioni prima di ritirare sito e DB, eliminare dati secondo la conservazione prevista e decidere sul rinnovo prima della scadenza del dominio.
+1. Confermare comportamento atteso, branch e SHA, poi lavorare su una revisione isolata quando serve. Installare con Node 24 e Yarn Classic usando `yarn install --frozen-lockfile`. Tenere configurazioni e fixture sintetiche sullo stack locale. Eseguire `git diff --check`, `yarn.cmd tsc --noEmit`, `yarn.cmd lint`, `yarn.cmd test run` e i test mirati. Documentare esito e motivazione dei fallimenti.
+2. Fermare soltanto Next di questo repository prima della build. Eseguire `yarn.cmd build`, quindi riavviare `yarn.cmd dev` sulla porta 3000 e verificare la home nel browser. Per mantenere operativa una sessione LAN usare il relay previsto dalla [guida locale](LOCAL_DEVELOPMENT.md).
+3. Per v1.0.0-rc.2 confrontare la cronologia e il dry run in ciascun ambiente. La baseline cloud ha dieci versioni. Applicare `20261222000300_guest_identity.sql` e `20261223000100_wedding_csv_import.sql` nei rispettivi progetti. La prima conserva lo schema anagrafico e aggiorna le RPC per il saluto completo e il cognome assente. La seconda aggiunge una ricevuta privata per ogni importazione, senza modificare le schede esistenti. Valutare insieme il codice precedente e la migrazione, poiché l’hero precedente interpretava il saluto come prefisso. I test e le fixture hanno percorsi distinti dalle migrazioni.
+4. Usare Preview protetta con il database di prova e confrontare commit/layout, origine, protezione, dipendenze e migrazioni. Registrare SHA, stato della working tree, ID del deploy e ambiente. Eseguire la [checklist sintetica](POST_DEPLOY_AUDIT.md#j-prossimi-passi-e-checklist-prima-degli-invii) su browser e telefoni fisici.
+5. Pubblicare l’artefatto verificato per Production dalla stessa SHA del tag annotato. Per un progetto senza integrazione Git, indicare la SHA in `vercel deploy --prod --skip-domain --meta releaseCommit=<SHA>`. Verificare stato Ready, target e metadati sul deploy preparato. La policy dell’host richiede il dominio canonico per lo smoke test funzionale dopo la promozione. Registrare ID e SHA, poi verificare HTTPS, redirect, accesso amministrativo, calendario e asset sul dominio. La regola in `vercel.json` esclude `codex/working` dai deploy Git automatici nel caso si aggiunga un collegamento. [Vercel Deploy](https://vercel.com/docs/cli/deploy) · [Promozione](https://vercel.com/docs/deployments/promoting-a-deployment)
 
-## Monitor facoltativo
+## Importazione reale e audit
 
-Sul branch predefinito dopo la migrazione configurare GitHub Actions con variabile DB_MONITOR_URL uguale all'origine API del progetto e secret DB_MONITOR_PUBLISHABLE_KEY di tipo publishable. Impostare la variabile DB_MONITOR_ENABLED a true soltanto per attivarlo. Usare Run workflow sul ramo predefinito, controllare esito verde e verificare lo skip impostando false. Abilitare notifiche Actions per fallimenti e controllare il destinatario dopo modifiche al cron. [Notifiche GitHub](https://docs.github.com/en/actions/concepts/workflows-and-actions/notifications-for-workflow-runs)
+1. Accedere come amministratore da [saraeroberto.it/admin](https://saraeroberto.it/admin). Aprire **Menu**, **Gestione CSV**, **Importa CSV** e scegliere il file UTF-8 dal proprio dispositivo. Conservare tutte le intestazioni del [modello sintetico](../supabase/local/rc2-guests.csv).
 
-Alle 05:17, 13:17 e 21:17 UTC la Data API deve restituire 200 e 1. Sono possibili ritardi, limiti di minuti e disattivazione dopo 60 giorni di inattività nei repository pubblici. La sonda verifica PostgreSQL, lascia da collaudare il percorso RSVP e non garantisce di evitare la pausa Free. Spegnere con false e rimuovere il secret.
+   ```csv
+   Nome,Cognome,Saluto,Gruppo,Referente gruppo,Pernottamento
+   Marco,,"Caro Marco, amico di sempre!",Famiglia Demo,No,Sì
+   ```
 
-## Congelamento locale
+2. Controllare che il totale coincida con le righe attese, correggere gli errori nel file e selezionarlo di nuovo. Verificare gli avvisi di omonimia e i referenti. Nome e saluto sono obbligatori. Cognome e gruppo possono restare vuoti. Referente e pernottamento hanno default No.
+3. Scegliere **Conferma importazione**. Ogni nuova scheda riceve il proprio link sul dominio di Production, disponibile con **Copia** nei dettagli o nella lista. HTTPS usa `/invite/access#<token>` per tenere il token fuori dagli URL delle richieste. Se l’esito di rete è incerto, selezionare lo stesso file e riconfermare. Una ricevuta completata conserva i link esistenti.
+4. Con il CSV ancora selezionato scegliere **Verifica link del CSV**, oppure riaprire lo stesso file dopo aver ricaricato la dashboard. Tenere la scheda aperta fino al risultato. Per 120 righe servono almeno cinque minuti. L’audit controlla anagrafica, token, hero, modulo RSVP, delega, pernottamento e sezioni riservate alla conferma senza inviare risposte. Il report indica conteggi, righe con anomalie e GO o NO-GO. Eseguirlo prima di condividere gli inviti.
+5. In caso di NO-GO, verificare le righe indicate nella dashboard e rieseguire l’audit dopo le correzioni. Un ospite che ha già risposto viene segnalato come diverso dallo stato iniziale. Condividere soltanto conteggi ed esiti e tenere CSV e link personali sul proprio dispositivo.
 
-Prima del tag verificare [stato e test](05_ROADMAP_AND_STATUS.md), autorizzazioni della migrazione pernottamento, verdetto sui test ereditati, relay aggiornato, collaudo fisico e approvazione di Roberto. Le credenziali demo di un ramo storico locale non vanno pubblicate né riutilizzate in cloud. La chiave server locale coincide con una chiave storica. Verificare l’eventuale esposizione e pianificare separatamente un’eventuale rotazione con ricifratura e verifica dei link prima di ritirare la vecchia chiave. Nessuna rotazione automatica.
+## Backup, monitoraggio e ritiro
 
-Solo dopo approvazione, messaggio proposto `release: consolidate wedding website v1.0.0-rc.1`. Il tag annotato deve identificare esattamente il commit approvato. Le operazioni cloud rimangono separate.
+- Supabase ha riportato WAL-G abilitato, zero backup fisici elencati e PITR disabilitato in entrambi i progetti. Il ripristino rimane da provare su un ambiente separato. Concordare cadenza, conservazione e destinatari per database, file e chiave server. Custodire la chiave separatamente dal backup. Il recupero dei link richiede anche il materiale server dell’archivio. Una rotazione richiede pianificazione di ricifratura o riemissione.
+- `Database monitor` è definito su `codex/working` e richiama `db_monitor` alle 05:17, 13:17 e 21:17 UTC. Il workflow manca su `main`, ramo predefinito. In caso di attivazione approvata, verificare `DB_MONITOR_URL`, `DB_MONITOR_ENABLED`, `DB_MONITOR_PUBLISHABLE_KEY` e notifiche di errore senza scriverne i valori nei documenti. La sonda da sola non garantisce continuità del servizio. [Sospensione Supabase Free](https://supabase.com/docs/guides/platform/free-project-pausing)
+- Per rollback applicativo usare `vercel rollback <deployment-precedente>` e verificare il dominio dopo il ripristino. Scegliere un artefatto compatibile con lo schema corrente. La versione precedente alla RC 2 mostrava il saluto come prefisso, quindi dopo un’importazione va ripristinato prima un artefatto con la semantica del saluto completo. In caso di danno al database, sospendere le scritture e riconciliare le risposte dopo un ripristino isolato. [Rollback Vercel](https://vercel.com/docs/cli/rollback)
+
+## Checkpoint storico sulle credenziali di sviluppo
+
+`4c911b7` contiene materiale demo e resta sul branch locale `Tamplate-ready`. L’audit non lo ha trovato raggiungibile da branch o tag remoti. Un confronto in memoria ha confermato che la chiave server nello stack locale coincide con quella storica. L’eventuale riutilizzo cloud resta da verificare. Tenere le credenziali storiche fuori dal flusso di pubblicazione e preservare la recuperabilità dei link prima di ogni intervento concordato.
 
 ## Wedding Gift · configurazione manuale su Vercel
 

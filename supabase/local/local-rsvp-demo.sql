@@ -22,14 +22,15 @@ on conflict (event_id) do update set
   title = excluded.title, date = excluded.date, time = excluded.time,
   location = excluded.location, "order" = excluded."order", emoji = excluded.emoji;
 
-insert into public.guests (guest_id, "groupId", "firstName", "lastName", "nameUnknown", "relationshipType") values
-  ('20000000-0000-4000-8000-000000000001', '10000000-0000-4000-8000-000000000001', 'Giulia', 'Demo', false, 'Primary'),
-  ('20000000-0000-4000-8000-000000000002', '10000000-0000-4000-8000-000000000001', 'Marco', 'Demo', false, 'Partner'),
-  ('20000000-0000-4000-8000-000000000003', '10000000-0000-4000-8000-000000000002', 'Luca', 'Invitato', false, 'Primary')
+insert into public.guests (guest_id, "groupId", "firstName", "lastName", "nameUnknown", "relationshipType", greeting) values
+  ('20000000-0000-4000-8000-000000000001', '10000000-0000-4000-8000-000000000001', 'Giulia', 'Demo', false, 'Primary', 'Cara Giulia'),
+  ('20000000-0000-4000-8000-000000000002', '10000000-0000-4000-8000-000000000001', 'Marco', 'Demo', false, 'Partner', 'Caro Marco'),
+  ('20000000-0000-4000-8000-000000000003', '10000000-0000-4000-8000-000000000002', 'Luca', 'Invitato', false, 'Primary', 'Caro Luca')
 on conflict (guest_id) do update set
   "groupId" = excluded."groupId", "firstName" = excluded."firstName",
   "lastName" = excluded."lastName", "nameUnknown" = excluded."nameUnknown",
-  "relationshipType" = excluded."relationshipType";
+  "relationshipType" = excluded."relationshipType",
+  greeting = coalesce(guests.greeting, excluded.greeting);
 
 insert into public.event_responses (response_id, "eventId", "guestId", rsvp) values
   ('40000000-0000-4000-8000-000000000001', '30000000-0000-4000-8000-000000000001', '20000000-0000-4000-8000-000000000001', 'No Response'),

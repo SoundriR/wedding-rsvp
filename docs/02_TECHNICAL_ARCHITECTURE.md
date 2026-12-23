@@ -9,7 +9,7 @@ At `/admin`, use Supabase Auth email/password, a trusted admin role, server chec
 
 ## Roberto & Sara — Wedding Website
 
-**Baseline:** Next.js 14 / React 18 / TypeScript / Supabase / Mantine / CSS Modules.
+**Baseline 22 dicembre 2026** · Next.js 16.5.3, React/DOM 19.3.1, TypeScript 5.9.3, Mantine 7.17.8, Supabase JS 2.121.0 e SSR 0.12.7. App Router, Webpack e `src/proxy.ts`.
 
 ## 1. Architectural principles
 
@@ -31,6 +31,10 @@ At `/admin`, use Supabase Auth email/password, a trusted admin role, server chec
 
 **Phase 9 UI boundary.** Keep the existing protected route and data flow. Use local React state for search, filters, selected guest and the current Mantine panel. Reuse existing selectors and derive display data from the same authorized source. Keep counts independent of the visible subset. Never present a paginated subset as a global total. Share forms and handlers across breakpoints. Keep navigation changes local to administration. No schema, permission, API, routing or dependency changes. No token persistence in browser storage. Report unavailable data separately.
 
+### Guest identity and invitation greeting
+
+The `manage_wedding` RPC stores an absent surname as SQL `NULL` and trims the full greeting. CSV preview uses Papa Parse with explicit headers and reports field errors and possible namesakes. The database prevents identical records on creation and uses the guest ID for edits. `import_wedding_guests` stores a receipt for the normalized batch in the same transaction as the guests and their encrypted invitation archive. Replaying a completed batch preserves guest IDs and tokens. The invitation RPC reads the saved greeting and the hero renders it as text. The database uses the existing token scope and delegation rules. The read-only browser audit compares CSV rows to DB records by their full fields and opens the corresponding invitation URLs in sequence.
+
 ### Application layer
 - Token resolution.
 - Invitee-specific greeting and invitation context.
@@ -47,9 +51,10 @@ This is a logical view, not a prescription to create new folders or abstractions
 
 ## 3. Route conventions
 
-Confirmed route conventions at the last project checkpoint:
-- `/invite/[token]` — canonical personalized invitation route.
-- `/rsvp/[token]` — redirects to canonical route.
+Percorsi degli inviti nel codice corrente
+- I link individuali generati su HTTPS usano il frammento di `/invite/access`.
+- `/invite/[token]` resta disponibile per i link storici e lo sviluppo locale.
+- `/rsvp/[token]` reindirizza a `/invite/[token]`.
 - `/invite` redirects to `/`.
 - `/indicazioni` redirects to the fixed Via Milano gate. `/matrimonio.ics` generates a public event using the configured origin or a local test host. Neither endpoint requires Supabase or a personal link.
 
@@ -83,7 +88,7 @@ The exact table names, foreign keys, cardinalities, token storage strategy and R
 ## 6. Token and RSVP request flow
 
 Expected logical flow:
-1. Guest opens `/invite/[token]`.
+1. Guest opens the generated HTTPS link on `/invite/access`, or a compatible historical link.
 2. Server/application validates and resolves the token.
 3. The corresponding invitee context is loaded.
 4. The personalized invitation is rendered.
@@ -144,16 +149,9 @@ Recommended verification for changes:
 
 ## 10. Deployment posture
 
-The project was not yet hosted at the last recorded checkpoint. Deployment provider, production Supabase project, domain, DNS, email delivery and backup approach are not confirmed in this reference.
+Il progetto Vercel `wedding-rsvp` su Node 24.x serve [il dominio canonico](https://saraeroberto.it/) con deploy CLI. I tre deploy Preview osservati sono protetti da Vercel Authentication. Supabase Preview e Production sono distinti e riportano le dieci migrazioni del repository. Sviluppo usa Docker su loopback, con relay LAN opzionale.
 
-Before production:
-- Create/configure production environment variables.
-- Provision production Supabase project and apply migrations.
-- Configure hosting compatible with Next.js.
-- Configure domain and HTTPS.
-- Verify admin authentication and RLS in production.
-- Test real invitation links and RSVP submission end-to-end.
-- Ensure no local fixture/test data is exposed.
+La build cloud verifica la coerenza di origine e ruoli delle chiavi. Le route private usano `no-store`, `no-referrer` e `noindex`. L’accesso HTTPS corrente usa `/invite/access` con frammento per evitare di includere il bearer nelle richieste iniziali al sito. Le chiamate a `/api/rsvp/access` usano l’header `Authorization`. Il modulo server-only gestisce l’accesso privilegiato e l’archivio cifrato. Il [report post-deploy](POST_DEPLOY_AUDIT.md) registra prove di catalogo, limiti su log e backup e collaudo operativo aperto.
 
 ## Pernottamento · 9.6
 

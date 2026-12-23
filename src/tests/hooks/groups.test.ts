@@ -11,17 +11,34 @@ import {
   updateGroup,
 } from "@spiel-wedding/hooks/guests";
 import { Event, Group, RsvpResponse } from "@spiel-wedding/types/Guest";
-import { createNewResponse } from "@spiel-wedding/util";
-import { beforeAll, describe, expect, test } from "vitest";
+import { afterAll, beforeAll, describe, expect, test, vi } from "vitest";
+import * as client from "@spiel-wedding/database/client";
+import { provisionLocalAdmin } from "../mockData/localAdmin";
 import { mockGroups } from "../mockData/mockGroups";
+import { mockEvents } from "../mockData/mockEvents";
 
-describe("Group Tests", async () => {
+describe("Group Tests", () => {
   const events: Event[] = [];
   const groups: Group[] = [];
+  let fixture: Awaited<ReturnType<typeof provisionLocalAdmin>>;
+  const groupIds = new Set<string>();
 
   beforeAll(async () => {
+    fixture = await provisionLocalAdmin();
+    vi.spyOn(client, "createClient").mockReturnValue(fixture.admin);
     events.push(...(await getEvents()));
-    groups.push(...(await getGroups()));
+    const seeded = await createGroup(mockGroups[0], events);
+    expect(seeded?.group_id).toBeTruthy();
+    groupIds.add(seeded!.group_id);
+    groups.push(...(await getGroups()).filter(group => groupIds.has(group.group_id)));
+  });
+
+  afterAll(async () => {
+    if (fixture) {
+      if (groupIds.size) await fixture.admin.from("group").delete().in("group_id", Array.from(groupIds));
+      await fixture.dispose();
+    }
+    vi.restoreAllMocks();
   });
 
   test("Get all guests", async () => {
@@ -39,14 +56,14 @@ describe("Group Tests", async () => {
   });
 
   test("Create default group", () => {
-    const group = createDefaultGroup(events);
+    const group = createDefaultGroup(mockEvents);
 
     expect(group.guests).toHaveLength(1);
     expect(group.guests[0].event_responses.length).toBeGreaterThan(0);
   });
 
   test("Create new guest", () => {
-    const guest = createGuest("group-id", events);
+    const guest = createGuest("group-id", mockEvents);
 
     expect(guest.event_responses).toBeDefined();
     expect(guest.event_responses?.length).toBeGreaterThan(0);
@@ -59,6 +76,9 @@ describe("Group Tests", async () => {
     expect(newGroup?.guests).toHaveLength(1);
 
     if (newGroup) {
+      groupIds.add(newGroup.group_id);
+      const current = await getGroupById(newGroup.group_id);
+      expect(current?.guests[0].event_responses.length).toBeGreaterThan(0);
       const modifiedGroup: Group = {
         ...newGroup,
         guests: [
@@ -66,9 +86,7 @@ describe("Group Tests", async () => {
             ...newGroup.guests[0],
             firstName: "Updated First Name",
             lastName: "Updated Last Name",
-            event_responses: events.map((event) =>
-              createNewResponse(newGroup.guests[0].guest_id, event.event_id)
-            ),
+            event_responses: current!.guests[0].event_responses,
           },
         ],
       };
@@ -109,6 +127,7 @@ describe("Group Tests", async () => {
 
       const removedGroup = await deleteGroup(newGroup.group_id);
       expect(removedGroup).toBeDefined();
+      groupIds.delete(newGroup.group_id);
     }
   });
 });

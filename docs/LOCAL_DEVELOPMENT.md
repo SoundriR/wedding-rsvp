@@ -1,4 +1,4 @@
-Per il collaudo HTTPS segui la [guida al rilascio](RELEASE.md). Lascia APP_ORIGIN vuota in locale.
+Per il collaudo HTTPS segui la [guida al rilascio](RELEASE.md). Usa esclusivamente credenziali Supabase locali e lascia APP_ORIGIN vuota in locale. Baseline verificata il 22 dicembre 2026 su Node 24.21.0, Yarn Classic 1.22.22, Next 16.5.3 e Supabase CLI 3.5.0. [Risultati dell’audit](POST_DEPLOY_AUDIT.md#e-test-e-stack).
 
 # Roberto e Sara · Sviluppo locale
 
@@ -53,7 +53,7 @@ Le regole bloccano in ingresso TCP 54321, 54322, 54323, 54327 e 55324 per tutti 
 - Docker lento — attendi che il motore Linux sia pronto e riprova. Se mancano servizi usa **Arresta sito** e riparti. Evita reset, pulizia dei volumi e stop globali.
 - Per eseguire una build ferma prima Next con `powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\scripts\Stop-Wedding.ps1 -KeepSupabase`. Non eseguire build e dev insieme sulla stessa .next.
 - Se il telefono non risponde, verifica prima l'URL LAN dal PC, poi profilo, regole firewall e isolamento Wi-Fi. Non aprire porte sul router.
-- Usa i launcher o npm run dev per il filtro delle tracce Next 14. Verifica nuovamente il filtro dopo aggiornamenti di Next. Non condividere log, file .env o CSV con link.
+- Usa i launcher o `yarn.cmd dev` per il filtro delle tracce del server Next. Verifica nuovamente il filtro dopo aggiornamenti di Next. Tieni log, file .env e CSV con link fuori dal repository.
 
 ## Fase 4B
 
@@ -61,7 +61,9 @@ Usa CSV UTF-8 da Excel con virgola o punto e virgola. Intestazioni, nell'ordine
 
     Nome;Cognome;Saluto;Gruppo;Referente gruppo;Pernottamento
 
-Nome, cognome e saluto sono obbligatori. Esempio di saluto valido, “Caro”. Gruppo facoltativo. Sì, Si, No o vuoto per referente e pernottamento, ignorando maiuscole e spazi esterni. Vuoto o vecchio formato a cinque colonne assegnano No al nuovo ospite. Il CSV non aggiorna schede esistenti. Per revocare scegliere No in Modifica dati. Nessun accompagnatore. L'anteprima non scrive nel database. Risolvi tutte le anomalie e conferma esplicitamente. Per gli omonimi fermati e verifica l'identità. L'export operativo include anche dati privati e non è un modello da reimportare.
+Nome e saluto sono obbligatori. Cognome e gruppo sono facoltativi. Mantieni le sei intestazioni anche quando alcuni valori sono vuoti. Il saluto è la frase completa. Usa virgolette doppie per i campi con il separatore e raddoppiale per una virgoletta intenzionale. Referente e pernottamento accettano Sì, Si, No o vuoto con default No. Il precedente formato a cinque colonne resta leggibile. Il CSV crea nuove schede e link in una transazione. Una seconda conferma dello stesso file restituisce la ricevuta della prima. L’anteprima è in sola lettura. Correggi le righe non valide e controlla gli omonimi segnalati. L’esportazione operativa contiene dati privati. Per iniziare usa il [modello sintetico](../supabase/local/rc2-guests.csv).
+
+Per ripetere il collaudo RC 2, applica le migrazioni locali e usa il modello da 120 righe o una copia con nuovi nominativi sintetici. Dopo Conferma importazione, scegli Verifica link del CSV. L’audit apre un invito alla volta con un intervallo minimo di 2,5 secondi, senza cambiare RSVP. La suite Vitest estesa richiede lo stack Supabase su loopback. Crea fixture e account di test temporanei. Includi `supabase/tests/wedding_csv_import.sql` nei test SQL con rollback.
 
 Filtra per gruppo Demo Rossi-Bianchi. Apri Marco e Giulia in due schede. Marco può rispondere per Giulia lasciando se stesso in attesa. Giulia vede solo la propria scheda. Dopo una modifica concorrente, ricarica prima di riprovare. Le note altrui non sono visibili al referente. Apri Luca Verdi per verificare “Caro Luca,”. Per i casi “Da verificare” usa Modifica, controlla lo storico e seleziona la risposta solo dopo conferma. Compila anche il saluto mancante.
 
@@ -69,7 +71,7 @@ La home pubblica non chiede codici. /invite rimanda alla home. I percorsi indivi
 
 Se un relay avviato da un'altra sessione occupa l'IPv4, usa Arresta sito con gli stessi privilegi della sessione iniziale, poi Test mobile. Non terminare processi sconosciuti. Il sito locale può essere avviato separatamente su loopback. Il relay aggiornato accetta l'immagine ottimizzata della tenuta. Se un relay precedente la rifiuta, viene visualizzato l'originale.
 
-Per il collaudo SQL su questo ambiente usa i file supabase/tests/rsvp_security.test.sql e supabase/tests/wedding4b.sql con psql sul database locale. Entrambi usano rollback. Il secondo richiede le quattro schede demo della 4A aggiornate con supabase/local/phase4b.sql. Gli script storici di pulizia non sono necessari.
+Per il collaudo SQL su questo ambiente usa i file supabase/tests/rsvp_security.test.sql e supabase/tests/wedding4b.sql con psql sul database locale. Entrambi usano rollback. Il secondo richiede le quattro schede demo della 4A aggiornate con supabase/local/phase4b.sql. Gli script storici di pulizia non sono necessari. Per la Fase 9.7 applica la migrazione incrementale con `supabase migration up --local --include-all` dopo aver verificato il progetto Docker. Usa `supabase/local/phase97-demo.csv` per i nuovi invitati sintetici e `supabase/tests/guest_identity.sql` per la regressione SQL con rollback. Lo script `phase97-update-greetings.sql` riguarda i soli sette ID demo rilevati e aggiorna solo il valore precedente esatto.
 
 ## Dopo la build
 
@@ -85,7 +87,7 @@ Su Safari iPhone apri un invito sintetico, modifica la nota con la tastiera aper
 
 ## Verifica pernottamento 9.6
 
-Controllare `supabase migration list --local` prima di ogni intervento. Su questo stack la CLI 3.5.0 ha applicato solo la migrazione 20261222000100 con `migration up --local` in una directory temporanea contenente la configurazione locale, le sette migrazioni già applicate e quella nuova. Il monitor 20261221000100 resta in sospeso. Non applicare in blocco migrazioni arretrate. Prima della migrazione è stato creato un dump protetto dello schema public nel contenitore locale. Per le verifiche di regressione eseguire anche `supabase/tests/overnight_stay.sql` con psql e ON_ERROR_STOP sul solo stack locale. La transazione termina con rollback.
+Con la CLI 3.5.0, `supabase migration list` usa il database locale per impostazione predefinita. Il checkpoint 9.6 applicò localmente la sola migrazione del pernottamento in una directory temporanea. L’audit 10.1 ha collaudato tutte le migrazioni su un database nuovo, con rete scollegata durante le fixture. Lo stato dello stack persistente va verificato prima di ogni intervento. Per `overnight_stay.sql`, `wedding4b.sql` e pgTAP usare psql con ON_ERROR_STOP su un database di prova verificato, con sole fixture sintetiche e transazioni con rollback.
 
 In dashboard cercare Prova96. Aprire Aurora (Sì) e Bruno (No, referente dello stesso gruppo). Verificare che solo Aurora veda la dedica dopo la mappa. Cambiare l’assegnazione, ricaricare il medesimo link e ripristinare il valore originale. Nessun link personale va salvato in Git.
 

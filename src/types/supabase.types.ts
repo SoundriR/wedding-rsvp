@@ -89,6 +89,7 @@ export type Database = {
     Views: Record<string, never>;
     Functions: {
       manage_wedding: {Args:{p_rows:Json}; Returns:boolean};
+      import_wedding_guests: { Args: { p_rows: Json }; Returns: "imported" | "already_imported" };
       consume_rsvp_rate_limit: { Args: { p_token: string; p_ip: string; p_action: string }; Returns: boolean };
       get_rsvp_group: { Args: { p_token: string }; Returns: Json };
       issue_rsvp_token: { Args: { p_group_id: string; p_expires_at?: string | null }; Returns: string };

@@ -4,7 +4,7 @@ import { getAdminClient } from "@spiel-wedding/database/adminSession";
 import { getGuestRsvpLinks, persistGuestRsvpToken } from "@spiel-wedding/database/rsvpService";
 import { NextRequest, NextResponse } from "next/server";
 import { getSameOrigin } from "@spiel-wedding/util/requestOrigin";
-import { invitationUrl } from "@spiel-wedding/util/invitation";
+import { guestGreeting, invitationUrl } from "@spiel-wedding/util/invitation";
 
 const UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 const privateHeaders = { "Cache-Control": "no-store", "Referrer-Policy": "no-referrer" };
@@ -36,7 +36,7 @@ export async function POST(request: NextRequest) {
   if (Number(request.headers.get("content-length") ?? 0) > 262144) return NextResponse.json({ error: "Importazione troppo grande." }, { status: 413 });
   const supabase = await getAdminClient();
   if (!supabase) return NextResponse.json({ error: "Non autorizzato." }, { status: 401 });
-  let body: { rows?: unknown; guestId?: unknown; deactivateGuestId?: unknown; edit?: unknown };
+  let body: { rows?: unknown; csv?: unknown; guestId?: unknown; deactivateGuestId?: unknown; edit?: unknown };
   try { const raw = await request.text(); if (raw.length > 262144) return NextResponse.json({ error: "Importazione troppo grande." }, { status: 413 }); body = JSON.parse(raw); } catch { return NextResponse.json({ error: "JSON non valido." }, { status: 400 }); }
   if (!body || typeof body !== "object" || Array.isArray(body)) return NextResponse.json({ error: "JSON non valido." }, { status: 400 });
 
@@ -57,16 +57,19 @@ export async function POST(request: NextRequest) {
   }
 
   const rows = body.edit ? [body.edit] : body.rows;
+  const csv = body.csv === true && !body.edit;
   if (!Array.isArray(rows) || !rows.length || rows.length>1000 || !rows.every(valid))
     return NextResponse.json({error:"Controlla i campi obbligatori, il referente e il pernottamento."},{status:400});
   const payload = rows.map((row: Entry & {guestId?:string;resolve?:string;revision?:number})=>{
     const {firstName,lastName,greeting,group,delegate}=row;
-    const entry={firstName:firstName.trim(),lastName:lastName.trim(),greeting:greeting.trim(),group:group.trim(),delegate,overnight_stay:row.overnight_stay};
+    const entry={firstName:firstName.trim(),lastName:lastName?.trim()||null,greeting:guestGreeting(greeting),group:group.trim(),delegate,overnight_stay:csv ? row.overnight_stay ?? false : row.overnight_stay};
     return body.edit ? {...entry,guestId:row.guestId,resolve:row.resolve,revision:row.revision} : {...entry,...newArchive()};
   });
   if(body.edit && !UUID_PATTERN.test((body.edit as {guestId:string}).guestId))
     return NextResponse.json({error:"ID non valido"},{status:400});
-  const {data,error}=await supabase.rpc("manage_wedding",{p_rows:payload});
-  if(error || !data) return NextResponse.json({error:"Nessuna modifica. Controlla omonimi e referenti, poi ricarica."},{status:409});
-  return NextResponse.json({success:true},{headers:privateHeaders});
+  const { data, error } = csv
+    ? await supabase.rpc("import_wedding_guests", { p_rows: payload })
+    : await supabase.rpc("manage_wedding", { p_rows: payload });
+  if (error || !data) return NextResponse.json({ error: "Nessuna modifica. Controlla righe duplicate e referenti, poi ricarica." }, { status: 409 });
+  return NextResponse.json({ success: true, ...(csv && { alreadyImported: data === "already_imported" }) }, { headers: privateHeaders });
 }

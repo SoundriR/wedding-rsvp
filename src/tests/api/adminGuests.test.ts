@@ -77,19 +77,37 @@ describe("admin guest management API", () => {
     expect(mocks.rpc).not.toHaveBeenCalled();
   });
 
-  const row={firstName:"Marco",lastName:"Demo",group:"A",delegate:true,greeting:"Caro"};
+  const row={firstName:"Marco",lastName:"Demo",group:"A",delegate:true,greeting:"Caro Marco"};
   it("imports people and encrypted links in one transaction",async()=>{
-    mocks.rpc.mockResolvedValueOnce(success(true));
-    expect((await post({rows:[row,{...row,firstName:"Andrea",delegate:false}]})).status).toBe(200);
+    mocks.rpc.mockResolvedValueOnce(success("imported"));
+    expect(await (await post({csv:true,rows:[row,{...row,firstName:"Andrea",delegate:false}]})).json())
+      .toEqual({success:true,alreadyImported:false});
     expect(mocks.rpc).toHaveBeenCalledTimes(1);
+    expect(mocks.rpc.mock.calls[0][0]).toBe("import_wedding_guests");
     expect(mocks.rpc.mock.calls[0][1].p_rows[0]).toMatchObject({...row,hash:"digest",ciphertext:"encrypted"});
+  });
+  it("reports a replay without rotating invitation links", async () => {
+    mocks.rpc.mockResolvedValueOnce(success("already_imported"));
+    expect(await (await post({csv:true,rows:[row]})).json()).toEqual({success:true,alreadyImported:true});
+    expect(mocks.persist).not.toHaveBeenCalled();
   });
   it("reports transaction failure without issuing replacement links",async()=>{
     mocks.rpc.mockResolvedValueOnce(failed);
     expect((await post({rows:[row]})).status).toBe(409);
     expect(mocks.persist).not.toHaveBeenCalled();
   });
-  it.each([{...row,group:""},{...row,greeting:""}])("rejects incomplete csv",async invalid=>{
+
+  it("clears the surname and stores the trimmed greeting without altering the token", async () => {
+    const greeting = "Carissimi amici, grazie d’essere qui! À bientôt.";
+    mocks.rpc.mockResolvedValue(success(true));
+    expect((await post({ edit: { ...row, guestId: first.guest_id, lastName: "  ", greeting: `  ${greeting}  ` } })).status).toBe(200);
+    expect(mocks.rpc).toHaveBeenCalledTimes(1);
+    expect(mocks.rpc).toHaveBeenCalledWith("manage_wedding", {
+      p_rows: [expect.objectContaining({guestId:first.guest_id, lastName:null, greeting})],
+    });
+    expect(mocks.persist).not.toHaveBeenCalled();
+  });
+  it.each([{...row,group:""},{...row,firstName:" "},{...row,greeting:""},{...row,greeting:"   "}])("rejects incomplete csv",async invalid=>{
     expect((await post({rows:[invalid]})).status).toBe(400);
   });
 

@@ -1,6 +1,16 @@
 # Anteprima HTTPS riservata · Roberto & Sara
 
-Vedi [rilascio fase 10](RELEASE.md) per configurazione e stato correnti.
+## Stato verificato il 22 dicembre 2026
+
+Il progetto Vercel `wedding-rsvp` ha tre deploy Preview READY. Gli URL diretti richiedono Vercel Authentication. L’ambito Preview ha origine HTTPS separata e punta al progetto Supabase `wedding-rsvp-preview` in Irlanda, PostgreSQL 17.12, con 10/10 migrazioni. Il collaudo end-to-end autenticato della Preview resta da eseguire con fixture autorizzate.
+
+Prima di un nuovo collaudo confrontare alias, protezione, origine, ref cloud, Site URL, redirect e migrazioni. Usare credenziali e dati sintetici dedicati. Il [rilascio](RELEASE.md) definisce i passaggi correnti e il [report](POST_DEPLOY_AUDIT.md#j-prossimi-passi-e-checklist-prima-degli-invii) raccoglie i criteri di accettazione.
+
+Per v1.0.0-rc.2 verificare nel piano anche `20261222000300_guest_identity.sql` e `20261223000100_wedding_csv_import.sql`. Dalla dashboard protetta provare il [CSV sintetico](../supabase/local/rc2-guests.csv) e verificare i link sul medesimo dominio Preview. Il file usa le sei intestazioni, saluti quotati, cognomi vuoti, omonimi, gruppi e pernottamento.
+
+## Archivio della preparazione
+
+Le sezioni seguenti documentano il piano prima dell’aggiornamento e della pubblicazione. Versioni, creazione di nuovi progetti e blocchi descritti appartengono al checkpoint storico.
 
 ## Stato storico al checkpoint 4C.2
 
@@ -53,7 +63,7 @@ Get-ChildItem .\supabase\migrations\*.sql | Sort-Object Name | Select-Object Nam
 & $sb db push "--remote=$ref" --dry-run
 ```
 
-Il repository contiene nove migrazioni incluse 20261221000100_db_monitor.sql e 20261222000100_overnight_stay.sql. Verificare separatamente il monitor e la sequenza completa in ambiente isolato. La prova seguente riguarda solo le prime sette. Confrontare il piano con la sequenza provata da zero su Postgres 15 isolato. Schema, RLS, Storage, accesso RPC, RSVP individuale, matrimonio, permessi. Sette migrazioni da 20261115000100 a 20261218000200, seed disattivato. Tutte le tabelle public con RLS, 35/35 pgTAP e wedding4b.sql superato con tre ospiti sintetici e claim admin. Il secondo test richiede le sue fixture specifiche. Scadenze Europe/Rome verificate dal 30 aprile al 3 maggio. Se la versione cloud differisce, ripetere su quella versione prima di applicare.
+La sequenza corrente include `20261222000300_guest_identity.sql`, che introduce la nuova semantica del saluto e del cognome nelle RPC. L’audit 10.1 documenta le dieci migrazioni precedenti. Verificare l’intera sequenza in ambiente isolato. La prova storica seguente riguarda le prime sette. Confrontare il piano con la sequenza provata da zero su Postgres 15 isolato. Schema, RLS, Storage, accesso RPC, RSVP individuale, matrimonio, permessi. Sette migrazioni da 20261115000100 a 20261218000200, seed disattivato. Tutte le tabelle public con RLS, 35/35 pgTAP e wedding4b.sql superato con tre ospiti sintetici e claim admin. Il secondo test richiede le sue fixture specifiche. Scadenze Europe/Rome verificate dal 30 aprile al 3 maggio. Se la versione cloud differisce, ripetere su quella versione prima di applicare.
 
 **Fermarsi al dry-run.** L’applicazione del piano verificato richiede autorizzazione separata. Non caricare supabase/local, dump, esportazioni o token di sviluppo. Dopo applicazione verificare migration list, RLS e divieto di lettura anonima di ospiti, risposte e token. I bucket gallery e guest_gallery sono pubblici. Lasciarli vuoti. Il remotePatterns storico in next.config.mjs contiene un host di template, da sostituire solo se si abilita Storage remoto.
 
@@ -63,9 +73,9 @@ Importare mediante dashboard solo un CSV di prova come il seguente, generando li
 
 ```csv
 Nome;Cognome;Saluto;Gruppo;Referente gruppo;Pernottamento
-Alfa;Prova;Ciao;Test A;Sì;No
-Beta;Prova;Ciao;Test A;No;Sì
-Gamma;Prova;Ciao;;No;No
+Alfa;Prova;Ciao Alfa!;Test A;Sì;No
+Beta;;Ciao Beta!;Test A;No;Sì
+Gamma;Prova;Ciao Gamma!;;No;No
 ```
 
 ## 3. Vercel Preview

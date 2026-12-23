@@ -24,14 +24,15 @@ insert into public."group"(group_id) values
  ('61000000-0000-4000-8000-000000000004')
 on conflict (group_id) do nothing;
 
-insert into public.guests(guest_id,"groupId","firstName","lastName","relationshipType",organization_group,is_active) values
- ('62000000-0000-4000-8000-000000000001','61000000-0000-4000-8000-000000000001','Giulia','Demo','Primary','Famiglia Demo',true),
- ('62000000-0000-4000-8000-000000000002','61000000-0000-4000-8000-000000000002','Marco','Demo','Primary','Famiglia Demo',true),
- ('62000000-0000-4000-8000-000000000003','61000000-0000-4000-8000-000000000003','Luca','Demo','Primary','Amici Demo',true),
- ('62000000-0000-4000-8000-000000000004','61000000-0000-4000-8000-000000000004','Da definire','Placeholder','Primary','Amici Demo',true)
+insert into public.guests(guest_id,"groupId","firstName","lastName","relationshipType",organization_group,is_active,greeting) values
+ ('62000000-0000-4000-8000-000000000001','61000000-0000-4000-8000-000000000001','Giulia','Demo','Primary','Famiglia Demo',true,'Cara Giulia'),
+ ('62000000-0000-4000-8000-000000000002','61000000-0000-4000-8000-000000000002','Marco','Demo','Primary','Famiglia Demo',true,'Caro Marco'),
+ ('62000000-0000-4000-8000-000000000003','61000000-0000-4000-8000-000000000003','Luca','Demo','Primary','Amici Demo',true,'Caro Luca'),
+ ('62000000-0000-4000-8000-000000000004','61000000-0000-4000-8000-000000000004','Da definire','Placeholder','Primary','Amici Demo',true,'Benvenuti!')
 on conflict (guest_id) do update set
  "groupId"=excluded."groupId", "firstName"=excluded."firstName", "lastName"=excluded."lastName",
- "relationshipType"=excluded."relationshipType", organization_group=excluded.organization_group, is_active=true;
+ "relationshipType"=excluded."relationshipType", organization_group=excluded.organization_group, is_active=true,
+ greeting=coalesce(guests.greeting, excluded.greeting);
 
 insert into public.event_responses("eventId","guestId",rsvp)
  select e.event_id,g.guest_id,'No Response'

@@ -1,4 +1,18 @@
-# Roberto & Sara — versione consolidata pre-pubblicazione
+# Roberto & Sara · Roadmap e stato
+
+## 22 dicembre 2026 · Fase 10.1
+
+- **Sito pubblico GO.** Dominio canonico HTTPS operativo. Deploy CLI Vercel con Next.js 16.5.3 e Node 24.x. Il deploy attivo non riporta la SHA sorgente.
+- **Collaudo operativo CONDITIONAL GO.** Preview protetta, due database distinti e 10/10 migrazioni applicate su entrambi. Test mirati 99/99, pgTAP 35/35, `wedding4b.sql` e `overnight_stay.sql` superati. Build e typecheck superati, lint con 28 avvisi, suite completa 100/112.
+- **Invii reali NO-GO.** Restano collaudo autenticato e mobile, verifica privacy dei log, prova di ripristino, monitor automatico e consolidamento della provenienza del deploy. Il ramo di sviluppo rimane `codex/working`, senza nuova release o tag.
+
+[Report e checklist di accettazione](POST_DEPLOY_AUDIT.md) · [Procedura di manutenzione e rilascio](RELEASE.md)
+
+## Fase 9.7 · Collaudo locale
+
+Il ramo locale include il nuovo formato anagrafico e il saluto completo. La migrazione incrementale è stata provata sul database Docker. Il congelamento Git resta in attesa di Roberto. [Report di fase](PHASE_9_7_REPORT.md)
+
+## Storico prima della pubblicazione
 
 ## 22 dicembre 2026 · Fase 9.6
 
@@ -120,4 +134,4 @@ Verificati build, typecheck, 57 test mirati e Chrome con sei profili simulati su
 
 ## Wedding Gift · stato della prossima candidata
 
-La dedica e la configurazione server sono implementate sul ramo di sviluppo. Questa fase si inserisce dopo il checkpoint `7b9279e` e va inclusa nella prossima candidata, proposta `v1.0.0-rc.2`, dopo il collaudo sui telefoni fisici e il consolidamento della fase 9.7. Il rilascio Production e l’invio degli inviti reali richiedono approvazione e i controlli nella [guida al rilascio](RELEASE.md).
+La dedica e la configurazione server sono state consolidate nel checkpoint `8b2bf48`. Roberto ha approvato il collaudo mobile locale e autorizzato la pubblicazione v1.0.0-rc.2 dopo le verifiche di release. La candidata aggiunge il contratto CSV definitivo, omonimi distinti, conferma ripetibile e audit individuale. L’importazione reale resta a cura di Roberto. La distribuzione richiede esito GO dell’audit reale e autorizzazione esplicita. [Guida al rilascio](RELEASE.md)

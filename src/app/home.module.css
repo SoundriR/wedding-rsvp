@@ -103,6 +103,7 @@
   margin: 1.25rem auto 0;
   font: 500 clamp(1.35rem, 3vw, 1.85rem)/1.2 var(--font-editorial);
   overflow-wrap: anywhere;
+  white-space: pre-wrap;
 }
 
 .heroActions {

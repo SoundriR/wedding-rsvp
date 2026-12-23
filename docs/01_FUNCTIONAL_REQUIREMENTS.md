@@ -5,12 +5,14 @@ Use one row per person. The agreed working sheet has these exact headers.
 
 | Nome | Cognome | Saluto | Gruppo | Referente gruppo | Pernottamento |
 |---|---|---|---|---|---|
-| Marco | Rossi | Caro | Famiglia Rossi | No | Sì |
-| Giulia | Bianchi | Cara | Famiglia Rossi | Sì | No |
+| Leonardo | Martucci | Caro Leonardo | Famiglia Martucci Senior | No | No |
+| Giulia | | Cara Giulia | | No | Sì |
 
-These are synthetic examples. Compose “Caro Marco,” from Saluto and Nome. Leave Gruppo blank if unused. The optional representative may respond for members of their own group under the existing authorization rules. Membership alone grants no delegation. Verify accepted values against the importer. Never map a legacy companion flag to representative permissions. Validate import mapping before loading real data. Flag ambiguous duplicates for review. Each row has an independent RSVP and a system-generated link available through a copy action beside the guest in the authorized dashboard. Copying after refresh or restart must return the same valid link. Rotation is an explicit action.
+These are synthetic examples. Nome and Saluto are required. Cognome and Gruppo are optional to minimize personal data. Saluto contains the complete greeting, with surrounding whitespace trimmed. CSV field delimiters are removed during parsing and punctuation inside the field is preserved. The optional representative may respond for members of their own group under the existing authorization rules. Membership alone grants no delegation. Referente gruppo and Pernottamento accept Sì, Si, No or blank, with blank defaulting to No. Preview reports invalid rows and exact duplicates. It flags possible namesakes for review and preserves each distinct row as a separate RSVP identity. Each new guest receives a stable personal link automatically, available through the dashboard copy action. Rotation is explicit. The post-import audit checks each row and personal invitation before distribution.
 
-Both home routes share the full experience. A valid invitation opens with the guest’s name and leads directly to their RSVP. `/invite` without a token redirects to the public home. Never show another person’s data for an invalid link.
+Both home routes share the full experience. A valid invitation displays the stored greeting as plain text and leads directly to the guest’s RSVP. Historical records with missing or blank greetings display the shared hero. `/invite` without a token redirects to the public home. Never show another person’s data for an invalid link.
+
+Il codice corrente genera su HTTPS un link individuale con frammento in `/invite/access`. I percorsi storici `/invite/[token]` e `/rsvp/[token]` restano compatibili. Il collaudo di link persistente, rigenerazione, revoca e anteprime con profili sintetici è tracciato nel [report post-deploy](POST_DEPLOY_AUDIT.md#d-collaudo-funzionale-e-privacy).
 
 ## Roberto & Sara — Wedding Website
 
@@ -71,8 +73,8 @@ Token requirements:
 - Do not expose a public name-search mechanism as an alternative to the token link.
 - Avoid logging full tokens or unnecessary personal data.
 
-Canonical route: `/invite/[token]`.\
-Legacy/compatibility route: `/rsvp/[token]` redirects to the canonical route.\
+Current HTTPS route: `/invite/access` with the credential in the fragment.\
+Compatibility route: `/rsvp/[token]` redirects to `/invite/[token]`.\
 Without a token, `/invite` redirects to `/`.
 
 ## 5. RSVP

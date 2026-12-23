@@ -11,7 +11,7 @@ This document separates established decisions from matters that remain open.
 
 | ID | Decision | Rationale / consequence |
 |---|---|---|
-| ADR-001 | Keep Next.js 14, React 18 and TypeScript | Existing implementation; no migration justified. |
+| ADR-001 | Baseline storica Next.js 14 e React 18, superata dalla Fase 10 | I commit `c56992a` e `e36f18e` documentano la migrazione a Next.js 16 e React 19. |
 | ADR-002 | Keep Supabase/PostgreSQL | Existing database and local development workflow. |
 | ADR-003 | Keep Mantine and CSS Modules | Existing UI stack; avoid unnecessary dependency changes. |
 | ADR-004 | Use `/invite/[token]` as canonical personalized route | One canonical entry point for invitation links. |
@@ -74,6 +74,8 @@ Resolve each only when needed, after inspecting the current implementation and c
 
 ## 6. Change-control rule
 
+Dal 22 dicembre 2026 lo stack corrente e le decisioni cloud verificate sono nel [report post-deploy](POST_DEPLOY_AUDIT.md). La release procede per deploy CLI esplicito, con Preview protetta, database separati e approvazione per le operazioni in produzione. La SHA dell’artefatto attivo va ricostruita soltanto da evidenze verificabili. Il commit `7b9279e` introduce il frammento per gli inviti HTTPS e i grant server dell’archivio, mantenendo compatibili i percorsi storici.
+
 A new decision should record:
 - Context/problem.
 - Decision.
@@ -98,6 +100,14 @@ Dopo il caricamento il pulsante propone ICS su iPhone e iPad (anche Mac con mult
 ## Fase 9.5 · Scorrimento
 
 Dopo la rilettura della risposta salvata, il titolo riceve il focus con preventScroll. Un solo requestAnimationFrame lo allinea sotto la barra tramite scroll-margin-top se ha ancora il focus. Nessun ascolto permanente dei resize di visualViewport. Il ridimensionamento delle barre mobili durante lo scorrimento non deve richiamare il riepilogo.
+
+## Fase 9.7 · Anagrafica e saluto
+
+Saluto contiene la frase completa. Le schede storiche con saluto mancante mostrano la hero condivisa. Cognome vuoto viene salvato come `NULL`. Il confronto dei nominativi considera anche due cognomi assenti e richiede revisione manuale degli omonimi. La migrazione incrementale `20261222000300_guest_identity.sql` aggiorna le RPC esistenti conservando le autorizzazioni. Le correzioni dei saluti demo risiedono in `supabase/local`.
+
+## v1.0.0-rc.2 · Importazione e audit
+
+Nome e saluto bastano per creare l’invito. Manteniamo il cognome facoltativo per minimizzare i dati. Un omonimo con dati distinti riceve una scheda indipendente, mentre due righe identiche richiedono correzione. Il CSV UTF-8 mantiene tutte e sei le intestazioni e interpreta i campi quotati. Il saluto resta completo, compresa la punteggiatura all’interno del campo. La migrazione `20261223000100_wedding_csv_import.sql` registra una ricevuta per ripetere una conferma senza creare nuove schede o sostituire i link. L’audit dalla dashboard verifica pagina e anagrafica per ogni riga prima degli invii.
 
 ## Fase 9.6 · Assegnazione individuale
 

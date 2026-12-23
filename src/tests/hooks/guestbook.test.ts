@@ -4,27 +4,47 @@ import {
 } from "@spiel-wedding/features/GuestBook/actions";
 import { addMessageToGuestBook, getGuestMessages } from "@spiel-wedding/hooks/guestbook";
 import { GuestMessage } from "@spiel-wedding/types/Guest";
-import { describe, expect, it } from "vitest";
+import * as client from "@spiel-wedding/database/client";
+import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
+import { provisionLocalAdmin } from "../mockData/localAdmin";
 
 describe("Guest Book", () => {
-  it("Gets all messages", async () => {
-    const guestBook = await getGuestMessages();
+  let fixture: Awaited<ReturnType<typeof provisionLocalAdmin>>;
+  const ids = new Set<string>();
+  const message: Omit<GuestMessage, "id"> = {
+    email: "guestbook-fixture@example.test",
+    isVisible: true,
+    message: "Message",
+    name: "Test Name",
+  };
+  beforeAll(async () => {
+    fixture = await provisionLocalAdmin();
+  });
+  afterAll(async () => {
+    if (fixture) {
+      if (ids.size) await fixture.admin.from("guestbook").delete().in("id", Array.from(ids));
+      await fixture.dispose();
+    }
+    vi.restoreAllMocks();
+  });
 
-    expect(guestBook !== null).toBeTruthy();
-    expect(guestBook.length).toBeGreaterThan(0);
+  it("Gets all messages", async () => {
+    const seeded = await fixture.admin.from("guestbook").insert(message).select("id").single();
+    expect(seeded.error).toBeNull();
+    ids.add(seeded.data!.id);
+    vi.spyOn(client, "createClient").mockReturnValue(fixture.anonymous);
+
+    const received = (await getGuestMessages()).find(entry => entry.id === seeded.data!.id);
+    expect(received).toMatchObject({ name: message.name, message: message.message });
+    expect(received).not.toHaveProperty("email");
   });
 
   it("Creates, updates, and deletes guest message", async () => {
-    const message: Omit<GuestMessage, "id"> = {
-      email: "email@email.com",
-      isVisible: true,
-      message: "Message",
-      name: "Test Name",
-    };
-
+    vi.spyOn(client, "createClient").mockReturnValue(fixture.admin);
     const newMessage = await addMessageToGuestBook(message);
 
     expect(newMessage !== null).toBeTruthy();
+    ids.add(newMessage.id);
     expect(newMessage.name).toBe(message.name);
     expect(newMessage.email).toBe(message.email);
     expect(newMessage.isVisible).toBeTruthy();
@@ -40,6 +60,6 @@ describe("Guest Book", () => {
 
     const removedMessage = await deleteGuestMessage(updatedMessage[0].id);
 
-    expect(removedMessage !== null).toBeTruthy();
+    expect(removedMessage).toMatchObject({ id: newMessage.id, isVisible: false });
   });
 });

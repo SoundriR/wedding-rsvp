@@ -5,7 +5,6 @@ import { useForm } from "@mantine/form";
 import { RsvpResponse, SubmitRsvpPayload, TokenRsvpGroup } from "@spiel-wedding/types/Guest";
 import { useState } from "react";
 import { weddingContent } from "@spiel-wedding/config/wedding-content";
-import { guestGreeting } from "@spiel-wedding/util/invitation";
 
 interface Props {
   token: string;
@@ -60,7 +59,7 @@ const RsvpForm = ({ token, invitation, individual = false }: Props): React.JSX.E
   return (
     <form onSubmit={form.onSubmit(handleSubmit)}>
     <Stack>
-      <Title order={1} ta="center">{individual ? guestGreeting(invitation.guests[0].nameUnknown ? null : invitation.guests[0].firstName) : "Conferma la tua partecipazione"}</Title>
+      <Title order={1} ta="center">Conferma la tua partecipazione</Title>
       {!individual && <Text ta="center" c="dimmed">{groupName || "Il tuo gruppo"}</Text>}
       <Text>{individual ? "Seleziona una risposta per ciascun evento." : "Seleziona una risposta per ogni invitato e per ciascun evento a cui è associato."}</Text>
       <Text size="sm" c="dimmed" ta="center">Ti chiediamo gentilmente di rispondere entro il {weddingContent.rsvp.deadlineLabel}.</Text>

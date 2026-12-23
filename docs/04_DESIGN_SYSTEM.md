@@ -1,9 +1,13 @@
 # Design system
+
+## Saluto personalizzato nella hero
+
+Il saluto rimane centrato in Cormorant Garamond. Le frasi lunghe vanno a capo e la hero cresce in altezza. Anche una parola molto lunga può andare a capo. Le schede del pannello mobile usano lo stesso testo completo e lo lasciano andare a capo.
 ## 18 December 2026 · Approved scope and current status
 
 Review the portrait phone layout first at 360×800, 390×844, 393×852 and 430×932. Check tablet and desktop afterwards. Record viewport and zoom before changing whitespace or illustration placement. Confirm on physical phones, including browser bars and keyboard.
 
-On a valid invitation show “Caro Marco,” or the corresponding greeting immediately without scrolling. Keep flowers clear of long names. Logo, menu, footer and back-to-top stay in the invitation. “Scopri la giornata” goes to the programme. The RSVP section offers “Conferma la partecipazione” for a valid invitation and “Apri il tuo invito” for public visitors. Test reload and back navigation.
+On a valid invitation show “Caro Marco,” or the corresponding greeting immediately without scrolling. Keep flowers clear of long names. Logo, menu, footer and back-to-top stay in the invitation. “Scopri la giornata” goes to the programme. Nella versione osservata il 22 dicembre 2026 la home pubblica presenta le informazioni della giornata. Il modulo di risposta compare nell’esperienza personale dopo la risoluzione di un invito valido. Testare ricarica e navigazione indietro durante il collaudo sintetico.
 
 ## Editorial Wedding — Elegant & Natural
 
@@ -136,3 +140,7 @@ Tra la tenuta e il programma, una luna lineare introduce il titolo in Cormorant 
 ## Dedica Wedding Gift
 
 La dedica centrata usa fondo Warm Ivory, Cormorant Garamond per titolo e firma, DM Sans per testo e coordinate. Il controllo secondario ha un bordo Deep Olive e un’area attiva di almeno 44 px. Il pannello Soft Champagne è inizialmente chiuso. L’IBAN è selezionabile, raggruppato a quattro caratteri e va a capo su schermi stretti. Il focus è visibile e l’animazione di comparsa del pannello segue le preferenze di movimento ridotto.
+
+## Importazione CSV
+
+Il pannello Importa CSV usa i controlli della dashboard. L’anteprima mostra il numero di righe valide e non valide, con messaggi accanto alla riga interessata. Un cognome vuoto lascia il solo nome. Il saluto conserva la punteggiatura e si adatta alla larghezza disponibile. Dopo l’importazione, il pannello mostra l’avanzamento dell’audit e il risultato GO o NO-GO con le righe da verificare.

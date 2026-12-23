@@ -1,14 +1,18 @@
 # Roberto & Sara — Wedding Website
-## Candidata locale del 22 dicembre 2026 · Fase 9.6
+## Stato verificato il 22 dicembre 2026 · Fase 10.1
 
 Il pernottamento è una dedica privata assegnata alla singola persona dagli amministratori. È indipendente dalla risposta RSVP e dal gruppo. Il congelamento richiede il collaudo del proprietario.
 
-Il riferimento per esiti, versione e verifiche aperte è [05](05_ROADMAP_AND_STATUS.md). Il progetto attuale usa Next 14.2.0, React 18.2.0, Mantine 7.12.2, TypeScript 5.1.3 e Supabase JS 2.43.5. Le indicazioni delle fasi precedenti sono storiche. Per la pubblicazione prevale [RELEASE](RELEASE.md).
+Il dominio canonico è [saraeroberto.it](https://saraeroberto.it/). Vercel serve Next 16.5.3 con Node 24.x da un deploy CLI. Il codice locale su `codex/working` è allineato al fork alla SHA `7b9279e`. Vercel non associa una SHA al deploy attivo. Gli esiti e le verifiche aperte sono nel [report post-deploy](POST_DEPLOY_AUDIT.md). Il flusso di manutenzione è in [RELEASE](RELEASE.md).
+
+## Anagrafiche e importazione v1.0.0-rc.2
+
+Nome e saluto completo sono le informazioni principali. Il cognome è facoltativo per limitare la raccolta dei dati personali. Ogni riga distinta crea una scheda RSVP e un link personale, anche in caso di omonimia. Il collaudo usa profili sintetici sullo stack Docker. [Procedura di importazione e audit](RELEASE.md#importazione-reale-e-audit)
 
 ## Project overview and source-of-truth index
 
 **Document status:** updated reference\
-**Last consolidated:** 18 December 2026\
+**Last consolidated:** 22 December 2026\
 **Wedding date:** 2 June 2027\
 **First RSVP:** 30 April 2027 · **Edits:** 2 May 2027 inclusive (Europe/Rome)
 
@@ -30,11 +34,11 @@ When sources disagree:
 
 ## 3. Technology baseline
 
-- Next.js 14 — App Router
-- React 18
-- TypeScript
-- Supabase — PostgreSQL and application data
-- Mantine
+- Next.js 16.5.3 — App Router, Webpack e proxy
+- React e React DOM 19.3.1
+- TypeScript 5.9.3
+- Supabase JS 2.121.0 e SSR 0.12.7 con PostgreSQL 15 locale e 17.12 nei due progetti cloud
+- Mantine 7.17.8
 - CSS Modules
 - Local development uses Supabase CLI and Docker.
 

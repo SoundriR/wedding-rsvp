@@ -13,13 +13,14 @@ import {
   FileInput,
 } from "@mantine/core";
 import { IconMoon } from "@tabler/icons-react";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useMediaQuery } from "@mantine/hooks";
 import styles from "./dashboard.module.css";
 import { copyInvite } from "./copyInvite";
-import { invitationUrl } from "@spiel-wedding/util/invitation";
+import { auditInvitations, type AuditReport } from "./auditInvitations";
+import { guestGreeting, invitationUrl } from "@spiel-wedding/util/invitation";
 import Papa from "papaparse";
-import { columns, hasDietaryNote, Entry, Guest, preview, valid } from "@spiel-wedding/util/weddingGuests";
+import { columns, guestName, hasDietaryNote, Entry, Guest, preview, valid } from "@spiel-wedding/util/weddingGuests";
 
 const empty: Entry = {
   firstName: "",
@@ -50,6 +51,9 @@ export default function GuestManagement({
   const [editing, setEditing] = useState<Guest>();
   const [resolve, setResolve] = useState<string | null>(null);
   const [rows, setRows] = useState<ReturnType<typeof preview>>([]);
+  const [audit, setAudit] = useState<AuditReport>();
+  const [auditProgress, setAuditProgress] = useState<number | null>(null);
+  const auditController = useRef<AbortController | null>(null);
   const [message, setMessage] = useState("");
   const [ready, setReady] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -111,6 +115,7 @@ export default function GuestManagement({
     show(null);
     reset();
     setRows([]);
+    setAudit(undefined);
     if (ready) setMessage("");
   }
   async function load() {
@@ -136,13 +141,14 @@ export default function GuestManagement({
           ),
     );
     setArchiveError(unavailable || !!data.archiveUnavailable);
-    return data.guests as Guest[];
+    return data as { guests: Guest[]; links: { guest_id: string; token: string }[]; archiveUnavailable?: boolean };
   }
   useEffect(() => {
     void load().catch(() =>
       setMessage("Elenco non disponibile. Ricarica o riapri Admin."),
     );
   }, [publicOrigin]);
+  useEffect(() => () => auditController.current?.abort(), []);
   useEffect(() => {
     if (message !== "Link copiato" && message !== "Salvataggio completato.") return;
     const timer = setTimeout(() => setMessage(""), 2400);
@@ -153,7 +159,7 @@ export default function GuestManagement({
     setDraft(empty);
     setResolve(null);
   }
-  async function save(body: unknown) {
+  async function save(body: unknown, importing = false) {
     if (busy) return;
     setBusy(true);
     setMessage("");
@@ -169,8 +175,12 @@ export default function GuestManagement({
         return;
       }
       try {
-        const refreshed = await load();
-        const current = refreshed.find((g) => g.guest_id === editing?.guest_id);
+        const { guests } = await load();
+        if (importing) {
+          setMessage(data.alreadyImported ? "Questo file è già stato importato. I link sono invariati." : "Importazione completata. I link sono disponibili nella dashboard.");
+          return;
+        }
+        const current = guests.find((g) => g.guest_id === editing?.guest_id);
         if (current?.is_active) {
           setEditing(current);
           setResolve(null);
@@ -189,12 +199,36 @@ export default function GuestManagement({
       setBusy(false);
     }
   }
+  async function runAudit() {
+    const origin = publicOrigin || process.env.CANONICAL_ORIGIN || window.location.origin;
+    if (origin !== window.location.origin) {
+      setMessage("Apri la dashboard sul dominio dei link per eseguire l’audit.");
+      return;
+    }
+    const controller = new AbortController();
+    auditController.current = controller;
+    setAudit(undefined);
+    setAuditProgress(0);
+    setBusy(true);
+    setMessage("");
+    try {
+      const { guests, links, archiveUnavailable } = await load();
+      if (archiveUnavailable) throw Error();
+      setAudit(await auditInvitations(rows, guests, links, origin, controller.signal, setAuditProgress));
+    } catch {
+      setMessage(controller.signal.aborted ? "Audit interrotto." : "Audit non completato. Verifica sessione e archivio.");
+    } finally {
+      auditController.current = null;
+      setAuditProgress(null);
+      setBusy(false);
+    }
+  }
   const active = people.filter((p) => p.is_active);
   const reviews = active.filter((g) => g.review).length;
   const linkFor = (g: Guest) => (g.is_active ? links[g.guest_id] : undefined);
   const term = query.trim().toLowerCase();
   const visible = people.filter((p) => {
-    if (![p.firstName, p.lastName, p.group].join(" ").toLowerCase().includes(term)) return false;
+    if (![guestName(p), p.group].filter(Boolean).join(" ").toLowerCase().includes(term)) return false;
     if (dietary) return hasDietaryNote(p);
     return (
       p.is_active !== inactive &&
@@ -218,9 +252,10 @@ export default function GuestManagement({
     review ||
     availability
   );
-  const name = (p: Guest) => p.firstName + " " + p.lastName;
+  const name = guestName;
   const answer = (p: Guest) => (p.is_active ? labels[p.status] : "Disattivato");
   const url = editing && linkFor(editing);
+  const greeting = guestGreeting(editing?.greeting);
   function details(g: Guest) {
     setMessage("");
     setEditing(g);
@@ -250,8 +285,8 @@ export default function GuestManagement({
   function download() {
     const data = visible.map((p) => [
       p.firstName,
-      p.lastName,
-      p.greeting,
+      p.lastName ?? "",
+      guestGreeting(p.greeting),
       p.group,
       p.delegate ? "Sì" : "No",
       p.overnight_stay ? "Sì" : "No",
@@ -600,7 +635,7 @@ export default function GuestManagement({
             <>
               <h2>{name(editing)}</h2>
               <strong>{answer(editing)}</strong>
-              {(editing.review || !editing.greeting || (editing.is_active && !url)) && (
+              {(editing.review || !greeting || (editing.is_active && !url)) && (
                 <Stack gap="xs" className={styles.invite}>
                   <strong>Cosa verificare</strong>
                   {editing.review && (
@@ -615,7 +650,7 @@ export default function GuestManagement({
                       )}
                     </div>
                   )}
-                  {!editing.greeting && (
+                  {!greeting && (
                     <div>Saluto mancante. Inseriscilo in Modifica dati.</div>
                   )}
                   {editing.is_active && !url && (
@@ -629,7 +664,7 @@ export default function GuestManagement({
               )}
               <div className={styles.caption}>Invito personale</div>
               <div className={styles.invite}>
-                {editing.greeting && <em>{editing.greeting} {editing.firstName},</em>}
+                {greeting && <em className={styles.greeting}>{greeting}</em>}
                 {url ? (
                   <Group grow>
                     <Button onClick={() => copy(editing)}>Copia link</Button>
@@ -734,9 +769,11 @@ export default function GuestManagement({
                 {(["firstName", "lastName", "greeting"] as const).map((k, i) => (
                   <TextInput
                     key={k}
-                    label={columns[i]}
-                    required={i < 3}
-                    value={draft[k]}
+                    label={k === "greeting" ? "Saluto personalizzato" : columns[i]}
+                    required={k !== "lastName"}
+                    placeholder={k === "greeting" ? "Caro Leonardo" : undefined}
+                    description={k === "greeting" ? "Scrivi il saluto esattamente come vuoi che compaia nell'invito." : undefined}
+                    value={draft[k] ?? ""}
                     onChange={(e) => setDraft({ ...draft, [k]: e.currentTarget.value })}
                   />
                 ))}
@@ -854,8 +891,14 @@ export default function GuestManagement({
                 accept=".csv"
                 onChange={async (file) => {
                   setRows([]);
+                  setAudit(undefined);
                   setMessage("");
                   if (!file) return;
+                  if (file.size > 262144) {
+                    setMessage("Il CSV supera 256 KiB.");
+                    return;
+                  }
+                  setBusy(true);
                   try {
                     setRows(
                       preview(
@@ -866,28 +909,48 @@ export default function GuestManagement({
                       ),
                     );
                   } catch (e) {
-                    setMessage(e instanceof Error ? e.message : "CSV non valido");
+                    setMessage(e instanceof TypeError ? "Il file deve essere in UTF-8." : e instanceof Error ? e.message : "CSV non valido");
+                  } finally {
+                    setBusy(false);
                   }
                 }}
               />
               {rows.length > 0 && (
                 <>
+                  <p>{rows.filter(row => !row.error).length} righe valide · {rows.filter(row => row.error).length} righe non valide</p>
                   <div style={{ maxHeight: 280, overflow: "auto" }}>
-                    {rows.map(({ row, error, line }) => (
+                    {rows.map(({ row, error, warning, line }) => (
                       <p key={line}>
-                        {line} · {row.greeting} {row.firstName} {row.lastName} ·{" "}
-                        {row.group} · Referente {row.delegate ? "Sì" : "No"}{" "}
+                        {line} · {name(row)} · <em className={styles.greeting}>{row.greeting}</em>
+                        {row.group && ` · ${row.group}`} · Referente {row.delegate ? "Sì" : "No"}{" "}
                         · Pernottamento {row.overnight_stay ? "Sì" : "No"}{" "}
-                        <strong>{error}</strong>
+                        {(error || warning) && <strong> · {error || warning}</strong>}
                       </p>
                     ))}
                   </div>
                   <Button
                     disabled={busy || rows.some((r) => r.error)}
-                    onClick={() => save({ rows: rows.map((r) => r.row) })}
+                    onClick={() => save({ csv: true, rows: rows.map((r) => r.row) }, true)}
                   >
                     Conferma importazione ({rows.length})
                   </Button>
+                  <Button variant="light" disabled={busy || rows.some(row => row.error)} onClick={runAudit}>
+                    Verifica link del CSV
+                  </Button>
+                  {auditProgress !== null && (
+                    <>
+                      <p role="status">{auditProgress} di {rows.length} righe elaborate</p>
+                      <Button variant="subtle" onClick={() => auditController.current?.abort()}>Interrompi audit</Button>
+                    </>
+                  )}
+                  {audit && (
+                    <div role="status">
+                      <p><strong>{audit.issues.length ? "NO-GO" : "GO"}</strong> · {audit.guests}/{audit.expected} anagrafiche · {audit.tokens} token univoci · {audit.checked} link verificati · {audit.issues.length} anomalie</p>
+                      {audit.issues.length > 0 && <ul>
+                        {audit.issues.map(({ line, reason }) => <li key={line}>Riga {line} · {reason}</li>)}
+                      </ul>}
+                    </div>
+                  )}
                 </>
               )}
             </>

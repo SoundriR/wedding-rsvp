@@ -9,7 +9,7 @@ begin
  a:=issue_guest_rsvp_token(m); b:=issue_guest_rsvp_token(g);
  assert jsonb_array_length(get_rsvp_guest(a)->'people')=2;
  assert jsonb_array_length(get_rsvp_guest(b)->'people')=1;
- assert get_rsvp_guest(issue_guest_rsvp_token(l))->>'greeting'='Caro';
+ assert get_rsvp_guest(issue_guest_rsvp_token(l))->>'greeting'='Caro Luca';
  update event_responses set revision=0,rsvp='No Response' where "eventId"=wedding_id() and "guestId" in(m,g);
  x:=jsonb_build_object('id',g,'status','Accepted','revision',0,'note','test');
  y:=jsonb_build_object('id',m,'status','Declined','revision',0);
@@ -33,7 +33,7 @@ begin
  assert get_rsvp_guest(a) is null;
  assert wedding_open('No Response','2027-04-30 21:59:59Z') and not wedding_open('No Response','2027-04-30 22:00Z');
  assert wedding_open('Accepted','2027-05-02 21:59:59Z') and not wedding_open('Declined','2027-05-02 22:00Z');
- batch:='[{"firstName":"Fittizio","lastName":"Prova4B","greeting":"Caro","group":"Demo Rossi-Bianchi","delegate":true,"hash":"0123","iv":"test","tag":"test","ciphertext":"test"}]';
+ batch:='[{"firstName":"Fittizio","lastName":"Prova4B","greeting":"Caro Fittizio","group":"Demo Rossi-Bianchi","delegate":true,"hash":"0123","iv":"test","tag":"test","ciphertext":"test"}]';
  begin perform manage_wedding(batch); assert false; exception when unique_violation then null; end;
  batch:=jsonb_set(batch,'{0,delegate}','false');
  perform manage_wedding(batch);

@@ -281,3 +281,7 @@
   vertical-align: -.15em;
   color: var(--color-olive);
 }
+.greeting {
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
