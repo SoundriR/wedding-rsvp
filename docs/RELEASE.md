@@ -51,7 +51,11 @@ L’ambito Vercel Development è vuoto. Custodire separatamente le credenziali d
 1. Aprire [Settings → Environment Variables per wedding-rsvp](https://vercel.com/roby-2053/wedding-rsvp/settings/environment-variables) e verificare di essere nel team e nel progetto corretti.
 2. Creare `WEDDING_GIFT_IBAN` con il proprio IBAN e `WEDDING_GIFT_ACCOUNT_HOLDER` con l’intestatario effettivo. Inserire entrambi privatamente nella dashboard Vercel.
 3. Impostare `WEDDING_GIFT_ENABLED=true`. Selezionare esclusivamente Production per tutte e tre le variabili e salvare. La configurazione predefinita tiene la sezione disabilitata.
-4. Dopo il via libera, effettuare un nuovo deployment Production dal sorgente approvato. Usare un invito sintetico confermato autorizzato per verificare personalmente intestatario e IBAN. Tenere valori e link fuori da screenshot, log e report.
+4. Dopo il via libera, effettuare un nuovo deployment Production dal sorgente approvato. Usare un invito sintetico autorizzato per verificare personalmente intestatario e IBAN. Tenere valori e link fuori da screenshot, log e report.
 5. Per disattivare la sezione impostare `WEDDING_GIFT_ENABLED=false` in Production ed effettuare un nuovo deployment. I deployment precedenti conservano la propria configurazione. Se occorre ritirare anche un vecchio deployment, verificare gli URL ancora raggiungibili e concordarne il ritiro.
 
 Per configurare la dedica bastano le variabili Vercel. Il codice e Supabase non richiedono modifiche e l’IBAN resta privato, senza condividerlo con l’AI. La validazione formale non verifica la titolarità del conto. [Guida Vercel alle variabili d’ambiente](https://vercel.com/docs/environment-variables/managing-environment-variables).
+
+## Fase 11
+
+Applicare 20261224000100_multiple_delegates_reset.sql prima del frontend dopo dry run separato per ambiente. Verificare backup, conteggi e cronologia. Per rollback ripromuovere il deployment precedente compatibile lasciando la RPC inutilizzata. Reintrodurre l’unicità richiederebbe prima una decisione sui gruppi con più referenti.

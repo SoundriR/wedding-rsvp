@@ -115,4 +115,6 @@ L’assegnazione resta sul profilo personale, indipendente dalla delega. La revo
 
 ## Wedding Gift · autorizzazione e configurazione
 
-Il perimetro di lettura resta quello del token individuale. L’applicazione aggiunge le coordinate dopo la verifica della presenza del titolare. Il gruppo, l’apertura del modulo e le risposte degli altri membri sono indipendenti. La validazione server combina il formato nazionale dal registro Swift e la checksum MOD 97. Il valore demo esatto è ammesso solo in locale con configurazione esplicita, anche in una build locale. Vercel Preview e Production lo rifiutano. [Registro Swift](https://www.swift.com/sites/default/files/files/iban-registry_4.pdf).
+Il perimetro di lettura resta quello del token individuale. L’applicazione aggiunge le coordinate dopo la verifica del token e del titolare attivo. Il gruppo, l’apertura del modulo e le risposte degli altri membri sono indipendenti. La validazione server combina il formato nazionale dal registro Swift e la checksum MOD 97. Il valore demo esatto è ammesso solo in locale con configurazione esplicita, anche in una build locale. Vercel Preview e Production lo rifiutano. [Registro Swift](https://www.swift.com/sites/default/files/files/iban-registry_4.pdf).
+
+Il flag delegate è individuale. La migrazione 20261224000100 rimuove l’indice wedding_delegate. Il reset mantiene review e usa lo stesso ordine dei lock della scrittura RSVP.

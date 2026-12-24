@@ -42,6 +42,22 @@ describe("admin guest management API", () => {
     mocks.persist.mockResolvedValue(undefined);
   });
 
+  it("requires a standalone reset with a current revision and admin session", async () => {
+    const reset = { resetGuestId: first.guest_id, revision: 3 };
+    expect((await post(reset, "https://other.test")).status).toBe(403);
+    expect((await post({ ...reset, edit: {} })).status).toBe(400);
+    mocks.auth.getUser.mockResolvedValueOnce(success({ user: { app_metadata: {} } }));
+    expect((await post(reset)).status).toBe(401);
+    mocks.auth.getSession.mockResolvedValueOnce(success({ session: null }));
+    expect((await post(reset)).status).toBe(401);
+    expect(mocks.rpc).not.toHaveBeenCalled();
+    mocks.rpc.mockResolvedValueOnce(success(true)).mockResolvedValueOnce(success(false)).mockResolvedValueOnce(failed);
+    expect((await post(reset)).status).toBe(200);
+    expect(mocks.rpc).toHaveBeenCalledWith("reset_wedding_rsvp", { p_guest_id: first.guest_id, p_revision: 3 });
+    expect((await post(reset)).status).toBe(409);
+    expect((await post(reset)).status).toBe(500);
+  });
+
   it("validates the stay flag and preserves explicit revocation", async () => {
     const edit = { ...row, guestId: first.guest_id };
     for (const overnight_stay of [null, 1, "true"]) {

@@ -49,11 +49,11 @@ it.each([
   });
 });
 
-it.each(["No Response", "Declined"] as const)("omits coordinates for a %s owner with a confirmed member", async status => {
-  rpc.mockResolvedValueOnce({ data: { people: [{ ...owner, status }, member] } });
+it.each(["No Response", "Declined"] as const)("includes coordinates for a %s owner after closing", async status => {
+  rpc.mockResolvedValueOnce({ data: { people: [{ ...owner, status, open: false }, member] } });
   const response = await read();
   expect(response.status).toBe(200);
-  expect(await response.text()).not.toMatch(/weddingGift|IT00X|Intestatario/);
+  expect((await response.json()).weddingGift.iban).toBe(demoIban);
 });
 
 it.each([["revoked or inactive", null, 404], ["database outage", { message: "unavailable" }, 503]])(

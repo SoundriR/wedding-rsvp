@@ -93,7 +93,7 @@ In dashboard cercare Prova96. Aprire Aurora (Sì) e Bruno (No, referente dello s
 
 ## Collaudo locale Wedding Gift
 
-In `.env.local` impostare `WEDDING_GIFT_ENABLED=true`, `WEDDING_GIFT_IBAN=IT00X0000000000000000000000` e `WEDDING_GIFT_ACCOUNT_HOLDER="Intestatario di esempio"`. Riavviare il server quando necessario. Il pannello distingue questo valore come non valido. Usare soltanto profili sintetici nello stack locale e tenere i link fuori da Git. Da Mobile LAN provare il pannello su un invito confermato, la comparsa dopo conferma su un invito in attesa e l’assenza su un invito rifiutato. In HTTP la copia può usare la modalità compatibile già presente nel sito. Se il browser la rifiuta, selezionare l’IBAN e copiarlo manualmente.
+In `.env.local` impostare `WEDDING_GIFT_ENABLED=true`, `WEDDING_GIFT_IBAN=IT00X0000000000000000000000` e `WEDDING_GIFT_ACCOUNT_HOLDER="Intestatario di esempio"`. Riavviare il server quando necessario. Il pannello distingue questo valore come non valido. Usare soltanto profili sintetici nello stack locale e tenere i link fuori da Git. Da Mobile LAN provare il pannello su un invito confermato, in attesa, dopo rifiuto e dopo reset. In HTTP la copia può usare la modalità compatibile già presente nel sito. Se il browser la rifiuta, selezionare l’IBAN e copiarlo manualmente.
 
 I test tracciati della dedica si trovano in `src/tests/api/weddingGift.test.ts` e `src/tests/Attendance.test.tsx`. I casi che simulano Production usano dati fittizi. Per una build locale con la dedica disabilitata impostare `WEDDING_GIFT_ENABLED=false` nel processo di build. Lasciare assenti le variabili Vercel nell’ambiente locale.
 
@@ -103,6 +103,8 @@ Next mantiene l’idratazione HTTP dietro Mobile LAN tramite `experimental.react
 
 - Chrome desktop a 320, 360, 390, 393, 430, 768 e 1280 px. Apertura da tastiera, focus, bersagli di almeno 44 px e copia senza spazi verificati.
 - Chrome con profili iPhone e Android emulati, Edge e WebKit con profilo iPhone via LAN. Verificati pannello chiuso all’accesso, selezione manuale, esito di copia e ingrandimento del testo al 200% in Edge e WebKit. Il test su iPhone e Android fisici resta aperto.
-- Supabase Docker ha confermato persistenza, delega individuale, transizioni di stato e assenza di coordinate in HTML e API senza una conferma personale valida. Il salvataggio simulato in errore lascia la dedica nascosta. In Chrome mobile emulato il salvataggio mantiene un solo allineamento al riepilogo.
+- Supabase Docker ha confermato persistenza, delega individuale, transizioni di stato e assenza di coordinate in HTML e API senza un invito valido. Il salvataggio simulato in errore lascia la dedica nascosta. In Chrome mobile emulato il salvataggio mantiene un solo allineamento al riepilogo.
 - La prova amministrativa in Chrome ha completato accesso, creazione di un invitato sintetico, generazione e copia del link e apertura dell’invito in attesa.
 - Passati 128 test mirati, inclusi 22 nuovi casi, e quattro file SQL locali con rollback. La suite estesa conserva sette fallimenti storici e un errore nel setup dei test gruppi. Type-check e build isolati riusciti. Lint con 28 avvisi preesistenti. L’artefatto locale con flag disabilitato serve l’RSVP e omette le coordinate. Le coordinate dimostrative sono assenti dai bundle client.
+
+Il CSV accetta più referenti per gruppo. L’audit controlla le identità senza suffisso e il calendario assente in attesa. La dedica è facoltativa. Eseguire anche phase11.sql con rollback.

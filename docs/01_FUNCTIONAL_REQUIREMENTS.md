@@ -152,6 +152,8 @@ In creazione e modifica scegliere Sì o No. La scheda mostra lo stato e la lista
 
 ## Wedding Gift · Un pensiero per noi
 
-La dedica è una sezione autonoma dopo l’RSVP e prima del congedo. Compare con un token individuale valido, un invitato attivo, la sua presenza confermata su Supabase e la configurazione server abilitata e valida. Le scadenze RSVP limitano la scrittura. La dedica resta disponibile dopo la chiusura delle modifiche.
+La dedica è una sezione autonoma dopo l’RSVP e prima del congedo. Compare con un token individuale valido, un invitato attivo, e la configurazione server abilitata e valida. Le scadenze RSVP limitano la scrittura. La dedica resta disponibile dopo la chiusura delle modifiche.
 
-Una risposta delegata abilita il membro confermato sul suo link. Il referente e gli altri membri seguono ciascuno il proprio stato. Una risposta in attesa, un rifiuto, una revoca, una disattivazione o un errore di lettura escludono le coordinate. La rilettura dopo un salvataggio riuscito aggiorna la dedica nella pagina. Il pannello parte chiuso a ogni accesso. L’IBAN si può copiare in formato compatto o selezionare manualmente.
+La dedica resta visibile in attesa, dopo conferma, rifiuto o reset. Revoca e disattivazione escludono le coordinate. La rilettura dopo un salvataggio riuscito aggiorna la dedica nella pagina. Il pannello parte chiuso a ogni accesso. L’IBAN si può copiare in formato compatto o selezionare manualmente.
+
+Ogni gruppo ammette da zero a tutti i membri come referenti. Il reset amministrativo rimuove risposta e note della sola persona selezionata. Il link consente una nuova prima risposta entro il 30 aprile 2027.

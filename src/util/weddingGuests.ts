@@ -49,7 +49,6 @@ export function preview(text: string, existing: Guest[]): CsvRow[] {
   const rows: CsvRow[] = [];
   const exact = new Set(existing.map(guestEntryKey));
   const names = new Set(existing.map(nameKey));
-  const groups = new Set(existing.filter(g => g.delegate && g.is_active).map(g => norm(g.group)));
   const seen = new Set<string>();
   let cursor = 0;
   let line = 1;
@@ -73,7 +72,6 @@ export function preview(text: string, existing: Guest[]): CsvRow[] {
       };
       const key = guestEntryKey(row);
       const name = nameKey(row);
-      const family = norm(group);
       const field = invalidField(row);
       let error = "";
       let warning = "";
@@ -84,13 +82,11 @@ export function preview(text: string, existing: Guest[]): CsvRow[] {
       else if (field) error = field + " · valore mancante o non valido";
       else if (seen.has(key)) error = "Riga duplicata nel file";
       else if (exact.has(key)) warning = "Riga già presente in dashboard";
-      else if (row.delegate && groups.has(family)) error = "Referente gruppo · già presente";
       else if (names.has(name)) warning = "Possibile omonimo · verifica l’anagrafica";
 
       if (!error) {
         seen.add(key);
         names.add(name);
-        if (row.delegate) groups.add(family);
       }
       rows.push({ row, error, warning, line: currentLine });
     },

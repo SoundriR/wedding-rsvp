@@ -135,3 +135,7 @@ Verificati build, typecheck, 57 test mirati e Chrome con sei profili simulati su
 ## Wedding Gift · stato della prossima candidata
 
 La dedica e la configurazione server sono state consolidate nel checkpoint `8b2bf48`. Roberto ha approvato il collaudo mobile locale e autorizzato la pubblicazione v1.0.0-rc.2 dopo le verifiche di release. La candidata aggiunge il contratto CSV definitivo, omonimi distinti, conferma ripetibile e audit individuale. L’importazione reale resta a cura di Roberto. La distribuzione richiede esito GO dell’audit reale e autorizzazione esplicita. [Guida al rilascio](RELEASE.md)
+
+## Fase 11
+
+[Stato, prove e rilascio](PHASE_11_REPORT.md)

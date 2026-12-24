@@ -43,12 +43,12 @@ async function inspectPage(url: string, guest: Guest, scope: Guest[], signal: Ab
         const greeting = page.querySelector("[data-invitation-greeting]")?.textContent;
         if (greeting?.replace(/\r\n?/g, "\n") !== guest.greeting.replace(/\r\n?/g, "\n")) failures.push("saluto");
         if (Boolean(page.querySelector("#overnight-title")) !== guest.overnight_stay) failures.push("pernottamento");
-        if (page.querySelector("#wedding-gift, #rsvp a[href='/matrimonio.ics'], #rsvp a[href*='calendar.google.com']")) {
-          failures.push("regalo o calendario visibile");
+        if (page.querySelector("#rsvp a[href='/matrimonio.ics'], #rsvp a[href*='calendar.google.com']")) {
+          failures.push("calendario visibile");
         }
         const forms = Array.from(rsvp.querySelectorAll("fieldset"));
         if (forms.length !== scope.length || scope.some(person => !forms.some(form =>
-          form.querySelector("legend")?.textContent === guestName(person) + (person === guest ? " · tu" : "") &&
+          form.querySelector("legend")?.textContent === guestName(person) &&
           Array.from(form.querySelectorAll<HTMLInputElement>("input[type=radio]")).filter(input => input.name === person.guest_id && !input.disabled && !input.checked).length === 2
         ))) failures.push("modulo RSVP, identità o delega");
         return failures.join(", ");

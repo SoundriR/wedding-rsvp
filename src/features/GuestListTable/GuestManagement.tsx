@@ -5,6 +5,7 @@ import {
   Checkbox,
   Group,
   Drawer,
+  Modal,
   Portal,
   NativeSelect,
   Select,
@@ -12,7 +13,7 @@ import {
   TextInput,
   FileInput,
 } from "@mantine/core";
-import { IconMoon } from "@tabler/icons-react";
+import { IconMoon, IconRefresh } from "@tabler/icons-react";
 import { useEffect, useRef, useState } from "react";
 import { useMediaQuery } from "@mantine/hooks";
 import styles from "./dashboard.module.css";
@@ -56,6 +57,7 @@ export default function GuestManagement({
   const auditController = useRef<AbortController | null>(null);
   const [message, setMessage] = useState("");
   const [ready, setReady] = useState(false);
+  const [confirmReset, setConfirmReset] = useState(false);
   const [busy, setBusy] = useState(false);
   const [panel, show] = useState<
     | "Menu"
@@ -723,6 +725,27 @@ export default function GuestManagement({
                 <details>
                   <summary>Altre azioni</summary>
                   <Stack>
+                    {["Accepted", "Declined"].includes(editing.status) && (
+                      <>
+                        <Button variant="outline" disabled={busy} leftSection={<IconRefresh size={16} />}
+                          onClick={() => setConfirmReset(true)}>
+                          Resetta risposta RSVP
+                        </Button>
+                        <Modal opened={confirmReset} onClose={() => setConfirmReset(false)}
+                          title="Resettare la risposta RSVP?" centered withCloseButton={false}>
+                          <Stack>
+                            <p>La risposta attuale di {name(editing)} e le eventuali note alimentari associate verranno rimosse. L&apos;invitato tornerà nello stato In attesa e potrà rispondere nuovamente utilizzando lo stesso link personale, nel rispetto delle scadenze RSVP.</p>
+                            <Group justify="flex-end">
+                              <Button data-autofocus variant="default" onClick={() => setConfirmReset(false)}>Annulla</Button>
+                              <Button loading={busy} onClick={() => {
+                                setConfirmReset(false);
+                                void save({ resetGuestId: editing.guest_id, revision: editing.revision });
+                              }}>Resetta risposta</Button>
+                            </Group>
+                          </Stack>
+                        </Modal>
+                      </>
+                    )}
                     {url && (
                       <Button
                         variant="outline"

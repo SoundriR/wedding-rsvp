@@ -4,7 +4,7 @@ import { createCipheriv, createDecipheriv, createHash, randomBytes } from "crypt
 import { createClient as createSupabaseClient } from "@supabase/supabase-js";
 import { Database, Json } from "@spiel-wedding/types/supabase.types";
 import { SubmitRsvpPayload } from "@spiel-wedding/types/Guest";
-import { isPersonallyConfirmed, type Invitation } from "@spiel-wedding/util/invitation";
+import { type Invitation } from "@spiel-wedding/util/invitation";
 import { getWeddingGift } from "@spiel-wedding/config/wedding-gift.server";
 
 const getServiceClient = () => {
@@ -91,7 +91,7 @@ export const readRsvpGuest = async (token: string) => {
   const { data, error } = await getServiceClient().rpc("get_rsvp_guest", { p_token: token });
   if (error) throw new Error("RSVP unavailable");
   const invitation = data as Invitation | null;
-  if (!invitation?.people?.some(isPersonallyConfirmed)) return invitation;
+  if (!invitation?.people?.some(person => person.self === true)) return invitation;
   const weddingGift = getWeddingGift();
   return weddingGift ? { ...invitation, weddingGift } : invitation;
 };

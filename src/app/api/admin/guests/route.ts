@@ -36,9 +36,24 @@ export async function POST(request: NextRequest) {
   if (Number(request.headers.get("content-length") ?? 0) > 262144) return NextResponse.json({ error: "Importazione troppo grande." }, { status: 413 });
   const supabase = await getAdminClient();
   if (!supabase) return NextResponse.json({ error: "Non autorizzato." }, { status: 401 });
-  let body: { rows?: unknown; csv?: unknown; guestId?: unknown; deactivateGuestId?: unknown; edit?: unknown };
+  let body: { resetGuestId?: unknown; revision?: number; rows?: unknown; csv?: unknown; guestId?: unknown; deactivateGuestId?: unknown; edit?: unknown };
   try { const raw = await request.text(); if (raw.length > 262144) return NextResponse.json({ error: "Importazione troppo grande." }, { status: 413 }); body = JSON.parse(raw); } catch { return NextResponse.json({ error: "JSON non valido." }, { status: 400 }); }
   if (!body || typeof body !== "object" || Array.isArray(body)) return NextResponse.json({ error: "JSON non valido." }, { status: 400 });
+
+  if ("resetGuestId" in body) {
+    const { resetGuestId, revision } = body;
+    if (Object.keys(body).length !== 2 || typeof resetGuestId !== "string" ||
+        !UUID_PATTERN.test(resetGuestId) || typeof revision !== "number" ||
+        !Number.isSafeInteger(revision) || revision < 0) {
+      return NextResponse.json({ error: "Reset non valido." }, { status: 400 });
+    }
+    const { data, error } = await supabase.rpc("reset_wedding_rsvp" as never, {
+      p_guest_id: resetGuestId, p_revision: revision,
+    } as never);
+    if (error) return NextResponse.json({ error: "Reset non riuscito. Riprova." }, { status: 500 });
+    if (!data) return NextResponse.json({ error: "Risposta cambiata. Ricarica la scheda." }, { status: 409 });
+    return NextResponse.json({ success: true }, { headers: privateHeaders });
+  }
 
   if (typeof body.guestId === "string") {
     if (!UUID_PATTERN.test(body.guestId)) return NextResponse.json({ error: "Invitato non valido." }, { status: 400 });

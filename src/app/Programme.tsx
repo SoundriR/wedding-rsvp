@@ -76,8 +76,9 @@ export default function Programme({children}:{children?:React.ReactNode}){
  const [time,title,place]=moments[active];
  return <>
  <section id="tenuta" className={c.location}>
+ <h2 className={c.sectionHeading}>Il luogo</h2>
  <p className={c.eyebrow}>Ispra · Lago Maggiore</p>
- <h2>{weddingContent.venue.name}</h2>
+ <h3>{weddingContent.venue.name}</h3>
  <p>{weddingContent.venue.entrance.label}</p>
  <Image className={c.ispra} src="/images/Ispra.svg" width={480} height={280} unoptimized
    alt="Ispra sulla sponda orientale del Lago Maggiore, a ovest di Varese. La A8 collega Milano e Varese. Cartina orientativa fuori scala."/>

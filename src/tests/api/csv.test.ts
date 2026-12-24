@@ -8,9 +8,10 @@ it("parses Excel BOM, quoted fields and empty columns",()=>{
 it("refuses legacy headers and unexpected data",()=>{
  for(const head of [h.replace("Referente gruppo","Accompagnatore consentito"),h+";"]) expect(()=>preview(head+"\na;b;c;d;No;No;extra",[])).toThrow();
 });
-it("flags duplicates, invalid flags and second delegates",()=>{
+it("allows multiple delegates and flags duplicates and invalid values",()=>{
  const r=preview(h+"\na;b;c;d;Si\na;b;c;d;Si\nx;y;c;D;Sì\nu;v;c;;Si\ny;x;c;;maybe",[]);
- expect(r.filter(x=>x.error)).toHaveLength(4);
+ expect(r[2].error).toBe("");
+ expect(r.filter(x=>x.error)).toHaveLength(3);
 });
 
 it.each([[" Sì ",true],["si",true],["sÌ",true],[" NO ",false],["",false]] as const)(

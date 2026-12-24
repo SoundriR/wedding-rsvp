@@ -416,6 +416,12 @@
 .hero {grid-template-columns:minmax(0,1fr)}
 .location {text-align:center;padding:var(--section-spacing) var(--page-gutter)}
 .ispra {display:block;width:100%;max-width:480px;height:auto;margin:1rem auto 0}
+.location h3 {
+  margin: .25em auto .4em;
+  font: 400 clamp(2rem, 5vw, 3.5rem)/1.05 var(--font-editorial);
+  letter-spacing: -.04em;
+}
+.location h2 {margin:0 auto 2rem}
 .location a {margin-top:1rem}
 .location .bodyCopy {margin-top:1rem}
 .details h2 {text-align:center;margin-bottom:2rem}

@@ -172,7 +172,7 @@ export default function Attendance({initial, firstName, credential, initialGift}
     {hasSummary && <ul className={classes.summary}>
       {people.map(p=><li key={p.id}>
         {single ? <strong>{pending(p)?"In attesa":p.status==="Accepted"?"Presenza confermata":"Hai comunicato che non potrai esserci"}</strong>
-          : <div><span>{displayName(p.name)}{p.self?" · tu":""}</span><strong>{p.self && p.status==="Accepted"?"Presenza confermata":statusLabel[p.status]}</strong></div>}
+          : <div><span>{displayName(p.name)}</span><strong>{p.self && p.status==="Accepted"?"Presenza confermata":statusLabel[p.status]}</strong></div>}
         {receipt && pending(p) && p.self && <p>La tua risposta è ancora in attesa</p>}
         {isPersonallyConfirmed(p) && <>
           {p.note?.trim() && <p><small>Esigenze alimentari</small>{p.note.trim()}</p>}
@@ -189,7 +189,7 @@ export default function Attendance({initial, firstName, credential, initialGift}
     {forms.map(p=>{
       const selected=changes[p.id]?.status??p.status;
       return <fieldset key={p.id} disabled={busy}>
-        <legend>{!pending(p) && "Bozza · "}{p.name}{p.self?" · tu":""}</legend>
+        <legend>{!pending(p) && "Bozza · "}{p.name}</legend>
         {(["Accepted","Declined"] as const).map(s=><label key={s}>
           <input type="radio" name={p.id} checked={selected===s} onChange={()=>change(p,{status:s})}/>
           {s==="Accepted"?" Sì, presente":" No, assente"}
@@ -208,6 +208,6 @@ export default function Attendance({initial, firstName, credential, initialGift}
 
   return <>
     <section className={classes.rsvp} id="rsvp">{answers}</section>
-    {weddingGift && people.some(isPersonallyConfirmed) && <WeddingGiftSection gift={weddingGift}/>}
+    {weddingGift && <WeddingGiftSection key={people.find(person => person.self)?.revision} gift={weddingGift}/>}
   </>;
 }

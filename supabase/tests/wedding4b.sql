@@ -3,9 +3,12 @@ set local request.jwt.claims='{"app_metadata":{"role":"admin"}}';
 do $$
 declare m uuid; g uuid; l uuid; a text; b text; x jsonb; y jsonb; batch jsonb;
 begin
- select guest_id into strict m from guests where "firstName"='Marco' and organization_group='Demo Rossi-Bianchi';
- select guest_id into strict g from guests where "firstName"='Giulia' and organization_group='Demo Rossi-Bianchi';
- select guest_id into strict l from guests where "firstName"='Luca' and "lastName"='Verdi';
+ m:=gen_random_uuid(); g:=gen_random_uuid(); l:=gen_random_uuid();
+ insert into public."group"(group_id,email) values(m,m||'@example.test');
+ insert into guests(guest_id,"groupId","firstName","lastName","relationshipType",organization_group,delegate,greeting)
+ values (m,m,'Marco','Demo','Primary',m::text,true,'Caro Marco'),
+ (g,m,'Giulia','Demo','Primary',m::text,false,'Cara Giulia'),
+ (l,m,'Luca','Demo','Primary',null,false,'Caro Luca');
  a:=issue_guest_rsvp_token(m); b:=issue_guest_rsvp_token(g);
  assert jsonb_array_length(get_rsvp_guest(a)->'people')=2;
  assert jsonb_array_length(get_rsvp_guest(b)->'people')=1;
@@ -34,11 +37,10 @@ begin
  assert wedding_open('No Response','2027-04-30 21:59:59Z') and not wedding_open('No Response','2027-04-30 22:00Z');
  assert wedding_open('Accepted','2027-05-02 21:59:59Z') and not wedding_open('Declined','2027-05-02 22:00Z');
  batch:='[{"firstName":"Fittizio","lastName":"Prova4B","greeting":"Caro Fittizio","group":"Demo Rossi-Bianchi","delegate":true,"hash":"0123","iv":"test","tag":"test","ciphertext":"test"}]';
- begin perform manage_wedding(batch); assert false; exception when unique_violation then null; end;
- batch:=jsonb_set(batch,'{0,delegate}','false');
+ batch:=jsonb_set(batch,'{0,group}',to_jsonb(m::text));
  perform manage_wedding(batch);
  begin perform manage_wedding(batch); assert false; exception when raise_exception then null; end;
- assert (select count(*) from guests where "lastName"='Prova4B')=1;
+ assert (select count(*) from guests where organization_group=m::text and delegate)=2;
  assert not has_function_privilege('anon','public.submit_guest_rsvp(text,jsonb)','execute');
  assert not has_function_privilege('service_role','public.submit_group_rsvp(text,jsonb)','execute');
  assert (select count(*) from event_responses where "eventId"=wedding_id())=(select count(*) from guests);

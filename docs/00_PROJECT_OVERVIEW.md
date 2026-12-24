@@ -108,4 +108,4 @@ Before proposing implementation:
 
 ## Wedding Gift
 
-«Un pensiero per noi» è la dedica facoltativa degli sposi negli inviti personalizzati. Il titolare del link la vede dopo la presenza confermata e può aprire le coordinate per un bonifico. Il sito pubblico conserva l’esperienza attuale. [Requisiti e visibilità](01_FUNCTIONAL_REQUIREMENTS.md).
+«Un pensiero per noi» è la dedica facoltativa degli sposi negli inviti personalizzati. Il titolare del link la vede in ogni stato RSVP e può aprire le coordinate per un bonifico. Il sito pubblico conserva l’esperienza attuale. [Requisiti e visibilità](01_FUNCTIONAL_REQUIREMENTS.md).

@@ -144,3 +144,5 @@ La dedica centrata usa fondo Warm Ivory, Cormorant Garamond per titolo e firma, 
 ## Importazione CSV
 
 Il pannello Importa CSV usa i controlli della dashboard. L’anteprima mostra il numero di righe valide e non valide, con messaggi accanto alla riga interessata. Un cognome vuoto lascia il solo nome. Il saluto conserva la punteggiatura e si adatta alla larghezza disponibile. Dopo l’importazione, il pannello mostra l’avanzamento dell’audit e il risultato GO o NO-GO con le righe da verificare.
+
+«Il luogo» e «La giornata» condividono il titolo h2. La tenuta segue come h3. Il modulo mostra il nome senza etichette personali. La conferma del reset porta il focus su Annulla.

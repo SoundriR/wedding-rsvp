@@ -54,9 +54,12 @@ it("aggiorna la dedica solo dalla rilettura autorizzata, anche dopo più modific
   await click("Modifica risposta");
   choose(1);
   const declined: Person = {...confirmed,status:"Declined",revision:2};
-  saved(declined);
+  request.mockResolvedValueOnce({ok:true}).mockResolvedValueOnce({
+    ok:true,json:async()=>({people:[declined],weddingGift:demoGift}),
+  });
   await click("Salva modifiche");
-  expect(host.textContent).not.toContain("Un pensiero per noi");
+  expect(host.textContent).toContain("Un pensiero per noi");
+  expect(host.textContent).not.toContain("· tu");
   await click("Modifica risposta");
   choose(0);
   request.mockResolvedValueOnce({ok:true}).mockResolvedValueOnce({

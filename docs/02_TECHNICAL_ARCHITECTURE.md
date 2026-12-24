@@ -159,6 +159,8 @@ La migrazione incrementale `20261222000100_overnight_stay.sql` aggiunge `public.
 
 ## Lettura autorizzata Wedding Gift
 
-`readRsvpGuest` arricchisce la lettura esistente con il campo facoltativo `weddingGift` solo se `get_rsvp_guest` restituisce la riga del titolare (`self`) con stato `Accepted` e la configurazione server è valida. La RPC esclude token scaduti o revocati e invitati inattivi. Il campo usa la stessa condizione individuale del calendario e non dipende da `open`.
+`readRsvpGuest` arricchisce la lettura esistente con il campo facoltativo `weddingGift` solo se `get_rsvp_guest` restituisce la riga del titolare (`self`) e la configurazione server è valida. La RPC esclude token scaduti o revocati e invitati inattivi. Solo il calendario richiede la conferma personale.
 
 Gli accessi HTTPS usano il GET esistente con bearer. La pagina locale con token nel percorso usa lo stesso servizio. Le risposte personalizzate hanno `no-store`. Il POST continua a restituire l’esito del salvataggio. La rilettura successiva aggiorna anche la dedica. La configurazione è isolata nei moduli `server-only`. Il requisito usa dati RSVP e schema esistenti.
+
+Il POST amministrativo accetta resetGuestId e revision insieme. La RPC reset_wedding_rsvp verifica il ruolo e incrementa la revisione nella stessa transazione che cancella entrambe le note.
