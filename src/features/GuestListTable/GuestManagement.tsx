@@ -474,6 +474,8 @@ export default function GuestManagement({
         </>
       )}
       <Drawer
+        closeOnEscape={!confirmReset}
+        trapFocus={!confirmReset}
         opened={!!panel}
         onClose={close}
         title={panel}
